@@ -1180,4 +1180,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'تراخيص المصادر المفتوحة';
+
+  @override
+  String get modelSmall => 'Small · الأفضل للعربية (تنزيل كبير)';
+
+  @override
+  String modelLargeWarning(int size, int ram) {
+    return 'هذا تنزيل كبير ($size ميغابايت): استخدم شبكة Wi-Fi. التفريغ أبطأ من Tiny أو Base ويستهلك نحو $ram ميغابايت من الذاكرة.';
+  }
+
+  @override
+  String modelNeedsRam(int gb) {
+    return 'يتطلب جهازًا بذاكرة $gb غيغابايت على الأقل. غير متاح على هذا الجهاز.';
+  }
+
+  @override
+  String get retranscribeIn => 'لغة خاطئة؟ أعد التفريغ بلغة…';
+
+  @override
+  String get retranscribeTitle => 'أعد تفريغ التسجيل بلغة';
+
+  @override
+  String get autoDetectArabicTip =>
+      'تتحدث العربية أو الدارجة؟ أوقف الاكتشاف التلقائي واختر اللغة. في النماذج الصغيرة قد يخلط الاكتشاف بين العربية والإنجليزية فيُنتج نصًا بالإنجليزية.';
 }

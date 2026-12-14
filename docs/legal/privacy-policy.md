@@ -17,7 +17,10 @@ VoiceMind ("we", "us") is operated by [LEGAL ENTITY NAME], [ADDRESS] ("Controlle
   once contacts Hugging Face, Inc. (which sees your IP address, like any download).
 - When you choose cloud processing, your recording or text is sent to our servers and to our AI
   provider to be transcribed and organized. **We explain this before the first upload.**
-- **Raw audio is deleted right after transcription** unless you turn on "Keep audio recordings".
+- **Raw audio is deleted right after processing** unless you turn on "Keep audio recordings". With cloud
+  transcription that is right after transcription. With on-device transcription the recording stays on your
+  device until you confirm the transcript, so it can be transcribed again in another language, and is then
+  deleted.
 - Nothing extracted from your voice is saved until **you review and approve it**.
 - We do **not** sell your personal data, and we do **not** send your transcripts, notes or task
   titles to analytics or advertising providers.
@@ -58,7 +61,7 @@ We may disclose data when legally required. No sale or sharing for cross-context
 
 ## 7. Retention
 See the [Data Retention Policy](./data-retention.md). In summary: raw audio is deleted immediately
-after transcription (unless retained by you); account content is kept until you delete it or your
+after processing (cloud: after transcription; on-device: once you confirm the transcript), unless retained by you; account content is kept until you delete it or your
 account; billing records are kept as required by law.
 
 ## 8. Your rights

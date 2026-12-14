@@ -18,14 +18,19 @@ import UserNotifications
     registerFileChannel(engineBridge.pluginRegistry)
   }
 
-  /// `voicemind/files`: marks downloaded speech models (75–150 MB,
+  /// `voicemind/files`: marks downloaded speech models (75–470 MB,
   /// re-downloadable) as excluded from iCloud/iTunes backup, as Apple's
-  /// storage guidelines require.
+  /// storage guidelines require, and reports the device's physical memory
+  /// so models too large for the phone are not offered.
   private func registerFileChannel(_ registry: FlutterPluginRegistry) {
     guard let registrar = registry.registrar(forPlugin: "VoiceMindFiles") else { return }
     let channel = FlutterMethodChannel(
       name: "voicemind/files", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler { call, result in
+      if call.method == "physicalMemoryMb" {
+        result(Int(ProcessInfo.processInfo.physicalMemory / (1024 * 1024)))
+        return
+      }
       guard call.method == "excludeFromBackup",
         let args = call.arguments as? [String: Any],
         let path = args["path"] as? String

@@ -10,6 +10,7 @@ import 'package:whisper_ggml/whisper_ggml.dart' as wg;
 
 import '../../../core/security/log_redactor.dart';
 import '../domain/transcription_models.dart';
+import 'device_memory.dart';
 import 'model_store.dart';
 import 'pcm_audio.dart';
 
@@ -19,10 +20,16 @@ import 'pcm_audio.dart';
 abstract class WhisperEngine {
   /// Transcribes a 16 kHz mono 16-bit WAV (or, for compressed input, any
   /// file the plugin's converter understands). Returns the raw text.
+  ///
+  /// [language] is a whisper.cpp code (`ar`, `fr`, ...) or `auto`.
+  /// [translate] must stay false for VoiceMind: the transcript has to be in
+  /// the spoken language. It is part of the interface so tests can assert
+  /// what reaches the engine.
   Future<String> transcribe({
     required String audioPath,
     required String modelPath,
     required String language,
+    bool translate = false,
     String? initialPrompt,
     required int threads,
     void Function(int percent)? onProgress,
@@ -35,12 +42,23 @@ abstract class WhisperEngine {
 /// whisper.cpp through the `whisper_ggml` FFI plugin. Inference runs in a
 /// background isolate inside the plugin (`Isolate.run`), never on the UI
 /// thread; progress arrives through a native listener callback.
+///
+/// Parameters were checked against the plugin's native code (whisper_ggml
+/// 2.14.1, whisper.cpp 1.9.5) on Android and iOS: `is_translate`,
+/// `language`, `initial_prompt`, `no_context`, `max_context` and
+/// `suppress_non_speech_tokens` are read and applied. Decoding is greedy
+/// with whisper.cpp's temperature fallback (0 → +0.2 steps when the
+/// compression-ratio / log-prob checks fail), which is what rejects
+/// looping output. The plugin does not expose beam size, temperature or
+/// thresholds (`no_fallback` is parsed but never applied), so they are
+/// left at whisper.cpp's defaults.
 class WhisperGgmlEngine implements WhisperEngine {
   @override
   Future<String> transcribe({
     required String audioPath,
     required String modelPath,
     required String language,
+    bool translate = false,
     String? initialPrompt,
     required int threads,
     void Function(int percent)? onProgress,
@@ -48,13 +66,19 @@ class WhisperGgmlEngine implements WhisperEngine {
     final res = await const wg.Whisper(model: wg.WhisperModel.tiny).transcribe(
       transcribeRequest: wg.TranscribeRequest(
         audio: audioPath,
+        // Never translate: the transcript stays in the spoken language.
+        isTranslate: translate,
+        // `ar` for Arabic and Darija; `auto` only when the user chose
+        // automatic detection.
         language: language,
         threads: threads,
         isNoTimestamps: true,
         initialPrompt: initialPrompt,
         // Each recording is independent: no carry-over between 30 s
-        // windows stops one hallucinated phrase from repeating.
+        // windows stops one hallucinated phrase from repeating. Note that
+        // with 0 whisper.cpp also ignores any initial prompt.
         maxContext: 0,
+        noContext: true,
         suppressNonSpeechTokens: true,
         // Keeps the weights resident for back-to-back captures; released
         // after an idle period by OfflineTranscriptionService.
@@ -85,15 +109,20 @@ class OfflineTranscriptionService {
     required this.engine,
     Future<Directory> Function()? tempDir,
     bool Function()? platformSupported,
+    Future<int?> Function()? deviceRamMb,
     this.idleRelease = const Duration(seconds: 90),
   }) : _tempDir = tempDir ?? getTemporaryDirectory,
-       _platformSupported = platformSupported ?? _defaultSupported;
+       _platformSupported = platformSupported ?? _defaultSupported,
+       deviceRamMb = deviceRamMb ?? DeviceMemory.physicalMb;
 
   final ModelStore store;
   final WhisperEngine engine;
   final Future<Directory> Function() _tempDir;
   final bool Function() _platformSupported;
   final Duration idleRelease;
+
+  /// Physical memory of the device in MB (null when unknown).
+  final Future<int?> Function() deviceRamMb;
   Timer? _idle;
   bool _resident = false;
   Future<void>? _running;
@@ -117,6 +146,9 @@ class OfflineTranscriptionService {
     required SpeechLanguage language,
     void Function(SttPhase phase, double? progress)? onPhase,
   }) async {
+    if (!model.supportedOn(await deviceRamMb())) {
+      throw const SttFailure(SttFailureKind.unsupportedDevice, 'memory');
+    }
     // One inference at a time: two would double peak memory.
     while (_running != null) {
       await _running!.catchError((_) {});
@@ -186,7 +218,6 @@ class OfflineTranscriptionService {
           audioPath: whisperInput,
           modelPath: modelFile.path,
           language: language.whisperCode,
-          initialPrompt: language.initialPrompt,
           threads: threadCount(),
           onProgress: (pct) {
             started = true;
@@ -201,16 +232,12 @@ class OfflineTranscriptionService {
         throw _mapEngineError(e);
       }
       if (!started) onPhase?.call(SttPhase.transcribing, 1);
-      final text = cleanTranscript(raw, prompt: language.initialPrompt);
+      final text = cleanTranscript(raw);
       if (text.isEmpty) throw const SttFailure(SttFailureKind.silence);
       return OfflineTranscript(
         text: text,
-        language:
-            language == SpeechLanguage.auto || language == SpeechLanguage.mixed
-            ? null
-            : language == SpeechLanguage.darija
-            ? 'ary'
-            : language.whisperCode,
+        language: language.storedCode,
+        requested: language,
         model: model,
         audioMs: audioMs,
         elapsed: sw.elapsed,

@@ -2250,6 +2250,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open-source licenses'**
   String get openSourceLicenses;
+
+  /// No description provided for @modelSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small · best for Arabic (large download)'**
+  String get modelSmall;
+
+  /// No description provided for @modelLargeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a large download ({size} MB): use Wi-Fi. Transcription is slower than with Tiny or Base and uses about {ram} MB of memory.'**
+  String modelLargeWarning(int size, int ram);
+
+  /// No description provided for @modelNeedsRam.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a device with at least {gb} GB of memory. Not available on this device.'**
+  String modelNeedsRam(int gb);
+
+  /// No description provided for @retranscribeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong language? Transcribe again in…'**
+  String get retranscribeIn;
+
+  /// No description provided for @retranscribeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe the recording again in'**
+  String get retranscribeTitle;
+
+  /// No description provided for @autoDetectArabicTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking Arabic or Darija? Turn off automatic detection and choose it. On small models, detection can mistake Arabic for English and produce an English transcript.'**
+  String get autoDetectArabicTip;
 }
 
 class _AppLocalizationsDelegate

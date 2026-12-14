@@ -7,8 +7,22 @@ import '../data/model_store.dart';
 import '../data/transcription_providers.dart';
 import '../domain/transcription_models.dart';
 
-String modelLabel(AppLocalizations l, WhisperModelSpec m) =>
-    m == WhisperModelSpec.tiny ? l.modelTiny : l.modelBase;
+String modelLabel(AppLocalizations l, WhisperModelSpec m) => switch (m) {
+  WhisperModelSpec.tiny => l.modelTiny,
+  WhisperModelSpec.base => l.modelBase,
+  WhisperModelSpec.small => l.modelSmall,
+};
+
+/// Display name of a spoken-language setting.
+String speechLanguageLabel(AppLocalizations l, SpeechLanguage s) => switch (s) {
+  SpeechLanguage.auto => l.autoDetectLanguage,
+  SpeechLanguage.en => 'English',
+  SpeechLanguage.fr => 'Français',
+  SpeechLanguage.ar => 'العربية',
+  SpeechLanguage.es => 'Español',
+  SpeechLanguage.darija => l.langDarija,
+  SpeechLanguage.mixed => l.langMixed,
+};
 
 String modelErrorText(AppLocalizations l, ModelErrorKind? e) => switch (e) {
   ModelErrorKind.network => l.modelErrNetwork,
@@ -30,7 +44,12 @@ Future<bool> confirmAndDownloadModel(
     builder: (ctx) => AlertDialog(
       icon: const Icon(Icons.download_for_offline_outlined),
       title: Text(l.modelDownloadTitle),
-      content: Text(l.modelDownloadBody(m.id, m.sizeMb)),
+      content: Text(
+        m.isLarge
+            ? '${l.modelDownloadBody(m.id, m.sizeMb)}\n\n'
+                  '${l.modelLargeWarning(m.sizeMb, m.approxRamMb)}'
+            : l.modelDownloadBody(m.id, m.sizeMb),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),

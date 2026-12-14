@@ -13,6 +13,7 @@ Updated after each milestone. Only verified facts here: "tested" means a command
 | 6 | Website, legal drafts, brand assets | ✅ | website tests + `next build` + screenshots |
 | 7 | Financial simulation, marketing kit, CI, docs | ✅ | scripts run; CI files written (not run on GitHub) |
 | 8 | Offline speech-to-text (whisper.cpp via `whisper_ggml` 2.14.1; tiny/base multilingual; model manager; settings; EN/FR/AR UI) | ✅ code + host tests / ⏳ devices | 114 Flutter tests; 9 native tests against real whisper.cpp + real models incl. airplane-mode acceptance; **not built for iOS/Android here** |
+| 9 | Arabic / Darija processing: forced `ar`, no translation, no prompt; optional Whisper Small with memory gate; re-transcribe in another language; Arabic normalization, Darija time/intent rules, standard-Arabic titles | ✅ code + host tests / ⏳ devices | 200-case Arabic eval 198/200 (dev set), 40-case held-out 38/40, 77 Arabic unit tests; real-speech WER/CER on FLEURS Arabic (TESTING.md); **no Darija speech evaluated** |
 
 ## What works end to end today (verified here)
 - Demo mode app flow, at the code and test level: type text → on-device parser → review → approve → tasks, events,
@@ -38,8 +39,12 @@ Updated after each milestone. Only verified facts here: "tested" means a command
 - GitHub Actions runs.
 
 ## Known limitations
-1. **Darija**: rule parser covers common words in Arabic and Latin script; evaluated only on 15 typed phrases.
-   Speech recognition quality for Darija depends on the STT model and is **unverified**. Marketed as beta.
+1. **Darija**:
+   - The rule parser covers the Darija time, intent and verb vocabulary listed in TESTING.md.
+   - It is evaluated on 80 + 15 typed developer-written cases and on no real users' sentences.
+   - **Darija speech recognition is unmeasured**: no licensed Darija recordings were available. The FLEURS
+     benchmark is read MSA.
+   - Whisper has no Darija model; Darija decodes with the Arabic token. Marketed as beta.
 2. **Cloud LLM accuracy unmeasured**: the eval runner for `extract-items` isn't written yet.
 3. **Offline parser gaps**: multi-day recurrences, comma-only task lists, imperative tasks that mention events.
 4. **On-device speech**: Darija and mixed-language transcription are experimental and **unmeasured on real

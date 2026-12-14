@@ -15,6 +15,15 @@ Items marked 💳 cost money and 🚀 publish something. Do them only with your 
 - [ ] Same on a **real iPhone and a mid-range Android phone**: note transcription time for 10 s / 60 s of speech
       with tiny and base, peak memory (Xcode / Android Studio profiler) and whether the phone heats up.
       Then decide the default model.
+- [ ] **Arabic on the simulator/phone**:
+  - Settings → Transcription → turn off automatic detection → العربية (or الدارجة).
+  - Say «غدا عندي اجتماع مع العميد مع العشرة دالصباح وفكرني نعيط لمراتي مع الستة دالعشية وخاصني نشري الحليب
+    والخبز والبيض».
+  - Check that the transcript is in Arabic script, then Organize.
+  - With automatic detection on, try **Transcribe again in… → العربية** on a wrong transcript.
+- [ ] **Whisper Small** (465 MB, optional): download on a ≥ 4 GB phone, then measure 10 s / 60 s latency and
+      peak memory. Check that a 3 GB phone shows "not available on this device". The iOS memory channel
+      (`physicalMemoryMb`) is untested.
 - [ ] Android: needs NDK 29.0.13113456 (Android Studio → SDK Manager → SDK Tools → NDK side by side).
 
 ## 2. Name and legal
@@ -29,6 +38,9 @@ Items marked 💳 cost money and 🚀 publish something. Do them only with your 
 - [ ] AI key with a provider-side spending cap; set `AI_PRICE_*`; set `monthly_ai_budget_usd`
 - [ ] Run the cloud extraction eval against the 120-case dataset (script to be written) and record results
 - [ ] Collect real speech samples (with consent) from Darija, Arabic and French speakers; evaluate STT and extraction.
+      Arabic WER/CER: put `manifest.tsv` (`file.wav<TAB>reference`) + WAVs in a folder and run
+      `test/native/arabic_stt_eval_test.dart` with `VOICEMIND_AR_EVAL_DIR` (TESTING.md). **Darija speech has
+      never been measured.**
       For on-device STT: put `<id>.wav` + `<id>.kw` files (ids prefixed `en`/`fr`/`es`/`ar`/`ary`/`mix`) in a
       folder and run the native test with `VOICEMIND_STT_EVAL_DIR` (TESTING.md) to get a keyword-recall report
 

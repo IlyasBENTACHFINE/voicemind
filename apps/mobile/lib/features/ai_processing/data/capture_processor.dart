@@ -257,6 +257,9 @@ class CaptureProcessor {
         usedLocalParser: source == ExtractionSource.localParser,
         language: result.language,
       );
+      // Raw audio is removed once processing succeeded (on-device
+      // captures keep it until this point), unless retention is enabled.
+      if (!retainAudio()) await captures.deleteAudio(captureId);
       yield const StageUpdate(ProcStage.ready);
       yield ReadyUpdate(source);
     } on AppFailure catch (f) {
@@ -290,16 +293,36 @@ class CaptureProcessor {
     }
   }
 
+  /// Runs on-device transcription again with an explicit [language], e.g.
+  /// when automatic detection took Arabic speech for English. Only possible
+  /// while the recording still exists (it is kept until the transcript is
+  /// organized, or longer if the user enabled audio retention).
+  Stream<ProcessingUpdate> retranscribe(
+    String captureId,
+    SpeechLanguage language,
+  ) async* {
+    final c = await captures.byId(captureId);
+    final prefs = sttPrefs();
+    if (c == null || c.audioPath == null || offline == null) {
+      yield SttProblemUpdate(SttFailureKind.emptyAudio, prefs.model);
+      return;
+    }
+    await captures.setStatus(captureId, CaptureStatus.processing);
+    yield const StageUpdate(ProcStage.preparing);
+    yield* _transcribeOnDevice(c, prefs, language: language);
+  }
+
   Stream<ProcessingUpdate> _transcribeOnDevice(
     CaptureRow c,
-    SttPrefs prefs,
-  ) async* {
+    SttPrefs prefs, {
+    SpeechLanguage? language,
+  }) async* {
     final stt = offline!;
     final events = StreamController<StageUpdate>();
     final future = stt.transcribe(
       audioPath: c.audioPath!,
       model: prefs.model,
-      language: prefs.language,
+      language: language ?? prefs.language,
       onPhase: (phase, progress) {
         if (events.isClosed) return;
         events.add(
@@ -322,7 +345,9 @@ class CaptureProcessor {
       final t = await future;
       await captures.setTranscript(c.id, t.text, language: t.language);
       await captures.setStatus(c.id, CaptureStatus.transcribed);
-      if (!retainAudio()) await captures.deleteAudio(c.id);
+      // The recording is kept until the user confirms the transcript (so
+      // it can be transcribed again in another language) and deleted
+      // right after it is organized, unless audio retention is on.
       LogRedactor.log(
         'on-device stt: ${t.model.id} ${t.elapsed.inMilliseconds} ms '
         'for ${t.audioMs} ms audio',

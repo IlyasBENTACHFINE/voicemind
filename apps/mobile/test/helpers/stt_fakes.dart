@@ -22,11 +22,13 @@ class FakeWhisperEngine implements WhisperEngine {
     required String audioPath,
     required String modelPath,
     required String language,
+    bool translate = false,
     String? initialPrompt,
     required int threads,
     void Function(int percent)? onProgress,
   }) async {
     calls.add({
+      'translate': translate,
       'audio': audioPath,
       'model': modelPath,
       'language': language,
@@ -51,6 +53,9 @@ final fakeModelBytes = {
   ),
   WhisperModelSpec.base: Uint8List.fromList(
     List.generate(120000, (i) => (i * 7 + 3) & 0xff),
+  ),
+  WhisperModelSpec.small: Uint8List.fromList(
+    List.generate(150000, (i) => (i * 13 + 5) & 0xff),
   ),
 };
 

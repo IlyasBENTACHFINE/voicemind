@@ -1,0 +1,3180 @@
+{
+ "description": "Arabic, Moroccan Darija and code-switched (Arabic-French, Arabic-English) extraction cases. Ground truth = the correct interpretation, written by hand; never adjusted to parser output. Expected items must all be present; extra items count as errors.",
+ "reference": {
+  "now": "2026-12-14T09:30:00",
+  "timezone": "Africa/Casablanca",
+  "weekday": "Monday"
+ },
+ "conventions": {
+  "next_weekday": "nearest upcoming occurrence (same as extraction_cases.json)",
+  "bare_hour_1_to_6": "afternoon (15:00 for 3)",
+  "deadline": "\"before Friday\"/\"قبل الجمعة\" -> date = that Friday (due date)",
+  "next_week_or_month": "first day + requires_clarification",
+  "part_of_day": "time only checked when spoken as a clock time"
+ },
+ "cases": [
+  {
+   "id": "ar-001",
+   "lang": "ar",
+   "input": "غدا لدي اجتماع مع المدير الساعة العاشرة صباحا",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "المدير"
+     ],
+     "date": "2026-12-15",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-002",
+   "lang": "ar",
+   "input": "ذكرني أن أتصل بالطبيب يوم الخميس",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الطبيب"
+     ],
+     "date": "2026-12-17"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-003",
+   "lang": "ar",
+   "input": "يجب أن أشتري الحليب والخبز والبيض",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "الحليب",
+      "الخبز",
+      "البيض"
+     ],
+     "items_count": 3
+    }
+   ],
+   "tags": [
+    "conj"
+   ]
+  },
+  {
+   "id": "ar-004",
+   "lang": "ar",
+   "input": "موعد مع طبيب الأسنان يوم الأحد الساعة الرابعة مساء",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "طبيب"
+     ],
+     "date": "2026-12-20",
+     "time": "16:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-005",
+   "lang": "ar",
+   "input": "اجتماع الفريق بعد غد على الساعة التاسعة",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الفريق"
+     ],
+     "date": "2026-12-16",
+     "time": "09:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-006",
+   "lang": "ar",
+   "input": "ذكرني بعد ساعتين بإرسال التقرير",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "التقرير"
+     ],
+     "date": "2026-12-14",
+     "time": "11:30"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-007",
+   "lang": "ar",
+   "input": "علي أن أدفع فاتورة الماء قبل نهاية الشهر",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "فاتورة"
+     ],
+     "date": "2026-12-31"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-008",
+   "lang": "ar",
+   "input": "اتصل بأمي مساء اليوم",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "أمي"
+     ],
+     "date": "2026-12-14"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-009",
+   "lang": "ar",
+   "input": "لا تنس أن تشتري الخضار من السوق",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الخضار"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-010",
+   "lang": "ar",
+   "input": "كل يوم الساعة الثامنة صباحا ذكرني بتناول الفطور",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الفطور"
+     ],
+     "time": "08:00",
+     "recurrence": "daily"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-011",
+   "lang": "ar",
+   "input": "عندي فكرة لمشروع تطبيق لتعليم الأطفال",
+   "expected": [
+    {
+     "type": "idea",
+     "title_any": [
+      "تطبيق"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-012",
+   "lang": "ar",
+   "input": "ملاحظة: كلمة مرور الويفي في الدرج",
+   "expected": [
+    {
+     "type": "note",
+     "title_any": [
+      "الويفي"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-013",
+   "lang": "ar",
+   "input": "حجز تذاكر القطار إلى الرباط يوم الجمعة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "تذاكر"
+     ],
+     "date": "2026-12-18"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-014",
+   "lang": "ar",
+   "input": "مقابلة عمل يوم الأربعاء الساعة الحادية عشرة",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "عمل"
+     ],
+     "date": "2026-12-16",
+     "time": "11:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-015",
+   "lang": "ar",
+   "input": "حفلة عيد ميلاد سارة يوم السبت الساعة السابعة مساء",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "سارة"
+     ],
+     "date": "2026-12-19",
+     "time": "19:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-016",
+   "lang": "ar",
+   "input": "يجب أن أراجع الدرس قبل الامتحان",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الدرس"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-017",
+   "lang": "ar",
+   "input": "اشتر الطماطم والبصل والثوم",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "الطماطم",
+      "البصل",
+      "الثوم"
+     ],
+     "items_count": 3
+    }
+   ],
+   "tags": [
+    "conj"
+   ]
+  },
+  {
+   "id": "ar-018",
+   "lang": "ar",
+   "input": "اجتماع مع العميل الاثنين المقبل الساعة الثالثة مساء",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "العميل"
+     ],
+     "date": "2026-12-21",
+     "time": "15:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-019",
+   "lang": "ar",
+   "input": "ذكرني بموعد طبيب العيون غدا",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "العيون"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-020",
+   "lang": "ar",
+   "input": "بعد ثلاثة أيام موعد تجديد جواز السفر",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "جواز"
+     ],
+     "date": "2026-12-17"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-021",
+   "lang": "ar",
+   "input": "كل أسبوع يجب أن أنظف المطبخ",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "المطبخ"
+     ],
+     "recurrence": "weekly"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-022",
+   "lang": "ar",
+   "input": "ذكرني كل شهر بدفع الإيجار",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الإيجار"
+     ],
+     "recurrence": "monthly"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-023",
+   "lang": "ar",
+   "input": "يجب أن أنهي المشروع قبل يوم الخميس",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "المشروع"
+     ],
+     "date": "2026-12-17"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-024",
+   "lang": "ar",
+   "input": "غدا على الساعة العاشرة والنصف اجتماع مع الأستاذ",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الأستاذ"
+     ],
+     "date": "2026-12-15",
+     "time": "10:30"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-025",
+   "lang": "ar",
+   "input": "موعد الطبيب الساعة الثالثة إلا ربع يوم الثلاثاء",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الطبيب"
+     ],
+     "date": "2026-12-15",
+     "time": "14:45"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-026",
+   "lang": "ar",
+   "input": "اشتري حليب وتفاح وموز",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "حليب",
+      "تفاح",
+      "موز"
+     ],
+     "items_count": 3
+    }
+   ],
+   "tags": [
+    "conj"
+   ]
+  },
+  {
+   "id": "ar-027",
+   "lang": "ar",
+   "input": "أحتاج إلى شراء ورق ودفاتر للمدرسة",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "ورق",
+      "دفاتر"
+     ],
+     "items_count": 2
+    }
+   ],
+   "tags": [
+    "conj",
+    "wa-word"
+   ]
+  },
+  {
+   "id": "ar-028",
+   "lang": "ar",
+   "input": "ذكرني بعد عشر دقائق أن أطفئ الفرن",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الفرن"
+     ],
+     "date": "2026-12-14",
+     "time": "09:40"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-029",
+   "lang": "ar",
+   "input": "خلال نصف ساعة يجب أن أتصل بالمحامي",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "المحامي"
+     ],
+     "date": "2026-12-14",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-030",
+   "lang": "ar",
+   "input": "زيارة جدتي يوم الجمعة القادمة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "جدتي"
+     ],
+     "date": "2026-12-18"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-031",
+   "lang": "ar",
+   "input": "لدي امتحان الرياضيات غدا الساعة الثامنة صباحا",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الرياضيات"
+     ],
+     "date": "2026-12-15",
+     "time": "08:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-032",
+   "lang": "ar",
+   "input": "اجتماع مجلس الإدارة يوم 22 ديسمبر الساعة 11",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الإدارة"
+     ],
+     "date": "2026-12-22",
+     "time": "11:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-033",
+   "lang": "ar",
+   "input": "يجب أن أرسل الملف إلى أحمد اليوم",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "أحمد"
+     ],
+     "date": "2026-12-14"
+    }
+   ],
+   "tags": [
+    "name"
+   ]
+  },
+  {
+   "id": "ar-034",
+   "lang": "ar",
+   "input": "تذكير: موعد مع إبراهيم يوم الأحد",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "إبراهيم"
+     ],
+     "date": "2026-12-20"
+    }
+   ],
+   "tags": [
+    "name"
+   ]
+  },
+  {
+   "id": "ar-035",
+   "lang": "ar",
+   "input": "اشترِ الخبزَ والجبنَ",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "الخبز",
+      "الجبن"
+     ],
+     "items_count": 2
+    }
+   ],
+   "tags": [
+    "diacritics"
+   ]
+  },
+  {
+   "id": "ar-036",
+   "lang": "ar",
+   "input": "ذكّرني بالاتصال بوالدي مساءً",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "والدي"
+     ],
+     "date": "2026-12-14"
+    }
+   ],
+   "tags": [
+    "diacritics",
+    "wa-word"
+   ]
+  },
+  {
+   "id": "ar-037",
+   "lang": "ar",
+   "input": "يجب أن أشتري وسادة جديدة وورق تغليف",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "وسادة",
+      "ورق"
+     ],
+     "items_count": 2
+    }
+   ],
+   "tags": [
+    "wa-word"
+   ]
+  },
+  {
+   "id": "ar-038",
+   "lang": "ar",
+   "input": "سأذهب إلى البنك بعد غد",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "البنك"
+     ],
+     "date": "2026-12-16"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-039",
+   "lang": "ar",
+   "input": "عشاء مع العائلة يوم السبت الساعة الثامنة مساءً",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "العائلة"
+     ],
+     "date": "2026-12-19",
+     "time": "20:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-040",
+   "lang": "ar",
+   "input": "ذكرني يوم 25 ديسمبر بعيد ميلاد أختي",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "أختي"
+     ],
+     "date": "2026-12-25"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-041",
+   "lang": "ar",
+   "input": "يجب أن أدرس للامتحان كل يوم",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "امتحان"
+     ],
+     "recurrence": "daily"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-042",
+   "lang": "ar",
+   "input": "اجتماع مع الفريق كل يوم اثنين الساعة التاسعة صباحا",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الفريق"
+     ],
+     "time": "09:00",
+     "recurrence": "weekly"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-043",
+   "lang": "ar",
+   "input": "رحلة إلى مراكش نهاية الأسبوع",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "مراكش"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-044",
+   "lang": "ar",
+   "input": "عندي موعد مع المحاسب",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "المحاسب"
+     ],
+     "date": null,
+     "requires_clarification": true
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-045",
+   "lang": "ar",
+   "input": "أريد أن أتعلم اللغة الإسبانية",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الإسبانية"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-046",
+   "lang": "ar",
+   "input": "يجب علي تجديد رخصة القيادة الشهر القادم",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "رخصة"
+     ],
+     "date": "2027-01-01",
+     "requires_clarification": true
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-047",
+   "lang": "ar",
+   "input": "ذكرني غدا الساعة السادسة مساء بأخذ الدواء",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الدواء"
+     ],
+     "date": "2026-12-15",
+     "time": "18:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-048",
+   "lang": "ar",
+   "input": "اشتري لحم ودجاج وسمك وأرز",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "لحم",
+      "دجاج",
+      "سمك",
+      "أرز"
+     ],
+     "items_count": 4
+    }
+   ],
+   "tags": [
+    "conj"
+   ]
+  },
+  {
+   "id": "ar-049",
+   "lang": "ar",
+   "input": "اجتماع عن بعد مع الشركاء غدا الساعة الثانية ظهرا",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الشركاء"
+     ],
+     "date": "2026-12-15",
+     "time": "14:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-050",
+   "lang": "ar",
+   "input": "يجب أن أصلح السيارة هذا الأسبوع",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "السيارة"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-051",
+   "lang": "ar",
+   "input": "محاضرة في الجامعة يوم الأربعاء الساعة العاشرة",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الجامعة"
+     ],
+     "date": "2026-12-16",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-052",
+   "lang": "ar",
+   "input": "ذكرني بعد أسبوع بمتابعة الطلب",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الطلب"
+     ],
+     "date": "2026-12-21"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-053",
+   "lang": "ar",
+   "input": "أرسل بريدا إلكترونيا إلى العميل قبل الساعة الخامسة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "العميل"
+     ],
+     "date": "2026-12-14",
+     "time": "17:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-054",
+   "lang": "ar",
+   "input": "عندي فكرة: متجر إلكتروني للكتب المستعملة",
+   "expected": [
+    {
+     "type": "idea",
+     "title_any": [
+      "متجر"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-055",
+   "lang": "ar",
+   "input": "يجب أن أشتري هدية لوالدتي",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "هدية"
+     ],
+     "items_count": 1
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-056",
+   "lang": "ar",
+   "input": "اجتماع اليوم الساعة الرابعة",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-14",
+     "time": "16:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-057",
+   "lang": "ar",
+   "input": "موعد مع الطبيب يوم الثلاثاء القادم الساعة 10 صباحا",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الطبيب"
+     ],
+     "date": "2026-12-15",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-058",
+   "lang": "ar",
+   "input": "سجل ملاحظة: الاجتماع القادم في القاعة 4",
+   "expected": [
+    {
+     "type": "note",
+     "title_any": [
+      "القاعة"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-059",
+   "lang": "ar",
+   "input": "لا تنس موعد الحلاق يوم السبت",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الحلاق"
+     ],
+     "date": "2026-12-19"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-060",
+   "lang": "ar",
+   "input": "يجب أن أنظف البيت وأغسل الملابس",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "البيت"
+     ]
+    },
+    {
+     "type": "task",
+     "title_any": [
+      "الملابس"
+     ]
+    }
+   ],
+   "tags": [
+    "multi"
+   ]
+  },
+  {
+   "id": "ar-061",
+   "lang": "ar",
+   "input": "اشتري البيض والخبز ثم اتصل بأحمد",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "البيض",
+      "الخبز"
+     ],
+     "items_count": 2
+    },
+    {
+     "type": "task",
+     "title_any": [
+      "أحمد"
+     ]
+    }
+   ],
+   "tags": [
+    "multi"
+   ]
+  },
+  {
+   "id": "ar-062",
+   "lang": "ar",
+   "input": "غدا عندي موعد مع الطبيب الساعة التاسعة وبعدها اجتماع مع المدير الساعة الحادية عشرة",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الطبيب"
+     ],
+     "date": "2026-12-15",
+     "time": "09:00"
+    },
+    {
+     "type": "event",
+     "title_any": [
+      "المدير"
+     ],
+     "date": "2026-12-15",
+     "time": "11:00"
+    }
+   ],
+   "tags": [
+    "multi"
+   ]
+  },
+  {
+   "id": "ar-063",
+   "lang": "ar",
+   "input": "ذكرني يوم الجمعة الساعة الواحدة ظهرا بصلاة الجمعة",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "صلاة"
+     ],
+     "date": "2026-12-18",
+     "time": "13:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-064",
+   "lang": "ar",
+   "input": "يجب أن أشحن الهاتف",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الهاتف"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-065",
+   "lang": "ar",
+   "input": "اشتري ماء وعصير",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "ماء",
+      "عصير"
+     ],
+     "items_count": 2
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-066",
+   "lang": "ar",
+   "input": "تسليم البحث بعد خمسة أيام",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "البحث"
+     ],
+     "date": "2026-12-19"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-067",
+   "lang": "ar",
+   "input": "ذكرني كل يوم جمعة بزيارة جدتي",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "جدتي"
+     ],
+     "recurrence": "weekly"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-068",
+   "lang": "ar",
+   "input": "لقاء مع الأصدقاء في المقهى مساء الغد",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الأصدقاء"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-069",
+   "lang": "ar",
+   "input": "أمم... حسنا",
+   "expected": [],
+   "tags": [
+    "filler"
+   ]
+  },
+  {
+   "id": "ar-070",
+   "lang": "ar",
+   "input": "يجب أن أتصل بشركة الكهرباء صباح الغد",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الكهرباء"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-001",
+   "lang": "ary",
+   "input": "غدا عندي اجتماع مع العميد مع العشرة دالصباح وفكرني نعيط لمراتي مع الستة دالعشية وخاصني نشري الحليب والخبز والبيض وخاصني نوجد درس الذكاء الاصطناعي قبل الجمعة",
+   "expected": [
+    {
+     "type": "event",
+     "title_exact": "اجتماع مع العميد",
+     "date": "2026-12-15",
+     "time": "10:00"
+    },
+    {
+     "type": "reminder",
+     "title_exact": "الاتصال بزوجتي",
+     "date": "2026-12-15",
+     "time": "18:00"
+    },
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "الحليب",
+      "الخبز",
+      "البيض"
+     ],
+     "items_count": 3
+    },
+    {
+     "type": "task",
+     "title_exact": "تحضير درس الذكاء الاصطناعي",
+     "date": "2026-12-18"
+    }
+   ],
+   "tags": [
+    "spec",
+    "multi",
+    "conj"
+   ]
+  },
+  {
+   "id": "ary-002",
+   "lang": "ary",
+   "input": "غدا عندي اجتماع",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-003",
+   "lang": "ary",
+   "input": "غداً عندي موعد مع الطبيب",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الطبيب"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "diacritics"
+   ]
+  },
+  {
+   "id": "ary-004",
+   "lang": "ary",
+   "input": "غدا الصباح خاصني نمشي للبنك",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "البنك"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-005",
+   "lang": "ary",
+   "input": "غدا مع العشرة عندي اجتماع مع الفريق",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الفريق"
+     ],
+     "date": "2026-12-15",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-006",
+   "lang": "ary",
+   "input": "عندي رونديفو مع العشرة دالصباح",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-14",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-007",
+   "lang": "ary",
+   "input": "فكرني نعيط لخويا مع جوج ديال العشية",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_exact": "الاتصال بأخي",
+     "date": "2026-12-14",
+     "time": "14:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-008",
+   "lang": "ary",
+   "input": "عندي عشا مع صحابي مع الثامنة مساء",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "صحابي"
+     ],
+     "date": "2026-12-14",
+     "time": "20:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-009",
+   "lang": "ary",
+   "input": "فكرني نطفي الفران من هنا لنص ساعة",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الفران"
+     ],
+     "date": "2026-12-14",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-010",
+   "lang": "ary",
+   "input": "من بعد ساعتين فكرني نشوف الماكلة",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الماكلة"
+     ],
+     "date": "2026-12-14",
+     "time": "11:30"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-011",
+   "lang": "ary",
+   "input": "الجمعة الجاية عندي عرس ختي",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "عرس"
+     ],
+     "date": "2026-12-18"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-012",
+   "lang": "ary",
+   "input": "الاثنين المقبل عندي امتحان",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "امتحان"
+     ],
+     "date": "2026-12-21"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-013",
+   "lang": "ary",
+   "input": "بعد غد خاصني نمشي للإدارة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الإدارة"
+     ],
+     "date": "2026-12-16"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-014",
+   "lang": "ary",
+   "input": "فكرني ناخد الدوا كل نهار مع التسعة دالليل",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الدوا"
+     ],
+     "time": "21:00",
+     "recurrence": "daily"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-015",
+   "lang": "ary",
+   "input": "كل أسبوع خاصني نصبن الحوايج",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الحوايج"
+     ],
+     "recurrence": "weekly"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-016",
+   "lang": "ary",
+   "input": "عندي اجتماع على الساعة العاشرة والنصف",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-14",
+     "time": "10:30"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-017",
+   "lang": "ary",
+   "input": "الرونديفو الساعة الثالثة إلا ربع",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-14",
+     "time": "14:45"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-018",
+   "lang": "ary",
+   "input": "خاصني نشري الخبز والحليب",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "الخبز",
+      "الحليب"
+     ],
+     "items_count": 2
+    }
+   ],
+   "tags": [
+    "conj"
+   ]
+  },
+  {
+   "id": "ary-019",
+   "lang": "ary",
+   "input": "خصني نخلص الضو والما قبل الخميس",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الضو"
+     ],
+     "date": "2026-12-17"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-020",
+   "lang": "ary",
+   "input": "بغيت نتعلم السياقة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "السياقة"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-021",
+   "lang": "ary",
+   "input": "ما تنسانيش نجيب الخبز ملي نرجع",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الخبز"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-022",
+   "lang": "ary",
+   "input": "ذكرني نعيط لماما غدا",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_exact": "الاتصال بأمي",
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-023",
+   "lang": "ary",
+   "input": "غادي نمشي عند الطبيب نهار الخميس",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الطبيب"
+     ],
+     "date": "2026-12-17"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-024",
+   "lang": "ary",
+   "input": "خاصني نشري الطماطم والبطاطا والبصلة",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "الطماطم",
+      "البطاطا",
+      "البصلة"
+     ],
+     "items_count": 3
+    }
+   ],
+   "tags": [
+    "conj"
+   ]
+  },
+  {
+   "id": "ary-025",
+   "lang": "ary",
+   "input": "خاصني نخلص الكرا",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الكرا"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-026",
+   "lang": "ary",
+   "input": "خاصني نعيط للبنكة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "البنكة"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-027",
+   "lang": "ary",
+   "input": "خاصني نصيفط الفلوس لخويا",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الفلوس"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-028",
+   "lang": "ary",
+   "input": "خاصني نصيفط الإيميل للأستاذ قبل الجمعة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الإيميل"
+     ],
+     "date": "2026-12-18"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-029",
+   "lang": "ary",
+   "input": "فكرني نشري الدوا من الفارماسي",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الدوا"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-030",
+   "lang": "ary",
+   "input": "عندي فكرة ديال مشروع جديد",
+   "expected": [
+    {
+     "type": "idea",
+     "title_any": [
+      "مشروع"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-031",
+   "lang": "ary",
+   "input": "خاصني ننقي البيت ونغسل الماعن",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "البيت"
+     ]
+    },
+    {
+     "type": "task",
+     "title_any": [
+      "الماعن"
+     ]
+    }
+   ],
+   "tags": [
+    "multi"
+   ]
+  },
+  {
+   "id": "ary-032",
+   "lang": "ary",
+   "input": "غدوة مع التسعة عندي كونطرول",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-15",
+     "time": "09:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-033",
+   "lang": "ary",
+   "input": "نهار السبت عندي عرس ولد عمي",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "عرس"
+     ],
+     "date": "2026-12-19"
+    }
+   ],
+   "tags": [
+    "wa-word"
+   ]
+  },
+  {
+   "id": "ary-034",
+   "lang": "ary",
+   "input": "خاصني نشري ورق وستيلو",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "ورق",
+      "ستيلو"
+     ],
+     "items_count": 2
+    }
+   ],
+   "tags": [
+    "wa-word"
+   ]
+  },
+  {
+   "id": "ary-035",
+   "lang": "ary",
+   "input": "خاصني نشري البيض والزبدة والورد",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "البيض",
+      "الزبدة",
+      "الورد"
+     ],
+     "items_count": 3
+    }
+   ],
+   "tags": [
+    "conj"
+   ]
+  },
+  {
+   "id": "ary-036",
+   "lang": "ary",
+   "input": "فكرني نعيط لوالدي مع السبعة دالعشية",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "والدي"
+     ],
+     "date": "2026-12-14",
+     "time": "19:00"
+    }
+   ],
+   "tags": [
+    "wa-word"
+   ]
+  },
+  {
+   "id": "ary-037",
+   "lang": "ary",
+   "input": "خاصني نوجد الوثائق ديال البنكة",
+   "expected": [
+    {
+     "type": "task",
+     "title_exact": "تحضير الوثائق ديال البنكة"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-038",
+   "lang": "ary",
+   "input": "خاصني نمشي للحمام مع الخمسة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الحمام"
+     ],
+     "date": "2026-12-14",
+     "time": "17:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-039",
+   "lang": "ary",
+   "input": "من هنا لساعة فكرني نخرج الماكلة من الفران",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الماكلة"
+     ],
+     "date": "2026-12-14",
+     "time": "10:30"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-040",
+   "lang": "ary",
+   "input": "فكرني من هنا لربع ساعة نطفي الماكينة",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الماكينة"
+     ],
+     "date": "2026-12-14",
+     "time": "09:45"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-041",
+   "lang": "ary",
+   "input": "بعد ثلاث أيام عندي رحلة لفاس",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "فاس"
+     ],
+     "date": "2026-12-17"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-042",
+   "lang": "ary",
+   "input": "كل نهار مع السبعة دالصباح فكرني نشرب الما",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الما"
+     ],
+     "time": "07:00",
+     "recurrence": "daily"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-043",
+   "lang": "ary",
+   "input": "خاصني نبدل الزيت ديال الطوموبيل الشهر الجاي",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الزيت"
+     ],
+     "date": "2027-01-01",
+     "requires_clarification": true
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-044",
+   "lang": "ary",
+   "input": "السيمانة الجاية خاصني نجدد البطاقة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "البطاقة"
+     ],
+     "date": "2026-12-21",
+     "requires_clarification": true
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-045",
+   "lang": "ary",
+   "input": "عندي ميتينغ مع الكليان غدا مع الحداش",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الكليان"
+     ],
+     "date": "2026-12-15",
+     "time": "11:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-046",
+   "lang": "ary",
+   "input": "خاصني نسالي التقرير قبل نهاية السيمانة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "التقرير"
+     ],
+     "date": "2026-12-18"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-047",
+   "lang": "ary",
+   "input": "اليوم فالعشية خاصني نمشي للسوق",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "السوق"
+     ],
+     "date": "2026-12-14"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-048",
+   "lang": "ary",
+   "input": "هاد العشية عندي حصة ديال الرياضة",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الرياضة"
+     ],
+     "date": "2026-12-14"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-049",
+   "lang": "ary",
+   "input": "خاصني نشري الخبز ونعيط لماما",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "الخبز"
+     ],
+     "items_count": 1
+    },
+    {
+     "type": "task",
+     "title_any": [
+      "أمي"
+     ]
+    }
+   ],
+   "tags": [
+    "multi"
+   ]
+  },
+  {
+   "id": "ary-050",
+   "lang": "ary",
+   "input": "ما تنسانيش الموعد ديال الطبيب نهار الثلاثاء",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الطبيب"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-051",
+   "lang": "ary",
+   "input": "غادي نمشي نشري شي حوايج للعيد",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "حوايج"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-052",
+   "lang": "ary",
+   "input": "خاصني نقرا الكتاب قبل الامتحان",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الكتاب"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-053",
+   "lang": "ary",
+   "input": "فكرني نسقي الورد كل نهار",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الورد"
+     ],
+     "recurrence": "daily"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-054",
+   "lang": "ary",
+   "input": "عندي موعد مع طبيب السنان نهار الجمعة الجاية مع الربعة دالعشية",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "السنان"
+     ],
+     "date": "2026-12-18",
+     "time": "16:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-055",
+   "lang": "ary",
+   "input": "خصني نعيط للدكتور",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الدكتور"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-056",
+   "lang": "ary",
+   "input": "بغيت نشري تليفون جديد",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "تليفون"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-057",
+   "lang": "ary",
+   "input": "عندي اجتماع مع المدير مع الثلاثة",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "المدير"
+     ],
+     "date": "2026-12-14",
+     "time": "15:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-058",
+   "lang": "ary",
+   "input": "فكرني غدا نخلص الأنترنيت",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الأنترنيت"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-059",
+   "lang": "ary",
+   "input": "خاصني نشري الدقيق والسكر والزيت والملحة",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "الدقيق",
+      "السكر",
+      "الزيت",
+      "الملحة"
+     ],
+     "items_count": 4
+    }
+   ],
+   "tags": [
+    "conj"
+   ]
+  },
+  {
+   "id": "ary-060",
+   "lang": "ary",
+   "input": "خاصني نصيفط الطلب قبل يوم الاثنين",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الطلب"
+     ],
+     "date": "2026-12-21"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-061",
+   "lang": "ary",
+   "input": "عندي فكرة: نديرو تطبيق ديال الوصفات",
+   "expected": [
+    {
+     "type": "idea",
+     "title_any": [
+      "تطبيق"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-062",
+   "lang": "ary",
+   "input": "ممم... واخا",
+   "expected": [],
+   "tags": [
+    "filler"
+   ]
+  },
+  {
+   "id": "ary-063",
+   "lang": "ary",
+   "input": "خاصني نمشي عند الحلاق مع الستة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الحلاق"
+     ],
+     "date": "2026-12-14",
+     "time": "18:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-064",
+   "lang": "ary",
+   "input": "غدا مع الطناش عندي غدا مع صاحبي",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "صاحبي"
+     ],
+     "date": "2026-12-15",
+     "time": "12:00"
+    }
+   ],
+   "tags": [
+    "hard"
+   ]
+  },
+  {
+   "id": "ary-065",
+   "lang": "ary",
+   "input": "خاصني نوجد العرض ديال الخدمة من هنا للخميس",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "العرض"
+     ],
+     "date": "2026-12-17"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-066",
+   "lang": "ary",
+   "input": "ذكرني نعيط لإيمان من بعد ربع ساعة",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_exact": "الاتصال بإيمان",
+     "date": "2026-12-14",
+     "time": "09:45"
+    }
+   ],
+   "tags": [
+    "name"
+   ]
+  },
+  {
+   "id": "ary-067",
+   "lang": "ary",
+   "input": "خاصني نشري واحد الكيلو ديال اللحم",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "اللحم"
+     ],
+     "items_count": 1
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ary-068",
+   "lang": "ary",
+   "input": "فكرني نجيب الوراق من المكتبة",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "الوراق"
+     ]
+    }
+   ],
+   "tags": [
+    "wa-word"
+   ]
+  },
+  {
+   "id": "ary-069",
+   "lang": "ary",
+   "input": "خاصني نخلص الكريدي ونمشي للبنكة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "الكريدي"
+     ]
+    },
+    {
+     "type": "task",
+     "title_any": [
+      "البنكة"
+     ]
+    }
+   ],
+   "tags": [
+    "multi"
+   ]
+  },
+  {
+   "id": "ary-070",
+   "lang": "ary",
+   "input": "Ghda 3andi rendez-vous m3a tbib f 10",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "tbib"
+     ],
+     "date": "2026-12-15",
+     "time": "10:00"
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ary-071",
+   "lang": "ary",
+   "input": "Fakarni n3iyet l mama ghda",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "mama"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ary-072",
+   "lang": "ary",
+   "input": "Khasni nchri lkhobz w l7lib w lbid",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "lkhobz",
+      "l7lib",
+      "lbid"
+     ],
+     "items_count": 3
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ary-073",
+   "lang": "ary",
+   "input": "Khasni nkhalles lkera qbel jem3a",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "lkera"
+     ],
+     "date": "2026-12-18"
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ary-074",
+   "lang": "ary",
+   "input": "Kol nhar fakarni nakhod dwa f 9 dlil",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "dwa"
+     ],
+     "time": "21:00",
+     "recurrence": "daily"
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ary-075",
+   "lang": "ary",
+   "input": "Nhar sebt 3andi 3ers",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-19"
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ary-076",
+   "lang": "ary",
+   "input": "Ba3d ghda khasni nmchi l banka",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "banka"
+     ],
+     "date": "2026-12-16"
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ary-077",
+   "lang": "ary",
+   "input": "Khasni nsift l email l prof",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "email"
+     ]
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ary-078",
+   "lang": "ary",
+   "input": "Ghda f sba7 3andi jtima3",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ary-079",
+   "lang": "ary",
+   "input": "3andi fikra dyal startup",
+   "expected": [
+    {
+     "type": "idea",
+     "title_any": [
+      "startup"
+     ]
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ary-080",
+   "lang": "ary",
+   "input": "Lyoum f l3chiya khasni n3iyet 3la khti",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "khti"
+     ],
+     "date": "2026-12-14"
+    }
+   ],
+   "tags": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "ar-fr-001",
+   "lang": "ar-fr",
+   "input": "غدا عندي réunion مع le directeur à 10h",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "directeur"
+     ],
+     "date": "2026-12-15",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-002",
+   "lang": "ar-fr",
+   "input": "خاصني نشري du pain و du lait",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "pain",
+      "lait"
+     ],
+     "items_count": 2
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-003",
+   "lang": "ar-fr",
+   "input": "فكرني نعيط ل Karim demain à 18h",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "Karim"
+     ],
+     "date": "2026-12-15",
+     "time": "18:00"
+    }
+   ],
+   "tags": [
+    "name"
+   ]
+  },
+  {
+   "id": "ar-fr-004",
+   "lang": "ar-fr",
+   "input": "عندي rendez-vous chez le dentiste نهار الخميس",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "dentiste"
+     ],
+     "date": "2026-12-17"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-005",
+   "lang": "ar-fr",
+   "input": "Demain خاصني نمشي للبنك",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "البنك"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-006",
+   "lang": "ar-fr",
+   "input": "خاصني نصيفط le rapport قبل vendredi",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "rapport"
+     ],
+     "date": "2026-12-18"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-007",
+   "lang": "ar-fr",
+   "input": "Lundi prochain عندي examen",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "examen"
+     ],
+     "date": "2026-12-21"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-008",
+   "lang": "ar-fr",
+   "input": "عندي meeting avec l'équipe à 14h",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "équipe"
+     ],
+     "date": "2026-12-14",
+     "time": "14:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-009",
+   "lang": "ar-fr",
+   "input": "Rappelle-moi نعيط لماما ce soir",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "أمي",
+      "ماما"
+     ],
+     "date": "2026-12-14"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-010",
+   "lang": "ar-fr",
+   "input": "خاصني نشري les médicaments من la pharmacie",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "médicaments"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-011",
+   "lang": "ar-fr",
+   "input": "Ce soir مع الثمنية عندي dîner مع صحابي",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-14",
+     "time": "20:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-012",
+   "lang": "ar-fr",
+   "input": "خاصني نخلص la facture d'électricité avant la fin du mois",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "facture"
+     ],
+     "date": "2026-12-31"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-013",
+   "lang": "ar-fr",
+   "input": "Samedi عندي anniversaire ديال ختي",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "anniversaire"
+     ],
+     "date": "2026-12-19"
+    }
+   ],
+   "tags": [
+    "hard"
+   ]
+  },
+  {
+   "id": "ar-fr-014",
+   "lang": "ar-fr",
+   "input": "Il faut que نوجد la présentation pour lundi",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "présentation"
+     ],
+     "date": "2026-12-21"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-015",
+   "lang": "ar-fr",
+   "input": "بغيت نشري un nouveau téléphone",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "téléphone"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-016",
+   "lang": "ar-fr",
+   "input": "N'oublie pas نخلص le loyer",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "loyer"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-017",
+   "lang": "ar-fr",
+   "input": "Chaque jour مع السبعة دالصباح rappelle-moi le sport",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "sport"
+     ],
+     "time": "07:00",
+     "recurrence": "daily"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-018",
+   "lang": "ar-fr",
+   "input": "عندي cours d'anglais الجمعة الجاية à 17h",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "anglais"
+     ],
+     "date": "2026-12-18",
+     "time": "17:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-019",
+   "lang": "ar-fr",
+   "input": "خاصني نشري des œufs, du fromage و الخبز",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "œufs",
+      "fromage",
+      "الخبز"
+     ],
+     "items_count": 3
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-020",
+   "lang": "ar-fr",
+   "input": "Dans deux heures فكرني نتصل بالمكتب",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "المكتب"
+     ],
+     "date": "2026-12-14",
+     "time": "11:30"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-021",
+   "lang": "ar-fr",
+   "input": "من هنا لنص ساعة j'ai une réunion",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-14",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-022",
+   "lang": "ar-fr",
+   "input": "Demain matin عندي entretien d'embauche",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "entretien"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-023",
+   "lang": "ar-fr",
+   "input": "Je dois نصيفط les documents للمحامي",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "documents"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-024",
+   "lang": "ar-fr",
+   "input": "Après-demain عندي vol لباريس",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "باريس"
+     ],
+     "date": "2026-12-16"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-025",
+   "lang": "ar-fr",
+   "input": "خصني نعيط le plombier غدا",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "plombier"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-026",
+   "lang": "ar-fr",
+   "input": "Rendez-vous مع Amine à 16h30",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "Amine"
+     ],
+     "date": "2026-12-14",
+     "time": "16:30"
+    }
+   ],
+   "tags": [
+    "name"
+   ]
+  },
+  {
+   "id": "ar-fr-027",
+   "lang": "ar-fr",
+   "input": "Acheter الحليب, البيض et le café",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "الحليب",
+      "البيض",
+      "café"
+     ],
+     "items_count": 3
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-028",
+   "lang": "ar-fr",
+   "input": "خاصني نراجع le cours ديال la chimie قبل l'examen",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "chimie"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-029",
+   "lang": "ar-fr",
+   "input": "La semaine prochaine عندي réunion مع الكليان",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الكليان"
+     ],
+     "date": "2026-12-21",
+     "requires_clarification": true
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-fr-030",
+   "lang": "ar-fr",
+   "input": "Vendredi مع العشرة عندي rdv",
+   "expected": [
+    {
+     "type": "event",
+     "date": "2026-12-18",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-001",
+   "lang": "ar-en",
+   "input": "غدا عندي meeting مع the manager at 10",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "manager"
+     ],
+     "date": "2026-12-15",
+     "time": "10:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-002",
+   "lang": "ar-en",
+   "input": "Remind me نعيط لماما tomorrow",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "أمي",
+      "ماما"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-003",
+   "lang": "ar-en",
+   "input": "خاصني نشري milk و bread",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "milk",
+      "bread"
+     ],
+     "items_count": 2
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-004",
+   "lang": "ar-en",
+   "input": "Tomorrow عندي exam ديال math",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "math"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-005",
+   "lang": "ar-en",
+   "input": "I need to نصيفط the report قبل Friday",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "report"
+     ],
+     "date": "2026-12-18"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-006",
+   "lang": "ar-en",
+   "input": "عندي call مع the client at 3 pm",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "client"
+     ],
+     "date": "2026-12-14",
+     "time": "15:00"
+    }
+   ],
+   "tags": [
+    "hard"
+   ]
+  },
+  {
+   "id": "ar-en-007",
+   "lang": "ar-en",
+   "input": "Buy eggs و الخبز",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "eggs",
+      "الخبز"
+     ],
+     "items_count": 2
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-008",
+   "lang": "ar-en",
+   "input": "Next Monday عندي interview",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "interview"
+     ],
+     "date": "2026-12-21"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-009",
+   "lang": "ar-en",
+   "input": "فكرني to pay the rent before the end of the month",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "rent"
+     ],
+     "date": "2026-12-31"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-010",
+   "lang": "ar-en",
+   "input": "Every day مع الثمنية دالصباح remind me to drink water",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "water"
+     ],
+     "time": "08:00",
+     "recurrence": "daily"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-011",
+   "lang": "ar-en",
+   "input": "عندي appointment مع the dentist on Thursday at 4",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "dentist"
+     ],
+     "date": "2026-12-17",
+     "time": "16:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-012",
+   "lang": "ar-en",
+   "input": "Don't forget نشري the gift",
+   "expected": [
+    {
+     "type": "reminder",
+     "title_any": [
+      "gift"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-013",
+   "lang": "ar-en",
+   "input": "In two hours خاصني نعيط ل Ahmed",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "Ahmed"
+     ],
+     "date": "2026-12-14",
+     "time": "11:30"
+    }
+   ],
+   "tags": [
+    "name"
+   ]
+  },
+  {
+   "id": "ar-en-014",
+   "lang": "ar-en",
+   "input": "غدا الصباح I have a flight",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "flight"
+     ],
+     "date": "2026-12-15"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-015",
+   "lang": "ar-en",
+   "input": "خاصني نوجد the slides for Wednesday",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "slides"
+     ],
+     "date": "2026-12-16"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-016",
+   "lang": "ar-en",
+   "input": "I have an idea لتطبيق ديال الطبخ",
+   "expected": [
+    {
+     "type": "idea",
+     "title_any": [
+      "تطبيق"
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-017",
+   "lang": "ar-en",
+   "input": "Saturday عندي party مع صحابي at 8 pm",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "party"
+     ],
+     "date": "2026-12-19",
+     "time": "20:00"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-018",
+   "lang": "ar-en",
+   "input": "خاصني نشري chargers و cables",
+   "expected": [
+    {
+     "type": "shopping_list",
+     "items_include": [
+      "chargers",
+      "cables"
+     ],
+     "items_count": 2
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-019",
+   "lang": "ar-en",
+   "input": "Call mom الليلة",
+   "expected": [
+    {
+     "type": "task",
+     "title_any": [
+      "mom"
+     ],
+     "date": "2026-12-14"
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "ar-en-020",
+   "lang": "ar-en",
+   "input": "The day after tomorrow عندي meeting مع الفريق",
+   "expected": [
+    {
+     "type": "event",
+     "title_any": [
+      "الفريق"
+     ],
+     "date": "2026-12-16"
+    }
+   ],
+   "tags": []
+  }
+ ]
+}

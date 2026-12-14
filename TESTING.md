@@ -7,8 +7,8 @@ All results below were produced by actually running the commands in the developm
 |---|---|---|
 | Flutter static analysis | `cd apps/mobile && flutter analyze` | ✅ No issues |
 | Flutter formatting | `dart format --set-exit-if-changed lib test` | ✅ 0 changes |
-| Flutter tests | `flutter test` | ✅ 114 passed, 9 skipped (native tests need the env below) |
-| On-device Whisper (real whisper.cpp + real models) | `LD_LIBRARY_PATH=… VOICEMIND_WHISPER_MODELS=… flutter test test/native` | ✅ 8 passed (+ keyword-recall report when `VOICEMIND_STT_EVAL_DIR` is set) |
+| Flutter tests | `flutter test` | ✅ `flutter test --exclude-tags native`: 406 passed, 2 skipped (2 documented Arabic parser limitations) |
+| On-device Whisper (real whisper.cpp + real models) | `LD_LIBRARY_PATH=… VOICEMIND_WHISPER_MODELS=… flutter test test/native` | ✅ `offline_whisper_native_test`: 8 passed, 1 skipped; `arabic_stt_eval_test` passed on 30 FLEURS ar_eg clips (+ keyword-recall report when `VOICEMIND_STT_EVAL_DIR` is set) |
 | Database (migrations, RLS, quotas, billing) | `./scripts/test_db.sh` | ✅ 2 suites, 51 assertions |
 | Edge Functions | `cd supabase/functions && deno test --allow-env tests/` | ✅ 23 passed; `deno lint`, `deno fmt --check`, `deno check` clean |
 | Website | `cd apps/website && npm test && npm run typecheck && npm run build` | ✅ 5 passed; typecheck clean; 22 static pages built |
@@ -52,6 +52,18 @@ Supabase/AI/RevenueCat/Firebase integrations, GitHub Actions workflows (written,
   edited text, missing-model and silence screens.
 - `native/offline_whisper_native_test.dart` (tag `native`): **real whisper.cpp, real models**. Skipped unless
   configured (below).
+- `native/arabic_stt_eval_test.dart` (tag `native`): Arabic WER/CER, non-Arabic-output rate, latency and peak
+  memory per model, with forced `ar` vs `auto`. Needs reference audio (below).
+- `unit/arabic_parsing_test.dart` (77 tests): Arabic normalization, every temporal and task expression in the
+  Arabic spec, and more time forms (وربع، غير ربع، وثلث، دقايق، سوايع، ظهرا). Also Darija → standard-Arabic
+  titles, «و» conjunction vs و-initial words, the spec's multi-intent example, and clarification behaviour.
+- `eval/arabic_eval_test.dart`: 200 Arabic cases run as 200 individual tests, plus the held-out report and the
+  aggregate report (below).
+- `unit/offline_transcription_test.dart` → *language settings reach the engine unchanged*: for each setting it
+  checks the whisper.cpp code (`ar` for Arabic and Darija, `auto` only for automatic/mixed), `translate=false`
+  and no prompt. Also memory gating of Small.
+- `data/pipeline_test.dart` → re-transcription with a forced language on the same recording, audio kept until
+  the transcript is organized, then deleted.
 
 ## Offline speech-to-text (real engine)
 ```bash
@@ -104,6 +116,76 @@ Remaining known parser failures (CI writes the full report to `build/eval_report
 mention an event word ("Prepare the presentation for the meeting"), multi-day recurrences ("every Monday and
 Wednesday"), comma-only enumerations of tasks, bare "Remind me", sport/activity events without event keywords, and
 instruction-like text kept as a task.
+
+## Arabic speech-to-text benchmark (real engine)
+```bash
+./scripts/fetch_whisper_models.sh tiny base small
+cd apps/mobile
+LD_LIBRARY_PATH=$PWD/.whisper-host VOICEMIND_WHISPER_MODELS=$PWD/.whisper-models \
+  VOICEMIND_AR_EVAL_DIR=/folder/with/manifest.tsv+wavs flutter test test/native/arabic_stt_eval_test.dart --tags native
+```
+Real Arabic speech: 30 utterances from **Google FLEURS `ar_eg` dev** (CC-BY-4.0: Egyptian speakers reading MSA,
+339.7 s of audio; not committed). Run on 2026-12-14 with `test/native/arabic_stt_eval_test.dart` on a Linux
+container (4 vCPU, 3 threads; **not a phone**). Before WER/CER, diacritics, punctuation and alef/taa/yaa
+variants are normalized.
+
+| Model | Language | WER | CER | Output not in Arabic script | Transcribe time (RTF) | Process peak RSS |
+|---|---|---|---|---|---|---|
+| tiny | `ar` (forced) | 0.624 | 0.240 | 0/30 | 22.9 s (0.067) | 340 MB |
+| tiny | `auto` | 0.632 | 0.290 | **2/30** (detected Hebrew, Latin) | 37.3 s (0.110) | 353 MB |
+| base | `ar` (forced) | 0.509 | 0.192 | 0/30 | 42.6 s (0.125) | 488 MB |
+| base | `auto` | 0.524 | 0.226 | **1/30** | 70.0 s (0.206) | 493 MB |
+| small | `ar` (forced) | **0.278** | **0.090** | 0/30 | 147.5 s (0.434) | 954 MB |
+| small | `auto` | 0.278 | 0.090 | 0/30 | 255.5 s (0.752) | 956 MB |
+
+- Forcing `ar` removed every wrong-script output.
+- Forcing `ar` lowered CER, and it cut transcription time by 39–42% because the detection pass is skipped.
+- Small more than halves the errors of Tiny.
+- Peak RSS is the whole test process, cumulative within the run (models run in the order tiny → base → small).
+- These figures are clean read MSA. Phone recordings, noise and **Darija** will be worse. **Darija speech was not
+  evaluated**: no licensed recordings were available.
+
+## Arabic, Darija and code-switched extraction
+Datasets (reference Monday 2026-12-14 09:30 Africa/Casablanca, ground truth = correct interpretation, written by
+hand):
+- `supabase/tests/eval/arabic_extraction_cases.json`: 200 cases (70 MSA, 80 Darija incl. 11 Arabizi, 30
+  Arabic-French, 20 Arabic-English), generated in review form by hand. Stricter than the general eval: **extra
+  items are errors**, so a shopping list split into tasks fails. Exact titles are checked for the spec example.
+- `supabase/tests/eval/arabic_heldout_cases.json`: 40 cases written **after** the rules were frozen, scored once,
+  and never used for tuning.
+
+```bash
+cd apps/mobile && flutter test test/eval/arabic_eval_test.dart   # → build/arabic_eval_report.json, build/arabic_heldout_report.json
+```
+
+**On-device LocalRuleParser (not AI)**, last run 2026-12-14:
+
+| Metric | Development set (200) | Held-out (40) |
+|---|---|---|
+| Fully correct cases (no missing/extra item, all fields right) | **198/200 (0.99)** | **38/40 (0.95)** |
+| Intent recall / precision (item type) | 0.99 / 0.99 | 0.976 / 0.976 |
+| Date accuracy (matched items) | 126/126 | 24/25 |
+| Time accuracy | 65/65 | 15/15 |
+| Recurrence accuracy | 13/13 | 4/4 |
+| Clarification flag accuracy | 5/5 | (not tested) |
+| Title accuracy (keyword or exact) | 165/165 | 34/34 |
+| Shopping items found / exact item count | 64/64 · 25/25 | 15/15 · 6/6 |
+| By language (fully correct) | MSA 70/70 · Darija 79/80 · Ar-Fr 29/30 · Ar-En 20/20 | MSA 8/10 · Darija 15/15 · Ar-Fr 8/8 · Ar-En 7/7 |
+| Parse time | ≈ 4 ms per case (Linux container, includes regex compilation on first use) | |
+
+⚠️ **How to read these numbers.**
+- The development set was used to find and fix parser bugs: the first run scored 190/200, and the fixes then
+  raised it. It measures regression, not real-world accuracy.
+- The held-out set (0.95) is the honest estimate for *typed or correctly transcribed* text in the covered
+  styles.
+- Neither set contains real users' sentences. Both were written by the developer, so real speech will score
+  lower, especially after STT errors.
+- Known failures:
+  - «غدا مع صاحبي» meaning *lunch* («غداء» transcribed without hamza).
+  - «anniversaire» and «حفل زفاف» are not event keywords.
+  - A deadline («قبل نهاية الشهر») only attaches to the last of two coordinated tasks.
+
+The pre-existing 120-case multilingual eval (below) is unchanged at 112/120.
 
 ## Database tests
 `scripts/test_db.sh` creates a throwaway PostgreSQL cluster, applies a small Supabase shim (roles, `auth.users`,

@@ -40,12 +40,15 @@ class TranscriptionSettingsScreen extends ConsumerWidget {
     );
 
     final languages = [
-      (SpeechLanguage.en, 'English'),
-      (SpeechLanguage.fr, 'Français'),
-      (SpeechLanguage.ar, 'العربية'),
-      (SpeechLanguage.es, 'Español'),
-      (SpeechLanguage.darija, l.langDarija),
-      (SpeechLanguage.mixed, l.langMixed),
+      for (final s in const [
+        SpeechLanguage.en,
+        SpeechLanguage.fr,
+        SpeechLanguage.ar,
+        SpeechLanguage.es,
+        SpeechLanguage.darija,
+        SpeechLanguage.mixed,
+      ])
+        (s, speechLanguageLabel(l, s)),
     ];
 
     return Scaffold(
@@ -103,6 +106,13 @@ class TranscriptionSettingsScreen extends ConsumerWidget {
                   v ? SpeechLanguage.auto.name : _defaultLanguage(context).name,
                 ),
               ),
+              if (prefs.autoDetect)
+                ListTile(
+                  key: const Key('autoDetectArabicTip'),
+                  leading: const Icon(Icons.info_outline_rounded),
+                  title: Text(l.autoDetectArabicTip),
+                  dense: true,
+                ),
               if (!prefs.autoDetect)
                 RadioGroup<SpeechLanguage>(
                   groupValue: prefs.language,
@@ -161,6 +171,7 @@ class TranscriptionSettingsScreen extends ConsumerWidget {
 }
 
 class _ModelTile extends ConsumerWidget {
+  // Large models are gated on the device's physical memory.
   const _ModelTile({
     required this.model,
     required this.selected,
@@ -178,6 +189,10 @@ class _ModelTile extends ConsumerWidget {
     final l = context.l10n;
     final ctrl = ref.read(modelInstallProvider.notifier);
     final installed = state.status == ModelStatus.installed;
+    final ram = ref.watch(deviceRamProvider);
+    final fits =
+        model.minDeviceRamMb == 0 ||
+        ram.hasValue && model.supportedOn(ram.value);
     final status = switch (state.status) {
       ModelStatus.installed => l.modelInstalled,
       ModelStatus.partial => l.modelPartial((state.progress * 100).floor()),
@@ -212,6 +227,13 @@ class _ModelTile extends ConsumerWidget {
                       l.modelSizeInfo(model.sizeMb, model.approxRamMb),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
+                    if (!fits)
+                      Text(
+                        l.modelNeedsRam((model.minDeviceRamMb / 1024).ceil()),
+                        key: Key('modelUnsupported_${model.id}'),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.warning),
+                      ),
                     if (!state.isBusy)
                       Text(
                         selected && installed ? l.modelInUse : status,
@@ -237,9 +259,9 @@ class _ModelTile extends ConsumerWidget {
             Wrap(
               spacing: 8,
               children: [
-                if (!selected)
+                if (!selected && fits)
                   TextButton(onPressed: onSelect, child: Text(l.useModel)),
-                if (!installed)
+                if (!installed && fits)
                   FilledButton.tonal(
                     onPressed: state.status == ModelStatus.checking
                         ? null

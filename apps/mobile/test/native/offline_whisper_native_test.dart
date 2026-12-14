@@ -164,7 +164,9 @@ void main() {
         // ignore: avoid_print
         print('[acceptance] transcript: ${ready.transcript.text}');
         expect(_norm(ready.transcript.text), contains('call sarah'));
-        expect(audio.existsSync(), isFalse, reason: 'raw audio deleted');
+        // Kept until the transcript is confirmed, so the user can re-run it
+        // in another language.
+        expect(audio.existsSync(), isTrue, reason: 'kept for re-transcribe');
 
         final second = await processor
             .reprocessWithTranscript(id, ready.transcript.text)
@@ -172,6 +174,7 @@ void main() {
         expect(second.last, isA<ReadyUpdate>());
         final c = (await captures.byId(id))!;
         expect(c.status, CaptureStatus.review);
+        expect(audio.existsSync(), isFalse, reason: 'raw audio deleted');
         // ignore: avoid_print
         print('[acceptance] extraction: ${c.extractionJson}');
         expect(c.extractionJson, contains('shopping_list'));

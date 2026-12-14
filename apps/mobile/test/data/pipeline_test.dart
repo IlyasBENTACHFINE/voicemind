@@ -436,7 +436,11 @@ void main() {
       var c = (await captures.byId(id))!;
       expect(c.status, CaptureStatus.transcribed);
       expect(c.transcript, contains('call Sarah'));
-      expect(c.audioPath, isNull, reason: 'audio deleted after transcription');
+      expect(
+        c.audioPath,
+        isNotNull,
+        reason: 'kept until the transcript is confirmed (re-transcription)',
+      );
 
       // The user edits the transcript, then organizes.
       final second = await p
@@ -450,8 +454,41 @@ void main() {
       c = (await captures.byId(id))!;
       expect(c.status, CaptureStatus.review);
       expect(c.extractionJson, contains('shopping_list'));
+      expect(c.audioPath, isNull, reason: 'audio deleted once organized');
       expect(cloud.keys, isEmpty, reason: 'no external API call');
       expect(engine.calls.single['language'], 'auto');
+      expect(engine.calls.single['translate'], isFalse);
+    });
+
+    test('wrong auto-detected language: re-transcribe in Arabic with the '
+        'same recording, forced "ar", no translation', () async {
+      cloud.available = false;
+      online = false;
+      final p = await onDevice();
+      final id = await wavCapture();
+      engine.text = 'Tomorrow I have a meeting with the dean.';
+      final first = await p.process(id).toList();
+      expect((first.last as TranscriptReadyUpdate).transcript.language, isNull);
+      engine.text = 'غدا عندي اجتماع مع العميد';
+      final again = await p.retranscribe(id, SpeechLanguage.ar).toList();
+      final t = (again.last as TranscriptReadyUpdate).transcript;
+      expect(t.text, 'غدا عندي اجتماع مع العميد');
+      expect(t.language, 'ar');
+      expect(engine.calls.map((c) => c['language']), ['auto', 'ar']);
+      expect(engine.calls.every((c) => c['translate'] == false), isTrue);
+      final c = (await captures.byId(id))!;
+      expect(c.transcript, 'غدا عندي اجتماع مع العميد');
+      expect(c.language, 'ar');
+    });
+
+    test('re-transcription after the audio was deleted reports it', () async {
+      cloud.available = false;
+      final p = await onDevice();
+      final id = await wavCapture();
+      await p.process(id).drain<void>();
+      await p.reprocessWithTranscript(id, 'Buy milk').drain<void>();
+      final out = await p.retranscribe(id, SpeechLanguage.ar).toList();
+      expect((out.last as SttProblemUpdate).kind, SttFailureKind.emptyAudio);
     });
 
     test('backend configured but user picked on-device and is offline: '
@@ -539,12 +576,13 @@ void main() {
       expect(c.audioPath, isNotNull);
     });
 
-    test('audio retention on keeps the WAV after transcription', () async {
+    test('audio retention on keeps the WAV after organizing', () async {
       cloud.available = false;
       retain = true;
       final p = await onDevice();
       final id = await wavCapture();
       await p.process(id).drain<void>();
+      await p.reprocessWithTranscript(id, 'Buy milk').drain<void>();
       expect((await captures.byId(id))!.audioPath, isNotNull);
     });
   });

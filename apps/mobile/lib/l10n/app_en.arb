@@ -492,5 +492,28 @@
   "sttDeviceUnsupported": "This device can't run on-device transcription.",
   "statusTranscribed": "Transcript ready",
   "selectModelFirst": "Download a speech model to transcribe offline.",
-  "openSourceLicenses": "Open-source licenses"
+  "openSourceLicenses": "Open-source licenses",
+  "modelSmall": "Small · best for Arabic (large download)",
+  "modelLargeWarning": "This is a large download ({size} MB): use Wi-Fi. Transcription is slower than with Tiny or Base and uses about {ram} MB of memory.",
+  "@modelLargeWarning": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      },
+      "ram": {
+        "type": "int"
+      }
+    }
+  },
+  "modelNeedsRam": "Needs a device with at least {gb} GB of memory. Not available on this device.",
+  "@modelNeedsRam": {
+    "placeholders": {
+      "gb": {
+        "type": "int"
+      }
+    }
+  },
+  "retranscribeIn": "Wrong language? Transcribe again in…",
+  "retranscribeTitle": "Transcribe the recording again in",
+  "autoDetectArabicTip": "Speaking Arabic or Darija? Turn off automatic detection and choose it. On small models, detection can mistake Arabic for English and produce an English transcript."
 }

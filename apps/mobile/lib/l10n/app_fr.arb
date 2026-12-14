@@ -358,5 +358,11 @@
   "sttDeviceUnsupported": "Cet appareil ne peut pas exécuter la transcription locale.",
   "statusTranscribed": "Transcription prête",
   "selectModelFirst": "Téléchargez un modèle vocal pour transcrire hors ligne.",
-  "openSourceLicenses": "Licences open source"
+  "openSourceLicenses": "Licences open source",
+  "modelSmall": "Small · le meilleur pour l’arabe (gros téléchargement)",
+  "modelLargeWarning": "Téléchargement volumineux ({size} Mo) : utilisez le Wi-Fi. La transcription est plus lente qu’avec Tiny ou Base et utilise environ {ram} Mo de mémoire.",
+  "modelNeedsRam": "Nécessite un appareil avec au moins {gb} Go de mémoire. Indisponible sur cet appareil.",
+  "retranscribeIn": "Mauvaise langue ? Retranscrire en…",
+  "retranscribeTitle": "Retranscrire l’enregistrement en",
+  "autoDetectArabicTip": "Vous parlez arabe ou darija ? Désactivez la détection automatique et choisissez la langue. Sur les petits modèles, la détection peut confondre l’arabe avec l’anglais et produire une transcription en anglais."
 }

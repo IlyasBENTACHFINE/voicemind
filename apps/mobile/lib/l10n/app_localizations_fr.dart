@@ -1191,4 +1191,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Licences open source';
+
+  @override
+  String get modelSmall =>
+      'Small · le meilleur pour l’arabe (gros téléchargement)';
+
+  @override
+  String modelLargeWarning(int size, int ram) {
+    return 'Téléchargement volumineux ($size Mo) : utilisez le Wi-Fi. La transcription est plus lente qu’avec Tiny ou Base et utilise environ $ram Mo de mémoire.';
+  }
+
+  @override
+  String modelNeedsRam(int gb) {
+    return 'Nécessite un appareil avec au moins $gb Go de mémoire. Indisponible sur cet appareil.';
+  }
+
+  @override
+  String get retranscribeIn => 'Mauvaise langue ? Retranscrire en…';
+
+  @override
+  String get retranscribeTitle => 'Retranscrire l’enregistrement en';
+
+  @override
+  String get autoDetectArabicTip =>
+      'Vous parlez arabe ou darija ? Désactivez la détection automatique et choisissez la langue. Sur les petits modèles, la détection peut confondre l’arabe avec l’anglais et produire une transcription en anglais.';
 }

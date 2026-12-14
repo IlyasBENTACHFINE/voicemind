@@ -48,6 +48,14 @@ class FakeProcessor implements CaptureProcessor {
     return Stream.fromIterable(const [StageUpdate(ProcStage.organizing)]);
   }
 
+  final retranscribed = <SpeechLanguage>[];
+
+  @override
+  Stream<ProcessingUpdate> retranscribe(String id, SpeechLanguage language) {
+    retranscribed.add(language);
+    return Stream.fromIterable(const [StageUpdate(ProcStage.transcribing)]);
+  }
+
   @override
   Future<int> processPending() async => 0;
 
@@ -61,6 +69,7 @@ Future<ProviderContainer> pump(
   String locale = 'en',
   Set<WhisperModelSpec> installed = const {WhisperModelSpec.tiny},
   CaptureProcessor? processor,
+  int? ramMb = 6144,
 }) async {
   initTz();
   SharedPreferences.setMockInitialValues({
@@ -75,6 +84,7 @@ Future<ProviderContainer> pump(
       databaseProvider.overrideWithValue(memoryDb()),
       connectivityProvider.overrideWith((ref) => Stream.value(false)),
       modelStoreProvider.overrideWithValue(MemModelStore(installed)),
+      deviceRamProvider.overrideWith((ref) async => ramMb),
       ?(processor == null
           ? null
           : captureProcessorProvider.overrideWithValue(processor)),
@@ -116,10 +126,52 @@ void main() {
     expect(c.read(sttPrefsProvider).engine, TranscriptionEngine.offline);
     expect(find.text('Tiny · fastest'), findsOneWidget);
     expect(find.text('Base · more accurate'), findsOneWidget);
+    expect(
+      find.text('Small · best for Arabic (large download)'),
+      findsOneWidget,
+    );
     expect(find.text('In use'), findsOneWidget); // tiny installed + selected
-    expect(find.text('Not downloaded'), findsOneWidget); // base
-    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('Not downloaded'), findsNWidgets(2)); // base, small
+    expect(find.text('Download'), findsNWidgets(2));
     expect(find.text('Automatic language detection'), findsOneWidget);
+    // Auto mode explains how to avoid English output for Arabic speech.
+    expect(find.byKey(const Key('autoDetectArabicTip')), findsOneWidget);
+    await dispose(tester, c);
+  });
+
+  testWidgets('settings: Small is not offered on a low-memory device', (
+    tester,
+  ) async {
+    final c = await pump(
+      tester,
+      location: Routes.transcriptionSettings,
+      ramMb: 2048,
+    );
+    expect(find.byKey(const Key('modelUnsupported_small')), findsOneWidget);
+    expect(
+      find.text(
+        'Needs a device with at least 4 GB of memory. '
+        'Not available on this device.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Download'), findsOneWidget); // base only
+    await dispose(tester, c);
+  });
+
+  testWidgets('settings: Small download shows the large-model warning', (
+    tester,
+  ) async {
+    final c = await pump(tester, location: Routes.transcriptionSettings);
+    final download = find.text('Download').last;
+    await tester.ensureVisible(download);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(download);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('(465 MB)'), findsWidgets);
+    expect(find.textContaining('about 852 MB of memory'), findsWidgets);
+    await tester.tap(find.text('Cancel'));
+    await tester.pump(const Duration(milliseconds: 300));
     await dispose(tester, c);
   });
 
@@ -135,9 +187,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(c.read(sttPrefsProvider).language, SpeechLanguage.darija);
     expect(find.textContaining('Experimental: Whisper'), findsOneWidget);
-    await tester.ensureVisible(find.text('Use'));
+    await tester.ensureVisible(find.text('Use').first);
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('Use'));
+    await tester.tap(find.text('Use').first);
     await tester.pump(const Duration(milliseconds: 300));
     expect(c.read(sttPrefsProvider).model, WhisperModelSpec.base);
     await dispose(tester, c);
@@ -145,7 +197,7 @@ void main() {
 
   testWidgets('settings: download asks for consent first', (tester) async {
     final c = await pump(tester, location: Routes.transcriptionSettings);
-    await tester.tap(find.text('Download'));
+    await tester.tap(find.text('Download').first);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Download speech model?'), findsOneWidget);
     expect(find.textContaining('(141 MB)'), findsOneWidget);
@@ -205,6 +257,36 @@ void main() {
     expect(proc.reprocessed.single, 'Remind me to call Sarah tomorrow at 6');
     expect(find.text('Organizing your thoughts'), findsOneWidget);
     expect(find.text('Loading speech model'), findsOneWidget);
+    await dispose(tester, c);
+  });
+
+  testWidgets('processing: wrong language → re-transcribe in Arabic', (
+    tester,
+  ) async {
+    final proc = FakeProcessor([
+      const TranscriptReadyUpdate(
+        OfflineTranscript(
+          text: 'Tomorrow I have a meeting with the dean',
+          language: null,
+          model: WhisperModelSpec.tiny,
+          audioMs: 3000,
+          elapsed: Duration(milliseconds: 900),
+        ),
+      ),
+    ]);
+    final c = await pump(
+      tester,
+      location: Routes.process('x'),
+      processor: proc,
+    );
+    await tester.ensureVisible(find.byKey(const Key('retranscribeButton')));
+    await tester.tap(find.byKey(const Key('retranscribeButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Transcribe the recording again in'), findsOneWidget);
+    expect(find.byKey(const Key('retranscribe_darija')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('retranscribe_ar')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(proc.retranscribed, [SpeechLanguage.ar]);
     await dispose(tester, c);
   });
 

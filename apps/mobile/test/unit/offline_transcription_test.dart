@@ -14,12 +14,14 @@ void main() {
   Future<OfflineTranscriptionService> service({
     Set<WhisperModelSpec> installed = const {WhisperModelSpec.tiny},
     bool supported = true,
+    int? ramMb = 4096,
   }) async => OfflineTranscriptionService(
     store: await fakeStore(tmp, installed: installed),
     engine: engine,
     tempDir: () async => tmp,
     platformSupported: () => supported,
     idleRelease: const Duration(milliseconds: 50),
+    deviceRamMb: () async => ramMb,
   );
 
   setUp(() {
@@ -63,29 +65,83 @@ void main() {
     );
   });
 
-  test(
-    'Darija uses Arabic decoding with a Darija primer; auto has none',
-    () async {
-      final stt = await service();
-      final wav = speechLikeWav('${tmp.path}/a.wav');
-      final t = await stt.transcribe(
-        audioPath: wav.path,
-        model: WhisperModelSpec.tiny,
-        language: SpeechLanguage.darija,
+  group('language settings reach the engine unchanged', () {
+    // Expected whisper.cpp language code and stored transcript language.
+    const cases = {
+      SpeechLanguage.ar: ('ar', 'ar'),
+      SpeechLanguage.darija: ('ar', 'ary'),
+      SpeechLanguage.auto: ('auto', null),
+      SpeechLanguage.mixed: ('auto', null),
+      SpeechLanguage.en: ('en', 'en'),
+      SpeechLanguage.fr: ('fr', 'fr'),
+      SpeechLanguage.es: ('es', 'es'),
+    };
+    for (final e in cases.entries) {
+      test(
+        '${e.key.name} → ${e.value.$1}, never translated, no prompt',
+        () async {
+          final stt = await service();
+          final wav = speechLikeWav('${tmp.path}/a.wav');
+          final t = await stt.transcribe(
+            audioPath: wav.path,
+            model: WhisperModelSpec.tiny,
+            language: e.key,
+          );
+          final call = engine.calls.single;
+          expect(call['language'], e.value.$1);
+          expect(call['translate'], isFalse);
+          // No primer: with max_context = 0 whisper.cpp ignores it anyway,
+          // and a primer with sample content could leak into transcripts.
+          expect(call['prompt'], isNull);
+          expect(t.language, e.value.$2);
+          expect(t.requested, e.key);
+        },
       );
-      expect(engine.calls.last['language'], 'ar');
-      expect(engine.calls.last['prompt'], contains('الدارجة'));
-      expect(t.language, 'ary');
-      final t2 = await stt.transcribe(
+    }
+  });
+
+  test('Arabic transcript text is returned as-is (no translation)', () async {
+    final stt = await service();
+    engine.text = 'غدا عندي اجتماع مع العميد مع العشرة دالصباح';
+    final wav = speechLikeWav('${tmp.path}/a.wav');
+    final t = await stt.transcribe(
+      audioPath: wav.path,
+      model: WhisperModelSpec.tiny,
+      language: SpeechLanguage.darija,
+    );
+    expect(t.text, 'غدا عندي اجتماع مع العميد مع العشرة دالصباح');
+  });
+
+  test('large model is refused on a device with too little memory', () async {
+    final stt = await service(installed: {WhisperModelSpec.small}, ramMb: 2048);
+    final wav = speechLikeWav('${tmp.path}/a.wav');
+    await expectLater(
+      stt.transcribe(
         audioPath: wav.path,
-        model: WhisperModelSpec.tiny,
-        language: SpeechLanguage.auto,
-      );
-      expect(engine.calls.last['language'], 'auto');
-      expect(engine.calls.last['prompt'], isNull);
-      expect(t2.language, isNull);
-    },
-  );
+        model: WhisperModelSpec.small,
+        language: SpeechLanguage.ar,
+      ),
+      throwsA(predicate((e) => kindOf(e!) == SttFailureKind.unsupportedDevice)),
+    );
+    expect(engine.calls, isEmpty);
+    final ok = await service(installed: {WhisperModelSpec.small}, ramMb: 6000);
+    await ok.transcribe(
+      audioPath: wav.path,
+      model: WhisperModelSpec.small,
+      language: SpeechLanguage.ar,
+    );
+    expect(engine.calls.single['language'], 'ar');
+  });
+
+  test('unknown memory: large model refused, tiny/base allowed', () {
+    expect(WhisperModelSpec.small.supportedOn(null), isFalse);
+    expect(WhisperModelSpec.small.supportedOn(3000), isFalse);
+    expect(WhisperModelSpec.small.supportedOn(3800), isTrue);
+    expect(WhisperModelSpec.tiny.supportedOn(null), isTrue);
+    expect(WhisperModelSpec.base.supportedOn(512), isTrue);
+    expect(WhisperModelSpec.small.isLarge, isTrue);
+    expect(WhisperModelSpec.base.isLarge, isFalse);
+  });
 
   test('missing model → modelMissing (engine never called)', () async {
     final stt = await service(installed: {});

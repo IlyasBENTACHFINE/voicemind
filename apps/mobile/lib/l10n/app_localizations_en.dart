@@ -1185,4 +1185,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Open-source licenses';
+
+  @override
+  String get modelSmall => 'Small · best for Arabic (large download)';
+
+  @override
+  String modelLargeWarning(int size, int ram) {
+    return 'This is a large download ($size MB): use Wi-Fi. Transcription is slower than with Tiny or Base and uses about $ram MB of memory.';
+  }
+
+  @override
+  String modelNeedsRam(int gb) {
+    return 'Needs a device with at least $gb GB of memory. Not available on this device.';
+  }
+
+  @override
+  String get retranscribeIn => 'Wrong language? Transcribe again in…';
+
+  @override
+  String get retranscribeTitle => 'Transcribe the recording again in';
+
+  @override
+  String get autoDetectArabicTip =>
+      'Speaking Arabic or Darija? Turn off automatic detection and choose it. On small models, detection can mistake Arabic for English and produce an English transcript.';
 }

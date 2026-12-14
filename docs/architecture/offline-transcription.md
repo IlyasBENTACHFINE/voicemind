@@ -67,9 +67,18 @@ your thoughts → Ready for review**. The cloud path keeps its original stages.
   models live and gets real errors instead of `null`.
 
 ## Model management
-- Models: `ggml-tiny.bin` (77,691,713 bytes) and `ggml-base.bin` (147,951,465 bytes), multilingual, from
-  `huggingface.co/ggerganov/whisper.cpp` (the whisper.cpp project's official host). The SHA-256 values in
-  `WhisperModelSpec` were **checked against freshly downloaded files** on 2026-12-14.
+- Models: `ggml-tiny.bin` (77,691,713 bytes), `ggml-base.bin` (147,951,465 bytes) and the optional
+  `ggml-small.bin` (487,601,967 bytes, SHA-256 `1be3a9b2…a987b`). All are multilingual, from
+  `huggingface.co/ggerganov/whisper.cpp` (the whisper.cpp project's official host). Every SHA-256 value in
+  `WhisperModelSpec` was **checked against a freshly downloaded file** on 2026-12-14.
+- **Small is gated.**
+  - It is only offered when the device reports at least 3.5 GB of physical memory (`/proc/meminfo` on Android,
+    `ProcessInfo.physicalMemory` through the `voicemind/files` channel on iOS). When the memory is unknown, it
+    is not offered.
+  - Its consent dialog adds a large-download warning (Wi-Fi, slower, about 852 MB of memory).
+  - The service refuses to run it on a smaller device and reports "unsupported device", so the user can type
+    the text or pick Tiny/Base.
+  - It is never downloaded automatically, and Tiny stays the default.
 - **Consent first**: the download dialog states the model, size, source and that it stays on the device.
   Nothing downloads automatically.
 - **Progress**: streamed bytes, throttled to one update per 256 KB. Then "Verifying integrity…".
@@ -88,15 +97,74 @@ your thoughts → Ready for review**. The cloud path keeps its original stages.
   this with an `HttpOverrides` that fails on any connection attempt.
 
 ## Languages
-| Setting | Whisper language | Notes |
+| Setting | whisper.cpp `language` | Notes |
 |---|---|---|
-| Automatic detection (default) | `auto` | per recording |
-| English / Français / العربية / Español | `en` / `fr` / `ar` / `es` | fixed language skips detection (faster) |
-| Moroccan Darija (**experimental**) | `ar` + Darija primer prompt | Whisper has no Darija model; output is Arabic script, quality unmeasured on real speech |
-| Mixed (**experimental**) | `auto` + code-switching primer | detection is per 30 s window, so mid-sentence switching is weak |
+| Automatic detection (default) | `auto` | whisper.cpp identifies the language from the first 30 s |
+| English / Français / العربية / Español | `en` / `fr` / `ar` / `es` | fixed language: no detection step (faster, no misdetection) |
+| Moroccan Darija (**experimental**) | `ar` | Whisper has no Darija model: decoded with the Arabic token, output in Arabic script |
+| Mixed (**experimental**) | `auto` | detection runs once per recording, so mid-sentence switching is weak |
 
-Primer prompts are vocabulary hints, never instructions. They are removed if the model echoes them on near
-silence. Transcripts are still treated as untrusted data by the parser and the cloud extractor.
+`is_translate` is always sent as `false`, and no initial prompt is sent (see below). The transcript stores
+`ar`, `ary` (Darija) or the fixed language. After automatic detection it stores nothing, because the plugin does
+not return the detected language.
+
+### Arabic: why transcripts came out "translated" into English, and the fix
+Inspected in the installed plugin (`whisper_ggml` 2.14.1; the Android `main.cpp` and the iOS
+`whisper_flutter_plus.cpp` read the same JSON keys; whisper.cpp 1.9.5 sources are identical on every platform):
+- The app never enabled translation. `is_translate` reaches `wparams.translate` unchanged, and it was already
+  `false` by default. It is now set explicitly and asserted in tests for every language setting.
+- The English output came from **automatic language identification**. With `auto`, whisper.cpp picks the
+  most likely language token, and small models regularly pick the wrong one for Arabic. Decoding then runs with
+  that token. Measured on real Arabic speech (below): with `auto`, tiny returned 2/30 utterances in another
+  script (detected as Hebrew and Latin). With `ar` forced, it returned 0/30.
+- **Fix**: «العربية» and «الدارجة» always send `ar`, and only "Automatic detection" sends `auto`.
+  - The settings screen explains the risk while automatic detection is on.
+  - The transcript review offers **"Wrong language? Transcribe again in…"**, which re-runs whisper.cpp on the
+    same recording with a forced language. To make that possible, on-device captures keep their audio until
+    the transcript is confirmed, then delete it.
+- **Initial prompts removed.**
+  - The Darija and mixed primers contained sample personal content ("ماما", "Karim", "milk").
+  - More importantly, they were never used. With `n_max_text_ctx = 0` (`max_context: 0`, kept to stop
+    repetition loops), whisper.cpp skips all prompt tokens (`whisper_full_with_state`:
+    `if (params.n_max_text_ctx > 0 …)`).
+  - Re-enabling prompts would mean re-enabling cross-window context, which is the main source of looping
+    hallucinations on long recordings. So no prompt is sent.
+- **Decoding parameters actually available.** The plugin exposes only threads, language, translate,
+  timestamps, initial prompt, `no_context`, `max_context`, `suppress_non_speech_tokens`, diarize, VAD and
+  split-on-word.
+  - Beam size, temperature and the entropy/log-prob thresholds are not exposed. `no_fallback` is parsed but
+    never applied.
+  - Decoding therefore stays greedy, with whisper.cpp's default temperature fallback (0 → +0.2 when the
+    compression-ratio or log-prob checks fail). That fallback is what rejects looping output.
+  - The app sends `no_context: true`, `max_context: 0` and `suppress_non_speech_tokens: true`.
+  - It also removes known subtitle hallucinations («ترجمة نانسي قنقر», "Sous-titrage …") and collapses
+    phrases repeated 3+ times.
+- **Larger model**: Whisper **Small** is offered as an optional download (below). It is the cheapest step up
+  for Arabic.
+
+### Arabic accuracy measured
+Real Arabic speech: 30 utterances from **Google FLEURS `ar_eg` dev** (CC-BY-4.0: Egyptian speakers reading MSA,
+339.7 s of audio; not committed). Run on 2026-12-14 with `test/native/arabic_stt_eval_test.dart` on a Linux
+container (4 vCPU, 3 threads; **not a phone**). Before WER/CER, diacritics, punctuation and alef/taa/yaa
+variants are normalized.
+
+| Model | Language | WER | CER | Output not in Arabic script | Transcribe time (RTF) | Process peak RSS |
+|---|---|---|---|---|---|---|
+| tiny | `ar` (forced) | 0.624 | 0.240 | 0/30 | 22.9 s (0.067) | 340 MB |
+| tiny | `auto` | 0.632 | 0.290 | **2/30** (detected Hebrew, Latin) | 37.3 s (0.110) | 353 MB |
+| base | `ar` (forced) | 0.509 | 0.192 | 0/30 | 42.6 s (0.125) | 488 MB |
+| base | `auto` | 0.524 | 0.226 | **1/30** | 70.0 s (0.206) | 493 MB |
+| small | `ar` (forced) | **0.278** | **0.090** | 0/30 | 147.5 s (0.434) | 954 MB |
+| small | `auto` | 0.278 | 0.090 | 0/30 | 255.5 s (0.752) | 956 MB |
+
+- Forcing `ar` removed every wrong-script output.
+- Forcing `ar` lowered CER, and it cut transcription time by 39–42% because the detection pass is skipped.
+- Small more than halves the errors of Tiny.
+- Peak RSS is the whole test process, cumulative within the run (models run in the order tiny → base → small).
+- These figures are clean read MSA. Phone recordings, noise and **Darija** will be worse. **Darija speech was not
+  evaluated**: no licensed recordings were available.
+
+Transcripts are untrusted data for the parser and the cloud extractor.
 
 ## Performance, memory and battery
 - **Audio format**: on-device mode records WAV PCM 16 kHz mono (≈1.9 MB/min) directly, so there is no lossy
@@ -109,7 +177,8 @@ silence. Transcripts are still treated as untrusted data by the parser and the c
 - **Decoding**: greedy, no timestamps, `max_context 0` (stops repetition loops), non-speech tokens suppressed.
 - **Memory**: one inference at a time. The model stays loaded for 90 s after a transcription (fast back-to-back
   captures) and is released after that idle period, when the app goes to the background (`AppLifecycleListener`),
-  or when a model is deleted. Peak memory from whisper.cpp's published figures: tiny ≈ 273 MB, base ≈ 388 MB.
+  or when a model is deleted. Peak memory from whisper.cpp's published figures: tiny ≈ 273 MB, base ≈ 388 MB,
+  small ≈ 852 MB.
 - **Measured here** (Linux x86_64, 4 vCPU with AVX2, 3 threads, real models): tiny transcribes 4–5 s of speech
   in **0.5–1.1 s**, base in **1.3–2.3 s** (real-time factor ≈ 0.1–0.5; automatic detection costs more than a
   fixed language). **Phone latency has not been measured.** Expect it to be slower on mid-range Android devices.
@@ -124,7 +193,8 @@ silence. Transcripts are still treated as untrusted data by the parser and the c
 | Insufficient storage | `ENOSPC` | "Not enough free storage" | n/a |
 | Corrupted model | SHA-256 at install / Verify; whisper "failed to load model" | integrity message; file removed | `needs_transcript` |
 | Transcription failure | engine error | Retry / Type it instead | `failed` (audio kept) |
-| Unsupported device | platform check; native library fails to load | message + Type it instead; option disabled in settings | `needs_transcript` |
+| Unsupported device | platform check; native library fails to load; model needs more memory than the device has | message + Type it instead; option disabled in settings (Small: "Needs a device with at least 4 GB of memory") | `needs_transcript` |
+| Wrong language detected | the user sees an English or other-script transcript | **Transcribe again in…** (forced language, same recording) | `transcribed` |
 
 Manual typing stays available everywhere (the **Type** button on the recording screen, and "Type it instead" on
 every problem screen).
@@ -132,8 +202,9 @@ every problem screen).
 ## Privacy
 - On-device transcription never uploads audio. The cloud-processing notice is shown only when the cloud engine
   is selected.
-- Raw audio is deleted right after a successful transcription unless "Keep audio recordings" is on.
-  Converted temporary WAVs are deleted after every run.
+- Raw audio of an on-device capture is kept on the device until the user confirms the transcript (so it can be
+  re-transcribed in another language), then deleted right after the items are organized, unless "Keep audio
+  recordings" is on. Converted temporary WAVs are deleted after every run.
 - Nothing about transcripts goes to analytics. Logs contain only the model id, durations and failure kinds
   (`LogRedactor`).
 - Downloading a model contacts Hugging Face (IP address, user agent). The privacy-policy draft says so.
@@ -184,5 +255,7 @@ Run in this repository's Linux container (see TESTING.md for commands):
 - iOS Simulator / iPhone and Android emulator / devices: no Xcode and no Android SDK in this environment.
   The Swift method channel, the iOS 15.6 deployment target, the NDK 29 build and on-device latency, memory and
   thermals are **untested**.
-- Real microphone recordings, accents, noise, Moroccan Darija, mixed-language speech.
+- Real microphone recordings, accents, noise, Moroccan Darija, mixed-language speech (Arabic was measured only
+  on read MSA from FLEURS).
+- Whisper Small on a phone: latency, memory and thermals. The iOS `physicalMemoryMb` channel method.
 - The new CI job `offline-stt-native` (written, not run on GitHub).

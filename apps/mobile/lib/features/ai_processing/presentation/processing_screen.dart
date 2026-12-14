@@ -354,11 +354,52 @@ extension on _ProcessingScreenState {
           label: Text(l.organize),
         ),
         TextButton.icon(
+          key: const Key('retranscribeButton'),
+          onPressed: () => _chooseRetranscribeLanguage(tr),
+          icon: const Icon(Icons.translate_rounded),
+          label: Text(l.retranscribeIn),
+        ),
+        TextButton.icon(
           onPressed: () => context.pushReplacement(Routes.record),
           icon: const Icon(Icons.mic_rounded),
           label: Text(l.recordAgain),
         ),
       ],
+    );
+  }
+
+  /// Lets the user force the spoken language when automatic detection (or
+  /// the configured language) produced the wrong transcript, e.g. English
+  /// text for Arabic speech.
+  Future<void> _chooseRetranscribeLanguage(OfflineTranscript tr) async {
+    final l = context.l10n;
+    final options = [
+      SpeechLanguage.ar,
+      SpeechLanguage.darija,
+      SpeechLanguage.fr,
+      SpeechLanguage.en,
+      SpeechLanguage.es,
+    ].where((s) => s != tr.requested);
+    final picked = await showModalBottomSheet<SpeechLanguage>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(title: Text(l.retranscribeTitle)),
+            for (final s in options)
+              ListTile(
+                key: Key('retranscribe_${s.name}'),
+                title: Text(speechLanguageLabel(l, s)),
+                onTap: () => Navigator.pop(ctx, s),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _listen(
+      ref.read(captureProcessorProvider).retranscribe(widget.captureId, picked),
     );
   }
 

@@ -7,8 +7,14 @@ import 'package:path_provider/path_provider.dart';
 import '../../../core/providers.dart';
 import '../../../core/services/settings_controller.dart';
 import '../domain/transcription_models.dart';
+import 'device_memory.dart';
 import 'model_store.dart';
 import 'offline_transcription_service.dart';
+
+/// Physical memory in MB (null when the platform does not report it).
+final deviceRamProvider = FutureProvider<int?>(
+  (ref) => DeviceMemory.physicalMb(),
+);
 
 final modelStoreProvider = Provider<ModelStore>(
   (ref) => ModelStore(baseDir: getApplicationSupportDirectory),

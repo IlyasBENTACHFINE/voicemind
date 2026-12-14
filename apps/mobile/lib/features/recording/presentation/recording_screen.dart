@@ -20,7 +20,14 @@ import '../../subscriptions/data/entitlement_repository.dart';
 import '../data/audio_recorder_service.dart';
 import '../data/capture_repository.dart';
 
-enum RecView { starting, permissionDenied, limitReached, recording, paused, saving }
+enum RecView {
+  starting,
+  permissionDenied,
+  limitReached,
+  recording,
+  paused,
+  saving,
+}
 
 class RecordingScreen extends ConsumerStatefulWidget {
   const RecordingScreen({super.key});
@@ -64,7 +71,9 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     final ent = await ref.read(entitlementsProvider.future);
     _maxSeconds = ent.limits.maxRecordingSeconds;
     if (!mounted) return;
-    if (config.hasBackend && ent.source == 'server' && ent.recordingsLeft <= 0) {
+    if (config.hasBackend &&
+        ent.source == 'server' &&
+        ent.recordingsLeft <= 0) {
       setState(() => _view = RecView.limitReached);
       return;
     }
@@ -92,12 +101,16 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       if (!mounted || _view != RecView.recording) return;
       setState(() {
         _samples.add(v);
-        if (_samples.length > 240) _samples.removeRange(0, _samples.length - 240);
+        if (_samples.length > 240) {
+          _samples.removeRange(0, _samples.length - 240);
+        }
       });
     });
     _phaseSub = _rec.phases().listen((p) {
       // OS-driven pause (call, Siri, another app took the microphone).
-      if (p == RecorderPhase.paused && _view == RecView.recording && !_userPaused) {
+      if (p == RecorderPhase.paused &&
+          _view == RecView.recording &&
+          !_userPaused) {
         _watch.stop();
         setState(() => _view = RecView.paused);
         if (mounted) showSnack(context, context.l10n.recordingInterrupted);
@@ -105,7 +118,8 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     });
     _ticker = Timer.periodic(const Duration(milliseconds: 200), (_) {
       if (!mounted) return;
-      if (_watch.elapsed.inSeconds >= _maxSeconds && _view == RecView.recording) {
+      if (_watch.elapsed.inSeconds >= _maxSeconds &&
+          _view == RecView.recording) {
         showSnack(context, context.l10n.recordingMaxReached);
         _stop();
         return;
@@ -124,12 +138,20 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
         title: Text(l.privacy),
         content: Text(l.cloudProcessingNotice),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.continueLabel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.continueLabel),
+          ),
         ],
       ),
     );
-    if (ok == true) await ref.read(settingsProvider.notifier).acceptCloudNotice();
+    if (ok == true) {
+      await ref.read(settingsProvider.notifier).acceptCloudNotice();
+    }
     return ok == true;
   }
 
@@ -162,23 +184,31 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       return;
     }
     Haptics.success();
-    final id = await ref.read(captureRepositoryProvider).create(
-      inputType: 'voice',
-      audioPath: path,
-      durationMs: ms,
-      timezone: ref.read(timezoneNameProvider),
+    final id = await ref
+        .read(captureRepositoryProvider)
+        .create(
+          inputType: 'voice',
+          audioPath: path,
+          durationMs: ms,
+          timezone: ref.read(timezoneNameProvider),
+        );
+    unawaited(
+      ref.read(analyticsProvider).log(AnalyticsEvent.captureCompleted, {
+        'duration_s': ms ~/ 1000,
+      }),
     );
-    unawaited(ref.read(analyticsProvider).log(
-      AnalyticsEvent.captureCompleted,
-      {'duration_s': ms ~/ 1000},
-    ));
     if (mounted) context.pushReplacement(Routes.process(id));
   }
 
   Future<void> _cancel() async {
     final l = context.l10n;
     if (_watch.elapsed.inSeconds >= 3) {
-      final ok = await confirmDialog(context, title: l.discardRecordingTitle, confirmLabel: l.recordingCancel, destructive: true);
+      final ok = await confirmDialog(
+        context,
+        title: l.discardRecordingTitle,
+        confirmLabel: l.recordingCancel,
+        destructive: true,
+      );
       if (!ok) return;
     }
     _ticker?.cancel();
@@ -201,7 +231,11 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          leading: IconButton(icon: const Icon(Icons.close_rounded), tooltip: l.recordingCancel, onPressed: _cancel),
+          leading: IconButton(
+            icon: const Icon(Icons.close_rounded),
+            tooltip: l.recordingCancel,
+            onPressed: _cancel,
+          ),
           title: Text(l.recordingTitle),
           actions: [
             TextButton.icon(
@@ -227,7 +261,9 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
                 action: l.premium,
                 onAction: () => context.pushReplacement(Routes.paywall),
               ),
-              RecView.starting || RecView.saving => const Center(child: CircularProgressIndicator()),
+              RecView.starting || RecView.saving => const Center(
+                child: CircularProgressIndicator(),
+              ),
               _ => _buildRecorder(context, l, t),
             },
           ),
@@ -246,19 +282,25 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
         const SizedBox(height: Space.xl),
         Text(
           paused ? l.recordingPaused : l.recordingListening,
-          style: t.titleMedium?.copyWith(color: paused ? AppColors.warning : AppColors.primary),
+          style: t.titleMedium?.copyWith(
+            color: paused ? AppColors.warning : AppColors.primary,
+          ),
         ),
         const SizedBox(height: Space.sm),
         Semantics(
           liveRegion: true,
           child: Text(
             _fmt(elapsed),
-            style: t.displaySmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            style: t.displaySmall?.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
         Text(
           l.recordingMax(_fmt(Duration(seconds: _maxSeconds))),
-          style: t.bodySmall?.copyWith(color: remaining <= 10 ? AppColors.danger : null),
+          style: t.bodySmall?.copyWith(
+            color: remaining <= 10 ? AppColors.danger : null,
+          ),
         ),
         const Spacer(),
         Padding(
@@ -268,7 +310,11 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
         const SizedBox(height: Space.lg),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32),
-          child: Text(l.recordingHint, textAlign: TextAlign.center, style: t.bodySmall),
+          child: Text(
+            l.recordingHint,
+            textAlign: TextAlign.center,
+            style: t.bodySmall,
+          ),
         ),
         const Spacer(),
         Row(
@@ -300,7 +346,11 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
 }
 
 class _RoundAction extends StatelessWidget {
-  const _RoundAction({required this.icon, required this.label, required this.onTap});
+  const _RoundAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
   final IconData icon;
   final String label;
   final VoidCallback onTap;

@@ -68,9 +68,20 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     final tags = _tags.text.split(',');
     if (_id == null) {
       if (_title.text.trim().isEmpty && _body.text.trim().isEmpty) return;
-      _id = await repo.create(title: _title.text, body: _body.text, tags: tags, category: _category);
+      _id = await repo.create(
+        title: _title.text,
+        body: _body.text,
+        tags: tags,
+        category: _category,
+      );
     } else {
-      await repo.save(_id!, title: _title.text, body: _body.text, tags: tags, category: _category);
+      await repo.save(
+        _id!,
+        title: _title.text,
+        body: _body.text,
+        tags: tags,
+        category: _category,
+      );
     }
   }
 
@@ -95,12 +106,17 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
         actions: [
           IconButton(
             tooltip: _preview ? l.edit : l.preview,
-            icon: Icon(_preview ? Icons.edit_outlined : Icons.visibility_outlined),
+            icon: Icon(
+              _preview ? Icons.edit_outlined : Icons.visibility_outlined,
+            ),
             onPressed: () => setState(() => _preview = !_preview),
           ),
           IconButton(
             tooltip: l.favorite,
-            icon: Icon(_favorite ? Icons.star_rounded : Icons.star_outline_rounded, color: _favorite ? AppColors.warning : null),
+            icon: Icon(
+              _favorite ? Icons.star_rounded : Icons.star_outline_rounded,
+              color: _favorite ? AppColors.warning : null,
+            ),
             onPressed: () async {
               await _save();
               if (_id == null) return;
@@ -122,13 +138,21 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                 _title.clear();
                 _body.clear();
                 if (context.mounted) {
-                  showSnack(context, l.deleted, action: l.undo, onAction: () => repo.restore(id));
+                  showSnack(
+                    context,
+                    l.deleted,
+                    action: l.undo,
+                    onAction: () => repo.restore(id),
+                  );
                   context.pop();
                 }
               }
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: 'archive', child: Text(_archived ? l.unarchive : l.archive)),
+              PopupMenuItem(
+                value: 'archive',
+                child: Text(_archived ? l.unarchive : l.archive),
+              ),
               PopupMenuItem(value: 'delete', child: Text(l.delete)),
             ],
           ),
@@ -143,7 +167,11 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
               onChanged: (_) => _changed(),
               style: Theme.of(context).textTheme.headlineSmall,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(hintText: l.noteTitleHint, filled: false, border: InputBorder.none),
+              decoration: InputDecoration(
+                hintText: l.noteTitleHint,
+                filled: false,
+                border: InputBorder.none,
+              ),
             ),
             Row(
               children: [
@@ -167,7 +195,8 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                     decoration: InputDecoration(labelText: l.fieldCategory),
                     items: [
                       const DropdownMenuItem(value: null, child: Text('—')),
-                      for (final c in kCategories) DropdownMenuItem(value: c, child: Text(l.category(c))),
+                      for (final c in kCategories)
+                        DropdownMenuItem(value: c, child: Text(l.category(c))),
                     ],
                     onChanged: (v) {
                       setState(() => _category = v);
@@ -190,7 +219,11 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                 maxLines: null,
                 minLines: 12,
                 keyboardType: TextInputType.multiline,
-                decoration: InputDecoration(hintText: l.noteBodyHint, filled: false, border: InputBorder.none),
+                decoration: InputDecoration(
+                  hintText: l.noteBodyHint,
+                  filled: false,
+                  border: InputBorder.none,
+                ),
               ),
             const SizedBox(height: 80),
           ],

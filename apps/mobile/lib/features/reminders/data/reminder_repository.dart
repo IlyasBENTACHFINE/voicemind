@@ -55,19 +55,21 @@ class ReminderRepository {
         ? remindAt
         : DateTime(remindAt.year, remindAt.month, remindAt.day, defaultHour);
     final notificationId = _rand.nextInt(1 << 30);
-    await _db.into(_db.reminders).insert(
-      RemindersCompanion.insert(
-        id: Value(id),
-        title: title.trim(),
-        remindAt: Value(at),
-        hasTime: Value(hasTime),
-        recurrence: Value(recurrence),
-        notificationId: notificationId,
-        sourceCaptureId: Value(sourceCaptureId),
-        createdAt: Value(now),
-        updatedAt: Value(now),
-      ),
-    );
+    await _db
+        .into(_db.reminders)
+        .insert(
+          RemindersCompanion.insert(
+            id: Value(id),
+            title: title.trim(),
+            remindAt: Value(at),
+            hasTime: Value(hasTime),
+            recurrence: Value(recurrence),
+            notificationId: notificationId,
+            sourceCaptureId: Value(sourceCaptureId),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
     await _schedule(notificationId, title, at, recurrence);
     return id;
   }
@@ -144,17 +146,29 @@ class ReminderRepository {
   /// change, restore from sync or permission grant).
   Future<int> rescheduleAll() async {
     await _notifications.cancelAll();
-    final rows = await (_db.select(_db.reminders)
-          ..where((r) => r.deletedAt.isNull() & r.completed.equals(false)))
-        .get();
+    final rows = await (_db.select(
+      _db.reminders,
+    )..where((r) => r.deletedAt.isNull() & r.completed.equals(false))).get();
     var n = 0;
     for (final r in rows) {
-      if (await _schedule(r.notificationId, r.title, r.remindAt, r.recurrence)) n++;
+      if (await _schedule(
+        r.notificationId,
+        r.title,
+        r.remindAt,
+        r.recurrence,
+      )) {
+        n++;
+      }
     }
     return n;
   }
 
-  Future<bool> _schedule(int id, String title, DateTime? at, String? recurrence) async {
+  Future<bool> _schedule(
+    int id,
+    String title,
+    DateTime? at,
+    String? recurrence,
+  ) async {
     if (at == null) return false;
     final now = _clock();
     var when = at;

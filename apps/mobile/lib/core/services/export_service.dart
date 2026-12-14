@@ -10,7 +10,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
-import '../../features/synchronization/data/sync_service.dart' show UtcIsoSerializer;
+import '../../features/synchronization/data/sync_service.dart'
+    show UtcIsoSerializer;
 import '../database/app_database.dart';
 import '../providers.dart';
 
@@ -56,8 +57,12 @@ class ExportService {
 
   Future<Uint8List> buildPdf() async {
     final doc = pw.Document(title: 'VoiceMind export', creator: 'VoiceMind');
-    final tasks = await (_db.select(_db.tasks)..where((t) => t.deletedAt.isNull())).get();
-    final notes = await (_db.select(_db.notes)..where((n) => n.deletedAt.isNull())).get();
+    final tasks = await (_db.select(
+      _db.tasks,
+    )..where((t) => t.deletedAt.isNull())).get();
+    final notes = await (_db.select(
+      _db.notes,
+    )..where((n) => n.deletedAt.isNull())).get();
     final df = DateFormat('yyyy-MM-dd HH:mm');
     doc.addPage(
       pw.MultiPage(
@@ -66,12 +71,16 @@ class ExportService {
           pw.Header(level: 1, text: 'Tasks (${tasks.length})'),
           for (final t in tasks)
             pw.Bullet(
-              text: '${t.completed ? '[x]' : '[ ]'} ${t.title}'
+              text:
+                  '${t.completed ? '[x]' : '[ ]'} ${t.title}'
                   '${t.dueAt != null ? '  — ${df.format(t.dueAt!)}' : ''}',
             ),
           pw.Header(level: 1, text: 'Notes (${notes.length})'),
           for (final n in notes) ...[
-            pw.Text(n.title.isEmpty ? '—' : n.title, style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+            pw.Text(
+              n.title.isEmpty ? '—' : n.title,
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+            ),
             pw.Paragraph(text: n.body),
           ],
         ],
@@ -99,15 +108,21 @@ class ExportService {
       if (e.allDay) {
         b
           ..writeln('DTSTART;VALUE=DATE:${day.format(e.startAt)}')
-          ..writeln('DTEND;VALUE=DATE:${day.format(e.startAt.add(const Duration(days: 1)))}');
+          ..writeln(
+            'DTEND;VALUE=DATE:${day.format(e.startAt.add(const Duration(days: 1)))}',
+          );
       } else {
         b.writeln('DTSTART:${utc.format(e.startAt.toUtc())}');
         if (e.endAt != null) b.writeln('DTEND:${utc.format(e.endAt!.toUtc())}');
       }
-      if (e.recurrence != null) b.writeln('RRULE:FREQ=${e.recurrence!.toUpperCase()}');
+      if (e.recurrence != null) {
+        b.writeln('RRULE:FREQ=${e.recurrence!.toUpperCase()}');
+      }
       b.writeln('SUMMARY:${_icsEscape(e.title)}');
       if (e.location != null) b.writeln('LOCATION:${_icsEscape(e.location!)}');
-      if (e.description != null) b.writeln('DESCRIPTION:${_icsEscape(e.description!)}');
+      if (e.description != null) {
+        b.writeln('DESCRIPTION:${_icsEscape(e.description!)}');
+      }
       b.writeln('END:VEVENT');
     }
     b.writeln('END:VCALENDAR');
@@ -115,11 +130,17 @@ class ExportService {
   }
 
   Future<File> exportIcs() async {
-    final events = await (_db.select(_db.events)..where((e) => e.deletedAt.isNull())).get();
-    return _write('voicemind-events-${_stamp()}.ics', utf8.encode(buildIcs(events)));
+    final events = await (_db.select(
+      _db.events,
+    )..where((e) => e.deletedAt.isNull())).get();
+    return _write(
+      'voicemind-events-${_stamp()}.ics',
+      utf8.encode(buildIcs(events)),
+    );
   }
 
-  Future<void> share(File f) => SharePlus.instance.share(ShareParams(files: [XFile(f.path)]));
+  Future<void> share(File f) =>
+      SharePlus.instance.share(ShareParams(files: [XFile(f.path)]));
 
   static String _icsEscape(String s) => s
       .replaceAll(r'\', r'\\')

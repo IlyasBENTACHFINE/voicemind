@@ -1,4 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,14 +22,20 @@ abstract final class AppTheme {
         : AppColors.lightSurfaceMuted;
     final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final text = isDark ? AppColors.darkText : AppColors.lightText;
-    final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
+    final textMuted = isDark
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
 
     final scheme = ColorScheme(
       brightness: brightness,
       primary: AppColors.primary,
       onPrimary: Colors.white,
-      primaryContainer: AppColors.primary.withValues(alpha: isDark ? 0.24 : 0.10),
-      onPrimaryContainer: isDark ? const Color(0xFFD9D7FF) : const Color(0xFF2B2499),
+      primaryContainer: AppColors.primary.withValues(
+        alpha: isDark ? 0.24 : 0.10,
+      ),
+      onPrimaryContainer: isDark
+          ? const Color(0xFFD9D7FF)
+          : const Color(0xFF2B2499),
       secondary: AppColors.secondary,
       onSecondary: Colors.white,
       tertiary: AppColors.accent,
@@ -117,7 +124,10 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surfaceMuted,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: Radii.card,
           borderSide: BorderSide.none,
@@ -160,14 +170,18 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.primary.withValues(alpha: isDark ? 0.28 : 0.12),
+        indicatorColor: AppColors.primary.withValues(
+          alpha: isDark ? 0.28 : 0.12,
+        ),
         elevation: 0,
         height: 68,
         labelTextStyle: WidgetStatePropertyAll(textTheme.labelSmall),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: surface,
-        indicatorColor: AppColors.primary.withValues(alpha: isDark ? 0.28 : 0.12),
+        indicatorColor: AppColors.primary.withValues(
+          alpha: isDark ? 0.28 : 0.12,
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface,
@@ -178,7 +192,9 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radii.lg)),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radii.lg),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

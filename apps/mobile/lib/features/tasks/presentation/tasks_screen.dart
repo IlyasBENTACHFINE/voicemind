@@ -16,10 +16,13 @@ class TaskQueryController extends Notifier<TaskQuery> {
   void set(TaskQuery q) => state = q;
 }
 
-final taskQueryProvider = NotifierProvider<TaskQueryController, TaskQuery>(TaskQueryController.new);
+final taskQueryProvider = NotifierProvider<TaskQueryController, TaskQuery>(
+  TaskQueryController.new,
+);
 
 final taskListProvider = StreamProvider.autoDispose<List<TaskRow>>(
-  (ref) => ref.watch(taskRepositoryProvider).watch(ref.watch(taskQueryProvider)),
+  (ref) =>
+      ref.watch(taskRepositoryProvider).watch(ref.watch(taskQueryProvider)),
 );
 
 class TasksScreen extends ConsumerStatefulWidget {
@@ -51,7 +54,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             ? TextField(
                 controller: _search,
                 autofocus: true,
-                decoration: InputDecoration(hintText: l.search, filled: false, border: InputBorder.none),
+                decoration: InputDecoration(
+                  hintText: l.search,
+                  filled: false,
+                  border: InputBorder.none,
+                ),
                 onChanged: (v) => ctrl.set(q.copyWith(query: v)),
               )
             : Text(l.tasksTitle),
@@ -74,11 +81,21 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             onSelected: (s) => ctrl.set(q.copyWith(sort: s)),
             itemBuilder: (_) => [
               PopupMenuItem(value: TaskSort.due, child: Text(l.sortDue)),
-              PopupMenuItem(value: TaskSort.priority, child: Text(l.sortPriority)),
-              PopupMenuItem(value: TaskSort.created, child: Text(l.sortCreated)),
+              PopupMenuItem(
+                value: TaskSort.priority,
+                child: Text(l.sortPriority),
+              ),
+              PopupMenuItem(
+                value: TaskSort.created,
+                child: Text(l.sortCreated),
+              ),
             ],
           ),
-          IconButton(tooltip: l.newTask, icon: const Icon(Icons.add_rounded), onPressed: () => showTaskEditor(context)),
+          IconButton(
+            tooltip: l.newTask,
+            icon: const Icon(Icons.add_rounded),
+            onPressed: () => showTaskEditor(context),
+          ),
         ],
       ),
       body: ConstrainedContent(
@@ -111,7 +128,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             Expanded(
               child: tasks.when(
                 loading: () => const SkeletonList(),
-                error: (e, _) => ErrorState(onRetry: () => ref.invalidate(taskListProvider)),
+                error: (e, _) =>
+                    ErrorState(onRetry: () => ref.invalidate(taskListProvider)),
                 data: (list) => list.isEmpty
                     ? EmptyState(
                         icon: Icons.check_circle_outline_rounded,

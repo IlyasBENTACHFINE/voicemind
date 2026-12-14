@@ -83,7 +83,9 @@ class SettingsController extends Notifier<AppSettings> {
       audioRetention: p.getBool('audioRetention') ?? false,
       displayName: p.getString('displayName') ?? '',
       cloudNoticeAccepted: p.getBool('cloudNoticeAccepted') ?? false,
-      lastSyncAt: sync == null ? null : DateTime.fromMillisecondsSinceEpoch(sync),
+      lastSyncAt: sync == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(sync),
       demoProOverride: p.getBool('demoProOverride') ?? false,
     );
   }
@@ -94,7 +96,9 @@ class SettingsController extends Notifier<AppSettings> {
   }
 
   Future<void> setLocale(String? code) async {
-    code == null ? await _p.remove('locale') : await _p.setString('locale', code);
+    code == null
+        ? await _p.remove('locale')
+        : await _p.setString('locale', code);
     state = state.copyWith(localeCode: () => code);
   }
 

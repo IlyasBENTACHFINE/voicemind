@@ -55,28 +55,41 @@ abstract final class Routes {
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Fade+slide transition; instant when the OS asks to reduce motion.
-CustomTransitionPage<void> _page(GoRouterState state, Widget child, {bool modal = false}) =>
-    CustomTransitionPage<void>(
-      key: state.pageKey,
-      child: child,
-      fullscreenDialog: modal,
-      transitionDuration: const Duration(milliseconds: 260),
-      reverseTransitionDuration: const Duration(milliseconds: 200),
-      transitionsBuilder: (context, animation, _, child) {
-        if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
-        final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween(begin: Offset(0, modal ? 0.06 : 0.02), end: Offset.zero).animate(curved),
-            child: child,
-          ),
-        );
-      },
+CustomTransitionPage<void> _page(
+  GoRouterState state,
+  Widget child, {
+  bool modal = false,
+}) => CustomTransitionPage<void>(
+  key: state.pageKey,
+  child: child,
+  fullscreenDialog: modal,
+  transitionDuration: const Duration(milliseconds: 260),
+  reverseTransitionDuration: const Duration(milliseconds: 200),
+  transitionsBuilder: (context, animation, _, child) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
     );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween(
+          begin: Offset(0, modal ? 0.06 : 0.02),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+    );
+  },
+);
 
 final routerProvider = Provider<GoRouter>((ref) {
-  GoRoute r(String path, Widget Function(GoRouterState s) b, {bool modal = false}) => GoRoute(
+  GoRoute r(
+    String path,
+    Widget Function(GoRouterState s) b, {
+    bool modal = false,
+  }) => GoRoute(
     path: path,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (c, s) => _page(s, b(s), modal: modal),
@@ -92,24 +105,69 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: Routes.home, builder: (_, _) => const DashboardScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.tasks, builder: (_, _) => const TasksScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.calendar, builder: (_, _) => const CalendarScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.notes, builder: (_, _) => const NotesScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.more, builder: (_, _) => const MoreScreen())]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.home,
+                builder: (_, _) => const DashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.tasks,
+                builder: (_, _) => const TasksScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.calendar,
+                builder: (_, _) => const CalendarScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.notes,
+                builder: (_, _) => const NotesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: Routes.more, builder: (_, _) => const MoreScreen()),
+            ],
+          ),
         ],
       ),
       r(Routes.record, (_) => const RecordingScreen(), modal: true),
-      r(Routes.type, (s) => ManualInputScreen(initialText: s.uri.queryParameters['text']), modal: true),
-      r('/process/:id', (s) => ProcessingScreen(captureId: s.pathParameters['id']!)),
+      r(
+        Routes.type,
+        (s) => ManualInputScreen(initialText: s.uri.queryParameters['text']),
+        modal: true,
+      ),
+      r(
+        '/process/:id',
+        (s) => ProcessingScreen(captureId: s.pathParameters['id']!),
+      ),
       r('/review/:id', (s) => ReviewScreen(captureId: s.pathParameters['id']!)),
       r('/tasks/:id', (s) => TaskDetailScreen(taskId: s.pathParameters['id']!)),
       r('/notes/:id', (s) => NoteEditorScreen(noteId: s.pathParameters['id']!)),
       r(Routes.reminders, (_) => const RemindersScreen()),
       r(Routes.shopping, (_) => const ShoppingListsScreen()),
-      r('/shopping/:id', (s) => ShoppingListScreen(listId: s.pathParameters['id']!)),
+      r(
+        '/shopping/:id',
+        (s) => ShoppingListScreen(listId: s.pathParameters['id']!),
+      ),
       r(Routes.history, (_) => const HistoryScreen()),
-      r('/history/:id', (s) => CaptureDetailScreen(captureId: s.pathParameters['id']!)),
+      r(
+        '/history/:id',
+        (s) => CaptureDetailScreen(captureId: s.pathParameters['id']!),
+      ),
       r(Routes.search, (_) => const SearchScreen()),
       r(Routes.stats, (_) => const StatisticsScreen()),
       r(Routes.paywall, (_) => const PaywallScreen(), modal: true),

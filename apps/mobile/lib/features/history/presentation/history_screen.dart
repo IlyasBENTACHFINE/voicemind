@@ -53,8 +53,14 @@ class HistoryScreen extends ConsumerWidget {
           loading: () => const SkeletonList(),
           error: (_, _) => const ErrorState(),
           data: (list) => list.isEmpty
-              ? EmptyState(icon: Icons.graphic_eq_rounded, message: l.historyEmpty)
-              : ListView.builder(itemCount: list.length, itemBuilder: (_, i) => CaptureTile(capture: list[i])),
+              ? EmptyState(
+                  icon: Icons.graphic_eq_rounded,
+                  message: l.historyEmpty,
+                )
+              : ListView.builder(
+                  itemCount: list.length,
+                  itemBuilder: (_, i) => CaptureTile(capture: list[i]),
+                ),
         ),
       ),
     );
@@ -74,20 +80,30 @@ class CaptureTile extends StatelessWidget {
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-        child: Icon(voice ? Icons.graphic_eq_rounded : Icons.keyboard_rounded, color: AppColors.primary, size: 20),
+        child: Icon(
+          voice ? Icons.graphic_eq_rounded : Icons.keyboard_rounded,
+          color: AppColors.primary,
+          size: 20,
+        ),
       ),
       title: Text(
-        c.transcript?.isNotEmpty == true ? c.transcript! : (voice ? l.inputVoice : l.inputText),
+        c.transcript?.isNotEmpty == true
+            ? c.transcript!
+            : (voice ? l.inputVoice : l.inputText),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: Text(
         [
           DateFormat.MMMd(context.localeName).add_Hm().format(c.recordedAt),
-          if (voice) '${dur.inMinutes}:${(dur.inSeconds % 60).toString().padLeft(2, '0')}',
+          if (voice)
+            '${dur.inMinutes}:${(dur.inSeconds % 60).toString().padLeft(2, '0')}',
         ].join(' · '),
       ),
-      trailing: Pill(label: captureStatusLabel(l, c.status), color: captureStatusColor(c.status)),
+      trailing: Pill(
+        label: captureStatusLabel(l, c.status),
+        color: captureStatusColor(c.status),
+      ),
       onTap: () {
         if (c.status == CaptureStatus.review) {
           context.push(Routes.review(c.id));
@@ -104,7 +120,8 @@ class CaptureDetailScreen extends ConsumerStatefulWidget {
   final String captureId;
 
   @override
-  ConsumerState<CaptureDetailScreen> createState() => _CaptureDetailScreenState();
+  ConsumerState<CaptureDetailScreen> createState() =>
+      _CaptureDetailScreenState();
 }
 
 class _CaptureDetailScreenState extends ConsumerState<CaptureDetailScreen> {
@@ -140,24 +157,35 @@ class _CaptureDetailScreenState extends ConsumerState<CaptureDetailScreen> {
     final l = context.l10n;
     final t = Theme.of(context).textTheme;
     final c = ref.watch(_captureProvider(widget.captureId)).value;
-    if (c == null) return Scaffold(appBar: AppBar(), body: const SkeletonList());
+    if (c == null) {
+      return Scaffold(appBar: AppBar(), body: const SkeletonList());
+    }
     final repo = ref.read(captureRepositoryProvider);
     var items = <ExtractedItem>[];
     if (c.extractionJson != null) {
       try {
-        items = ExtractionResult.fromJson(jsonDecode(c.extractionJson!) as Map<String, dynamic>).items;
+        items = ExtractionResult.fromJson(
+          jsonDecode(c.extractionJson!) as Map<String, dynamic>,
+        ).items;
       } catch (_) {}
     }
     final hasAudio = c.audioPath != null && File(c.audioPath!).existsSync();
     return Scaffold(
       appBar: AppBar(
-        title: Text(DateFormat.yMMMd(context.localeName).add_Hm().format(c.recordedAt)),
+        title: Text(
+          DateFormat.yMMMd(context.localeName).add_Hm().format(c.recordedAt),
+        ),
         actions: [
           IconButton(
             tooltip: l.deleteRecording,
             icon: const Icon(Icons.delete_outline_rounded),
             onPressed: () async {
-              final ok = await confirmDialog(context, title: l.deleteRecording, destructive: true, confirmLabel: l.delete);
+              final ok = await confirmDialog(
+                context,
+                title: l.deleteRecording,
+                destructive: true,
+                confirmLabel: l.delete,
+              );
               if (!ok) return;
               await repo.delete(c.id);
               if (context.mounted) context.pop();
@@ -172,8 +200,13 @@ class _CaptureDetailScreenState extends ConsumerState<CaptureDetailScreen> {
             Wrap(
               spacing: 8,
               children: [
-                Pill(label: captureStatusLabel(l, c.status), color: captureStatusColor(c.status)),
-                Pill(label: c.inputType == 'voice' ? l.inputVoice : l.inputText),
+                Pill(
+                  label: captureStatusLabel(l, c.status),
+                  color: captureStatusColor(c.status),
+                ),
+                Pill(
+                  label: c.inputType == 'voice' ? l.inputVoice : l.inputText,
+                ),
                 if (c.language != null) Pill(label: c.language!.toUpperCase()),
               ],
             ),
@@ -181,7 +214,9 @@ class _CaptureDetailScreenState extends ConsumerState<CaptureDetailScreen> {
               const SizedBox(height: Space.lg),
               OutlinedButton.icon(
                 onPressed: () => _togglePlay(c.audioPath!),
-                icon: Icon(_playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
+                icon: Icon(
+                  _playing ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                ),
                 label: Text(_playing ? l.stopAudio : l.playAudio),
               ),
             ],
@@ -192,9 +227,14 @@ class _CaptureDetailScreenState extends ConsumerState<CaptureDetailScreen> {
               for (final i in items)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(ItemVisuals.icon(i.type), color: ItemVisuals.color(i.type)),
+                  leading: Icon(
+                    ItemVisuals.icon(i.type),
+                    color: ItemVisuals.color(i.type),
+                  ),
                   title: Text(i.title),
-                  subtitle: Text([l.itemType(i.type), ?i.date, ?i.time].join(' · ')),
+                  subtitle: Text(
+                    [l.itemType(i.type), ?i.date, ?i.time].join(' · '),
+                  ),
                 ),
             ],
             const SizedBox(height: Space.xl),

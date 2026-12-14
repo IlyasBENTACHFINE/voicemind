@@ -31,17 +31,25 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   (DateTime, DateTime) get _range => switch (_view) {
     CalView.day => (_selected, _selected.add(const Duration(days: 1))),
-    CalView.week => (Dates.startOfWeek(_anchor), Dates.startOfWeek(_anchor).add(const Duration(days: 7))),
+    CalView.week => (
+      Dates.startOfWeek(_anchor),
+      Dates.startOfWeek(_anchor).add(const Duration(days: 7)),
+    ),
     CalView.month => (
       Dates.startOfWeek(Dates.startOfMonth(_anchor)),
-      Dates.startOfWeek(Dates.startOfMonth(_anchor)).add(const Duration(days: 42)),
+      Dates.startOfWeek(Dates.startOfMonth(_anchor))
+          .add(const Duration(days: 42)),
     ),
   };
 
   void _shift(int dir) => setState(() {
     switch (_view) {
       case CalView.day:
-        _selected = DateTime(_selected.year, _selected.month, _selected.day + dir);
+        _selected = DateTime(
+          _selected.year,
+          _selected.month,
+          _selected.day + dir,
+        );
         _anchor = _selected;
       case CalView.week:
         _anchor = DateTime(_anchor.year, _anchor.month, _anchor.day + 7 * dir);
@@ -56,14 +64,20 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final (start, end) = _range;
-    final events = ref.watch(_eventsProvider((start, end))).value ?? const <EventRow>[];
+    final events =
+        ref.watch(_eventsProvider((start, end))).value ?? const <EventRow>[];
     final tasks = ref.watch(_datedTasksProvider).value ?? const <TaskRow>[];
-    final dayEvents = events.where((e) => Dates.sameDay(e.startAt, _selected)).toList();
-    final dayTasks = tasks.where((t) => t.dueAt != null && Dates.sameDay(t.dueAt!, _selected)).toList();
+    final dayEvents = events
+        .where((e) => Dates.sameDay(e.startAt, _selected))
+        .toList();
+    final dayTasks = tasks
+        .where((t) => t.dueAt != null && Dates.sameDay(t.dueAt!, _selected))
+        .toList();
     final loc = context.localeName;
     final title = switch (_view) {
       CalView.day => DateFormat.yMMMMEEEEd(loc).format(_selected),
-      CalView.week => '${DateFormat.MMMd(loc).format(start)} – ${DateFormat.MMMd(loc).format(end.subtract(const Duration(days: 1)))}',
+      CalView.week =>
+        '${DateFormat.MMMd(loc).format(start)} – ${DateFormat.MMMd(loc).format(end.subtract(const Duration(days: 1)))}',
       CalView.month => DateFormat.yMMMM(loc).format(_anchor),
     };
 
@@ -109,9 +123,23 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
               child: Row(
                 children: [
-                  IconButton(onPressed: () => _shift(-1), icon: const Icon(Icons.chevron_left_rounded), tooltip: '‹'),
-                  Expanded(child: Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium)),
-                  IconButton(onPressed: () => _shift(1), icon: const Icon(Icons.chevron_right_rounded), tooltip: '›'),
+                  IconButton(
+                    onPressed: () => _shift(-1),
+                    icon: const Icon(Icons.chevron_left_rounded),
+                    tooltip: '‹',
+                  ),
+                  Expanded(
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => _shift(1),
+                    icon: const Icon(Icons.chevron_right_rounded),
+                    tooltip: '›',
+                  ),
                 ],
               ),
             ),
@@ -133,7 +161,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             const Divider(height: 16),
             Expanded(
               child: dayEvents.isEmpty && dayTasks.isEmpty
-                  ? EmptyState(icon: Icons.event_available_rounded, message: l.emptyEvents)
+                  ? EmptyState(
+                      icon: Icons.event_available_rounded,
+                      message: l.emptyEvents,
+                    )
                   : ListView(
                       padding: const EdgeInsets.only(bottom: 96),
                       children: [
@@ -141,11 +172,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         for (final t in dayTasks)
                           ListTile(
                             leading: Icon(
-                              t.completed ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                              t.completed
+                                  ? Icons.check_circle_rounded
+                                  : Icons.radio_button_unchecked_rounded,
                               color: AppColors.task,
                             ),
                             title: Text(t.title),
-                            subtitle: t.hasDueTime ? Text(DateFormat.Hm(loc).format(t.dueAt!)) : null,
+                            subtitle: t.hasDueTime
+                                ? Text(DateFormat.Hm(loc).format(t.dueAt!))
+                                : null,
                           ),
                       ],
                     ),
@@ -157,9 +192,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 }
 
-final _eventsProvider = StreamProvider.autoDispose.family<List<EventRow>, (DateTime, DateTime)>(
-  (ref, r) => ref.watch(eventRepositoryProvider).watchRange(r.$1, r.$2),
-);
+final _eventsProvider = StreamProvider.autoDispose
+    .family<List<EventRow>, (DateTime, DateTime)>(
+      (ref, r) => ref.watch(eventRepositoryProvider).watchRange(r.$1, r.$2),
+    );
 final _datedTasksProvider = StreamProvider.autoDispose<List<TaskRow>>(
   (ref) => ref
       .watch(taskRepositoryProvider)
@@ -179,19 +215,40 @@ class _EventTile extends ConsumerWidget {
         ? l.allDay
         : '${DateFormat.Hm(loc).format(event.startAt)}${event.endAt == null ? '' : ' – ${DateFormat.Hm(loc).format(event.endAt!)}'}';
     return ListTile(
-      leading: Container(width: 4, height: 36, decoration: BoxDecoration(color: AppColors.event, borderRadius: BorderRadius.circular(2))),
+      leading: Container(
+        width: 4,
+        height: 36,
+        decoration: BoxDecoration(
+          color: AppColors.event,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
       title: Text(event.title),
-      subtitle: Text([time, ?event.location, if (event.recurrence != null) l.recurrence(event.recurrence)].join(' · ')),
+      subtitle: Text(
+        [
+          time,
+          ?event.location,
+          if (event.recurrence != null) l.recurrence(event.recurrence),
+        ].join(' · '),
+      ),
       onTap: () async {
         final original = await ref.read(eventRepositoryProvider).byId(event.id);
-        if (original != null && context.mounted) showEventEditor(context, event: original);
+        if (original != null && context.mounted) {
+          showEventEditor(context, event: original);
+        }
       },
     );
   }
 }
 
 class _MonthGrid extends StatelessWidget {
-  const _MonthGrid({required this.anchor, required this.selected, required this.events, required this.tasks, required this.onSelect});
+  const _MonthGrid({
+    required this.anchor,
+    required this.selected,
+    required this.events,
+    required this.tasks,
+    required this.onSelect,
+  });
   final DateTime anchor;
   final DateTime selected;
   final List<EventRow> events;
@@ -215,7 +272,9 @@ class _MonthGrid extends StatelessWidget {
                   child: Center(
                     child: Text(
                       DateFormat.E(loc).format(start.add(Duration(days: i))),
-                      style: t.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: t.labelSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
@@ -227,58 +286,73 @@ class _MonthGrid extends StatelessWidget {
               children: [
                 for (var d = 0; d < 7; d++)
                   Expanded(
-                    child: Builder(builder: (context) {
-                      final day = DateTime(start.year, start.month, start.day + w * 7 + d);
-                      final inMonth = day.month == anchor.month;
-                      final isSel = Dates.sameDay(day, selected);
-                      final isToday = Dates.sameDay(day, today);
-                      final hasEvent = events.any((e) => Dates.sameDay(e.startAt, day));
-                      final hasTask = tasks.any((x) => Dates.sameDay(x.dueAt!, day) && !x.completed);
-                      return Semantics(
-                        button: true,
-                        selected: isSel,
-                        label: DateFormat.yMMMMd(loc).format(day),
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () => onSelect(day),
-                          child: SizedBox(
-                            height: 42,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 30,
-                                  height: 30,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: isSel ? AppColors.primary : null,
-                                    border: isToday && !isSel ? Border.all(color: AppColors.primary) : null,
-                                  ),
-                                  child: Text(
-                                    '${day.day}',
-                                    style: t.bodyMedium?.copyWith(
-                                      color: isSel
-                                          ? Colors.white
-                                          : inMonth
-                                          ? null
-                                          : Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                    child: Builder(
+                      builder: (context) {
+                        final day = DateTime(
+                          start.year,
+                          start.month,
+                          start.day + w * 7 + d,
+                        );
+                        final inMonth = day.month == anchor.month;
+                        final isSel = Dates.sameDay(day, selected);
+                        final isToday = Dates.sameDay(day, today);
+                        final hasEvent = events.any(
+                          (e) => Dates.sameDay(e.startAt, day),
+                        );
+                        final hasTask = tasks.any(
+                          (x) => Dates.sameDay(x.dueAt!, day) && !x.completed,
+                        );
+                        return Semantics(
+                          button: true,
+                          selected: isSel,
+                          label: DateFormat.yMMMMd(loc).format(day),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => onSelect(day),
+                            child: SizedBox(
+                              height: 42,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 30,
+                                    height: 30,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: isSel ? AppColors.primary : null,
+                                      border: isToday && !isSel
+                                          ? Border.all(color: AppColors.primary)
+                                          : null,
+                                    ),
+                                    child: Text(
+                                      '${day.day}',
+                                      style: t.bodyMedium?.copyWith(
+                                        color: isSel
+                                            ? Colors.white
+                                            : inMonth
+                                            ? null
+                                            : Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant
+                                                  .withValues(alpha: 0.5),
+                                      ),
                                     ),
                                   ),
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    if (hasEvent) const _Dot(AppColors.event),
-                                    if (hasTask) const _Dot(AppColors.task),
-                                  ],
-                                ),
-                              ],
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (hasEvent) const _Dot(AppColors.event),
+                                      if (hasTask) const _Dot(AppColors.task),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }),
+                        );
+                      },
+                    ),
                   ),
               ],
             ),
@@ -301,7 +375,12 @@ class _Dot extends StatelessWidget {
 }
 
 class _WeekStrip extends StatelessWidget {
-  const _WeekStrip({required this.start, required this.selected, required this.events, required this.onSelect});
+  const _WeekStrip({
+    required this.start,
+    required this.selected,
+    required this.events,
+    required this.onSelect,
+  });
   final DateTime start;
   final DateTime selected;
   final List<EventRow> events;
@@ -316,32 +395,55 @@ class _WeekStrip extends StatelessWidget {
         children: [
           for (var i = 0; i < 7; i++)
             Expanded(
-              child: Builder(builder: (context) {
-                final day = DateTime(start.year, start.month, start.day + i);
-                final sel = Dates.sameDay(day, selected);
-                final count = events.where((e) => Dates.sameDay(e.startAt, day)).length;
-                return Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: Material(
-                    color: sel ? AppColors.primary : Theme.of(context).colorScheme.surface,
-                    borderRadius: Radii.card,
-                    child: InkWell(
+              child: Builder(
+                builder: (context) {
+                  final day = DateTime(start.year, start.month, start.day + i);
+                  final sel = Dates.sameDay(day, selected);
+                  final count = events
+                      .where((e) => Dates.sameDay(e.startAt, day))
+                      .length;
+                  return Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: Material(
+                      color: sel
+                          ? AppColors.primary
+                          : Theme.of(context).colorScheme.surface,
                       borderRadius: Radii.card,
-                      onTap: () => onSelect(day),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Column(
-                          children: [
-                            Text(DateFormat.E(loc).format(day), style: TextStyle(fontSize: 11, color: sel ? Colors.white70 : null)),
-                            Text('${day.day}', style: TextStyle(fontWeight: FontWeight.w700, color: sel ? Colors.white : null)),
-                            Text(count == 0 ? ' ' : '•' * count.clamp(0, 3), style: TextStyle(color: sel ? Colors.white : AppColors.event)),
-                          ],
+                      child: InkWell(
+                        borderRadius: Radii.card,
+                        onTap: () => onSelect(day),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Column(
+                            children: [
+                              Text(
+                                DateFormat.E(loc).format(day),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: sel ? Colors.white70 : null,
+                                ),
+                              ),
+                              Text(
+                                '${day.day}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: sel ? Colors.white : null,
+                                ),
+                              ),
+                              Text(
+                                count == 0 ? ' ' : '•' * count.clamp(0, 3),
+                                style: TextStyle(
+                                  color: sel ? Colors.white : AppColors.event,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                },
+              ),
             ),
         ],
       ),

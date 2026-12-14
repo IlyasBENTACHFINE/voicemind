@@ -49,6 +49,7 @@ class Notes extends Table with SyncColumns {
   TextColumn get title => text().withDefault(const Constant(''))();
   TextColumn get body => text().withDefault(const Constant(''))();
   TextColumn get category => text().nullable()();
+
   /// Comma-separated, normalized lowercase tags.
   TextColumn get tags => text().withDefault(const Constant(''))();
   BoolColumn get favorite => boolean().withDefault(const Constant(false))();
@@ -77,6 +78,7 @@ class Reminders extends Table with SyncColumns {
   BoolColumn get hasTime => boolean().withDefault(const Constant(true))();
   TextColumn get recurrence => text().nullable()();
   BoolColumn get completed => boolean().withDefault(const Constant(false))();
+
   /// Stable 31-bit id used by the OS notification scheduler.
   IntColumn get notificationId => integer()();
   TextColumn get sourceCaptureId => text().nullable()();

@@ -16,15 +16,38 @@ class MoreScreen extends ConsumerWidget {
     final l = context.l10n;
     final isPro = ref.watch(entitlementsProvider).value?.isPro ?? false;
     final items = [
-      (Icons.notifications_none_rounded, AppColors.reminder, l.remindersTitle, Routes.reminders),
-      (Icons.shopping_bag_outlined, AppColors.shopping, l.shoppingTitle, Routes.shopping),
-      (Icons.graphic_eq_rounded, AppColors.primary, l.historyTitle, Routes.history),
+      (
+        Icons.notifications_none_rounded,
+        AppColors.reminder,
+        l.remindersTitle,
+        Routes.reminders,
+      ),
+      (
+        Icons.shopping_bag_outlined,
+        AppColors.shopping,
+        l.shoppingTitle,
+        Routes.shopping,
+      ),
+      (
+        Icons.graphic_eq_rounded,
+        AppColors.primary,
+        l.historyTitle,
+        Routes.history,
+      ),
       (Icons.search_rounded, AppColors.event, l.search, Routes.search),
       (Icons.insights_rounded, AppColors.secondary, l.statsTitle, Routes.stats),
-      (Icons.settings_outlined, Theme.of(context).colorScheme.onSurfaceVariant, l.settingsTitle, Routes.settings),
+      (
+        Icons.settings_outlined,
+        Theme.of(context).colorScheme.onSurfaceVariant,
+        l.settingsTitle,
+        Routes.settings,
+      ),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(l.moreTitle), actions: const [DemoBadge(), SizedBox(width: 12)]),
+      appBar: AppBar(
+        title: Text(l.moreTitle),
+        actions: const [DemoBadge(), SizedBox(width: 12)],
+      ),
       body: ConstrainedContent(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -36,11 +59,28 @@ class MoreScreen extends ConsumerWidget {
                   color: AppColors.primary,
                   borderRadius: const BorderRadius.all(Radius.circular(14)),
                   child: ListTile(
-                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
-                    leading: const Icon(Icons.auto_awesome_rounded, color: Colors.white),
-                    title: Text(l.premium, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                    subtitle: Text(l.paywallSubtitle, style: const TextStyle(color: Colors.white70)),
-                    trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(14)),
+                    ),
+                    leading: const Icon(
+                      Icons.auto_awesome_rounded,
+                      color: Colors.white,
+                    ),
+                    title: Text(
+                      l.premium,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      l.paywallSubtitle,
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                    trailing: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white,
+                    ),
                     onTap: () => context.push(Routes.paywall),
                   ),
                 ),

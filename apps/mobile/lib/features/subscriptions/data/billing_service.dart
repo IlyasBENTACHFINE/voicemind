@@ -60,7 +60,8 @@ class UnavailableBillingService implements BillingService {
   @override
   Future<List<StorePackage>> packages() async => const [];
   @override
-  Future<PurchaseOutcome> purchase(StorePackage p) async => PurchaseOutcome.notConfigured;
+  Future<PurchaseOutcome> purchase(StorePackage p) async =>
+      PurchaseOutcome.notConfigured;
   @override
   Future<bool> restore() async => false;
   @override
@@ -79,7 +80,9 @@ class RevenueCatBillingService implements BillingService {
   @override
   Future<void> init(String? appUserId) async {
     if (_configured) return;
-    final key = Platform.isIOS ? config.revenueCatAppleKey : config.revenueCatGoogleKey;
+    final key = Platform.isIOS
+        ? config.revenueCatAppleKey
+        : config.revenueCatGoogleKey;
     if (key.isEmpty) return;
     final c = PurchasesConfiguration(key)..appUserID = appUserId;
     await Purchases.configure(c);
@@ -131,15 +134,23 @@ class RevenueCatBillingService implements BillingService {
   Future<PurchaseOutcome> purchase(StorePackage p) async {
     if (!_configured || p.native == null) return PurchaseOutcome.notConfigured;
     try {
-      final result = await Purchases.purchase(PurchaseParams.package(p.native!));
-      final active = result.customerInfo.entitlements.active.containsKey(config.entitlementId);
+      final result = await Purchases.purchase(
+        PurchaseParams.package(p.native!),
+      );
+      final active = result.customerInfo.entitlements.active.containsKey(
+        config.entitlementId,
+      );
       // Server is authoritative: ask the backend to verify with RevenueCat.
       await _syncServer();
       return active ? PurchaseOutcome.success : PurchaseOutcome.pending;
     } on PlatformException catch (e) {
       final code = PurchasesErrorHelper.getErrorCode(e);
-      if (code == PurchasesErrorCode.purchaseCancelledError) return PurchaseOutcome.cancelled;
-      if (code == PurchasesErrorCode.paymentPendingError) return PurchaseOutcome.pending;
+      if (code == PurchasesErrorCode.purchaseCancelledError) {
+        return PurchaseOutcome.cancelled;
+      }
+      if (code == PurchasesErrorCode.paymentPendingError) {
+        return PurchaseOutcome.pending;
+      }
       LogRedactor.log('purchase failed: $code');
       return PurchaseOutcome.failed;
     }

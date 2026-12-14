@@ -12,7 +12,8 @@ class ShoppingListSummary {
 }
 
 final shoppingRepositoryProvider = Provider<ShoppingRepository>(
-  (ref) => ShoppingRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
+  (ref) =>
+      ShoppingRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
 );
 
 class ShoppingRepository {
@@ -25,7 +26,8 @@ class ShoppingRepository {
     final lists = _db.select(_db.shoppingLists)
       ..where((l) => l.deletedAt.isNull())
       ..orderBy([(l) => OrderingTerm.desc(l.updatedAt)]);
-    final items = _db.select(_db.shoppingItems)..where((i) => i.deletedAt.isNull());
+    final items = _db.select(_db.shoppingItems)
+      ..where((i) => i.deletedAt.isNull());
     return lists.watch().asyncMap((ls) async {
       final all = await items.get();
       return [
@@ -39,9 +41,9 @@ class ShoppingRepository {
     });
   }
 
-  Stream<ShoppingListRow?> watchList(String id) =>
-      (_db.select(_db.shoppingLists)..where((l) => l.id.equals(id)))
-          .watchSingleOrNull();
+  Stream<ShoppingListRow?> watchList(String id) => (_db.select(
+    _db.shoppingLists,
+  )..where((l) => l.id.equals(id))).watchSingleOrNull();
 
   Stream<List<ShoppingItemRow>> watchItems(String listId) =>
       (_db.select(_db.shoppingItems)
@@ -59,15 +61,17 @@ class ShoppingRepository {
   }) => _db.transaction(() async {
     final id = newId();
     final now = _clock();
-    await _db.into(_db.shoppingLists).insert(
-      ShoppingListsCompanion.insert(
-        id: Value(id),
-        name: name.trim(),
-        sourceCaptureId: Value(sourceCaptureId),
-        createdAt: Value(now),
-        updatedAt: Value(now),
-      ),
-    );
+    await _db
+        .into(_db.shoppingLists)
+        .insert(
+          ShoppingListsCompanion.insert(
+            id: Value(id),
+            name: name.trim(),
+            sourceCaptureId: Value(sourceCaptureId),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
     for (var i = 0; i < items.length; i++) {
       await addItem(id, items[i], position: i);
     }
@@ -92,7 +96,9 @@ class ShoppingRepository {
         dirty: const Value(true),
       ),
     );
-    await (_db.update(_db.shoppingItems)..where((i) => i.listId.equals(id))).write(
+    await (_db.update(
+      _db.shoppingItems,
+    )..where((i) => i.listId.equals(id))).write(
       ShoppingItemsCompanion(
         deletedAt: Value(now),
         updatedAt: Value(now),
@@ -105,20 +111,24 @@ class ShoppingRepository {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
     final now = _clock();
-    await _db.into(_db.shoppingItems).insert(
-      ShoppingItemsCompanion.insert(
-        listId: listId,
-        name: trimmed,
-        position: Value(position ?? now.millisecondsSinceEpoch ~/ 1000),
-        createdAt: Value(now),
-        updatedAt: Value(now),
-      ),
-    );
+    await _db
+        .into(_db.shoppingItems)
+        .insert(
+          ShoppingItemsCompanion.insert(
+            listId: listId,
+            name: trimmed,
+            position: Value(position ?? now.millisecondsSinceEpoch ~/ 1000),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
     await _touch(listId);
   }
 
   Future<void> toggle(ShoppingItemRow item) async {
-    await (_db.update(_db.shoppingItems)..where((i) => i.id.equals(item.id))).write(
+    await (_db.update(
+      _db.shoppingItems,
+    )..where((i) => i.id.equals(item.id))).write(
       ShoppingItemsCompanion(
         checked: Value(!item.checked),
         updatedAt: Value(_clock()),
@@ -138,18 +148,21 @@ class ShoppingRepository {
       );
 
   Future<void> clearChecked(String listId) =>
-      (_db.update(_db.shoppingItems)
-            ..where((i) => i.listId.equals(listId) & i.checked.equals(true)))
-          .write(
-            ShoppingItemsCompanion(
-              deletedAt: Value(_clock()),
-              updatedAt: Value(_clock()),
-              dirty: const Value(true),
-            ),
-          );
+      (_db.update(
+        _db.shoppingItems,
+      )..where((i) => i.listId.equals(listId) & i.checked.equals(true))).write(
+        ShoppingItemsCompanion(
+          deletedAt: Value(_clock()),
+          updatedAt: Value(_clock()),
+          dirty: const Value(true),
+        ),
+      );
 
   Future<void> _touch(String listId) =>
       (_db.update(_db.shoppingLists)..where((l) => l.id.equals(listId))).write(
-        ShoppingListsCompanion(updatedAt: Value(_clock()), dirty: const Value(true)),
+        ShoppingListsCompanion(
+          updatedAt: Value(_clock()),
+          dirty: const Value(true),
+        ),
       );
 }

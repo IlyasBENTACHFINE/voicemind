@@ -299,5 +299,6 @@
   "syncDone": "Synchronisation terminée",
   "moreTitle": "Plus",
   "premium": "Passer à Pro",
-  "untitled": "Sans titre"
+  "untitled": "Sans titre",
+  "eventNeedsDate": "Ajoutez une date à cet événement avant d’enregistrer."
 }

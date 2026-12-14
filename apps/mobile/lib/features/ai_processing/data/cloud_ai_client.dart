@@ -76,18 +76,16 @@ class UnavailableCloudAiClient implements CloudAiClient {
 }
 
 class DioCloudAiClient implements CloudAiClient {
-  DioCloudAiClient({
-    required this.config,
-    required this.accessToken,
-    Dio? dio,
-  }) : _dio = dio ??
-            Dio(
-              BaseOptions(
-                connectTimeout: const Duration(seconds: 15),
-                sendTimeout: const Duration(seconds: 60),
-                receiveTimeout: const Duration(seconds: 90),
-              ),
-            );
+  DioCloudAiClient({required this.config, required this.accessToken, Dio? dio})
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 15),
+              sendTimeout: const Duration(seconds: 60),
+              receiveTimeout: const Duration(seconds: 90),
+            ),
+          );
 
   final AppConfig config;
   final Future<String?> Function() accessToken;
@@ -98,7 +96,9 @@ class DioCloudAiClient implements CloudAiClient {
 
   Future<Options> _options(String idempotencyKey) async {
     final token = await accessToken();
-    if (token == null) throw const AppFailure(FailureKind.unauthorized, 'not signed in');
+    if (token == null) {
+      throw const AppFailure(FailureKind.unauthorized, 'not signed in');
+    }
     return Options(
       headers: {
         'Authorization': 'Bearer $token',

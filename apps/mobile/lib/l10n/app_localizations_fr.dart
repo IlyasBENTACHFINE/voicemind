@@ -979,4 +979,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get untitled => 'Sans titre';
+
+  @override
+  String get eventNeedsDate =>
+      'Ajoutez une date à cet événement avant d’enregistrer.';
 }

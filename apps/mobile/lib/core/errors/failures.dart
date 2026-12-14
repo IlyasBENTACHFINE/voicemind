@@ -25,5 +25,6 @@ class AppFailure implements Exception {
       kind == FailureKind.server;
 
   @override
-  String toString() => 'AppFailure($kind${message.isEmpty ? '' : ': $message'})';
+  String toString() =>
+      'AppFailure($kind${message.isEmpty ? '' : ': $message'})';
 }

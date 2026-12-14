@@ -46,7 +46,9 @@ final authStateProvider = StreamProvider<AuthUser?>((ref) {
 });
 
 final currentUserProvider = Provider<AuthUser?>(
-  (ref) => ref.watch(authStateProvider).value ?? ref.read(authRepositoryProvider).currentUser,
+  (ref) =>
+      ref.watch(authStateProvider).value ??
+      ref.read(authRepositoryProvider).currentUser,
 );
 
 class SupabaseAuthRepository implements AuthRepository {
@@ -83,7 +85,10 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signInWithEmail(String email, String password) => _guard(
-    () => _client.auth.signInWithPassword(email: email.trim(), password: password),
+    () => _client.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
+    ),
   );
 
   @override
@@ -102,7 +107,10 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> resetPassword(String email) => _guard(
-    () => _client.auth.resetPasswordForEmail(email.trim(), redirectTo: authRedirectUri),
+    () => _client.auth.resetPasswordForEmail(
+      email.trim(),
+      redirectTo: authRedirectUri,
+    ),
   );
 
   @override
@@ -126,7 +134,10 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> deleteAccount() async {
-    final res = await _client.functions.invoke('delete-account', method: sb.HttpMethod.post);
+    final res = await _client.functions.invoke(
+      'delete-account',
+      method: sb.HttpMethod.post,
+    );
     if (res.status != 200) {
       throw AppFailure(FailureKind.server, 'delete-account ${res.status}');
     }
@@ -160,7 +171,8 @@ class GuestOnlyAuthRepository implements AuthRepository {
   @override
   Future<void> signInWithEmail(String email, String password) async => _na();
   @override
-  Future<SignUpOutcome> signUpWithEmail(String email, String password) async => _na();
+  Future<SignUpOutcome> signUpWithEmail(String email, String password) async =>
+      _na();
   @override
   Future<void> resetPassword(String email) async => _na();
   @override

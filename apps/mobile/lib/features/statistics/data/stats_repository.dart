@@ -30,7 +30,8 @@ class Stats {
 }
 
 final statsRepositoryProvider = Provider<StatsRepository>(
-  (ref) => StatsRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
+  (ref) =>
+      StatsRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
 );
 
 final statsProvider = StreamProvider<Stats>(
@@ -42,15 +43,17 @@ class StatsRepository {
   final AppDatabase _db;
   final DateTime Function() _clock;
 
-  Stream<Stats> watch() => _db
-      .select(_db.tasks)
-      .watch()
-      .asyncMap((_) => compute());
+  Stream<Stats> watch() =>
+      _db.select(_db.tasks).watch().asyncMap((_) => compute());
 
   Future<Stats> compute() async {
     final now = _clock();
-    final tasks = await (_db.select(_db.tasks)..where((t) => t.deletedAt.isNull())).get();
-    final captures = await (_db.select(_db.captures)..where((c) => c.deletedAt.isNull())).get();
+    final tasks = await (_db.select(
+      _db.tasks,
+    )..where((t) => t.deletedAt.isNull())).get();
+    final captures = await (_db.select(
+      _db.captures,
+    )..where((c) => c.deletedAt.isNull())).get();
     final start = Dates.startOfDay(now).subtract(const Duration(days: 6));
     final completedPerDay = List<int>.filled(7, 0);
     final capturesPerDay = List<int>.filled(7, 0);
@@ -75,7 +78,12 @@ class StatsRepository {
       completedPerDay: completedPerDay,
       capturesPerDay: capturesPerDay,
       completedThisWeek: tasks
-          .where((t) => t.completed && t.completedAt != null && !t.completedAt!.isBefore(weekStart))
+          .where(
+            (t) =>
+                t.completed &&
+                t.completedAt != null &&
+                !t.completedAt!.isBefore(weekStart),
+          )
           .length,
     );
   }

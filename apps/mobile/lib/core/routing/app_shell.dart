@@ -25,7 +25,8 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver {
+class _AppShellState extends ConsumerState<AppShell>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -71,8 +72,16 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     final wide = MediaQuery.sizeOf(context).width >= 840;
     final destinations = [
       (Icons.home_outlined, Icons.home_rounded, l.navHome),
-      (Icons.check_circle_outline_rounded, Icons.check_circle_rounded, l.navTasks),
-      (Icons.calendar_today_outlined, Icons.calendar_today_rounded, l.navCalendar),
+      (
+        Icons.check_circle_outline_rounded,
+        Icons.check_circle_rounded,
+        l.navTasks,
+      ),
+      (
+        Icons.calendar_today_outlined,
+        Icons.calendar_today_rounded,
+        l.navCalendar,
+      ),
       (Icons.notes_outlined, Icons.notes_rounded, l.navNotes),
       (Icons.grid_view_outlined, Icons.grid_view_rounded, l.navMore),
     ];
@@ -102,7 +111,11 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
               labelType: NavigationRailLabelType.all,
               destinations: [
                 for (final d in destinations)
-                  NavigationRailDestination(icon: Icon(d.$1), selectedIcon: Icon(d.$2), label: Text(d.$3)),
+                  NavigationRailDestination(
+                    icon: Icon(d.$1),
+                    selectedIcon: Icon(d.$2),
+                    label: Text(d.$3),
+                  ),
               ],
             ),
             const VerticalDivider(width: 1),
@@ -119,7 +132,11 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
         onDestinationSelected: _go,
         destinations: [
           for (final d in destinations)
-            NavigationDestination(icon: Icon(d.$1), selectedIcon: Icon(d.$2), label: d.$3),
+            NavigationDestination(
+              icon: Icon(d.$1),
+              selectedIcon: Icon(d.$2),
+              label: d.$3,
+            ),
         ],
       ),
     );

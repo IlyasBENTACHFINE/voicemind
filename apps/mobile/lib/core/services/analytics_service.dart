@@ -9,7 +9,10 @@ import '../security/log_redactor.dart';
 /// transcripts, titles, notes, emails or free text.
 abstract class AnalyticsService {
   Future<void> setEnabled(bool enabled);
-  Future<void> log(AnalyticsEvent event, [Map<String, Object> params = const {}]);
+  Future<void> log(
+    AnalyticsEvent event, [
+    Map<String, Object> params = const {},
+  ]);
   Future<void> recordError(Object error, StackTrace? stack);
 }
 
@@ -43,14 +46,20 @@ const _allowedParams = {
 Map<String, Object> sanitizeAnalyticsParams(Map<String, Object> params) => {
   for (final e in params.entries)
     if (_allowedParams.contains(e.key) &&
-        (e.value is num || (e.value is String && (e.value as String).length <= 40)))
+        (e.value is num ||
+            (e.value is String && (e.value as String).length <= 40)))
       e.key: e.value,
 };
 
 class NoopAnalyticsService implements AnalyticsService {
   @override
-  Future<void> log(AnalyticsEvent event, [Map<String, Object> params = const {}]) async {
-    LogRedactor.log('analytics(${event.name}) ${sanitizeAnalyticsParams(params)}');
+  Future<void> log(
+    AnalyticsEvent event, [
+    Map<String, Object> params = const {},
+  ]) async {
+    LogRedactor.log(
+      'analytics(${event.name}) ${sanitizeAnalyticsParams(params)}',
+    );
   }
 
   @override
@@ -79,7 +88,10 @@ class FirebaseAnalyticsService implements AnalyticsService {
   }
 
   @override
-  Future<void> log(AnalyticsEvent event, [Map<String, Object> params = const {}]) async {
+  Future<void> log(
+    AnalyticsEvent event, [
+    Map<String, Object> params = const {},
+  ]) async {
     if (!_enabled) return;
     await FirebaseAnalytics.instance.logEvent(
       name: _snake(event.name),
@@ -96,8 +108,6 @@ class FirebaseAnalyticsService implements AnalyticsService {
     );
   }
 
-  static String _snake(String s) => s.replaceAllMapped(
-    RegExp('[A-Z]'),
-    (m) => '_${m[0]!.toLowerCase()}',
-  );
+  static String _snake(String s) =>
+      s.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
 }

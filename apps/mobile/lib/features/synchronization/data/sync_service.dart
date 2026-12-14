@@ -11,7 +11,11 @@ import '../../../core/services/settings_controller.dart';
 /// Remote side of sync, abstracted for tests.
 abstract class SyncRemote {
   Future<void> upsert(String table, List<Map<String, dynamic>> rows);
-  Future<List<Map<String, dynamic>>> changesSince(String table, String? cursor, int limit);
+  Future<List<Map<String, dynamic>>> changesSince(
+    String table,
+    String? cursor,
+    int limit,
+  );
 }
 
 class SupabaseSyncRemote implements SyncRemote {
@@ -23,7 +27,11 @@ class SupabaseSyncRemote implements SyncRemote {
       _c.from(table).upsert(rows, onConflict: 'id');
 
   @override
-  Future<List<Map<String, dynamic>>> changesSince(String table, String? cursor, int limit) async {
+  Future<List<Map<String, dynamic>>> changesSince(
+    String table,
+    String? cursor,
+    int limit,
+  ) async {
     var q = _c.from(table).select();
     if (cursor != null) q = q.gt('updated_at', cursor);
     final res = await q.order('updated_at', ascending: true).limit(limit);
@@ -46,18 +54,25 @@ class UtcIsoSerializer extends ValueSerializer {
   }
 
   @override
-  dynamic toJson<T>(T value) =>
-      value is DateTime ? value.toUtc().toIso8601String() : _defaults.toJson<T>(value);
+  dynamic toJson<T>(T value) => value is DateTime
+      ? value.toUtc().toIso8601String()
+      : _defaults.toJson<T>(value);
 }
 
 class _Spec<D extends DataClass> {
   const _Spec(this.name, this.table, this.fromJson);
   final String name;
   final TableInfo<Table, D> table;
-  final D Function(Map<String, dynamic>, {ValueSerializer? serializer}) fromJson;
+  final D Function(Map<String, dynamic>, {ValueSerializer? serializer})
+  fromJson;
 
-  Future<void> upsertLocal(AppDatabase db, Map<String, dynamic> json, ValueSerializer ser) =>
-      db.into(table).insertOnConflictUpdate(fromJson(json, serializer: ser) as Insertable<D>);
+  Future<void> upsertLocal(
+    AppDatabase db,
+    Map<String, dynamic> json,
+    ValueSerializer ser,
+  ) => db
+      .into(table)
+      .insertOnConflictUpdate(fromJson(json, serializer: ser) as Insertable<D>);
 }
 
 class SyncReport {
@@ -103,8 +118,16 @@ class SyncService {
     _Spec<NoteRow>('notes', _db.notes, NoteRow.fromJson),
     _Spec<EventRow>('events', _db.events, EventRow.fromJson),
     _Spec<ReminderRow>('reminders', _db.reminders, ReminderRow.fromJson),
-    _Spec<ShoppingListRow>('shopping_lists', _db.shoppingLists, ShoppingListRow.fromJson),
-    _Spec<ShoppingItemRow>('shopping_items', _db.shoppingItems, ShoppingItemRow.fromJson),
+    _Spec<ShoppingListRow>(
+      'shopping_lists',
+      _db.shoppingLists,
+      ShoppingListRow.fromJson,
+    ),
+    _Spec<ShoppingItemRow>(
+      'shopping_items',
+      _db.shoppingItems,
+      ShoppingItemRow.fromJson,
+    ),
   ];
 
   bool _running = false;
@@ -129,11 +152,16 @@ class SyncService {
   Future<int> _push(_Spec s) async {
     final t = s.table;
     final dirtyCol = t.columnsByName['dirty']! as GeneratedColumn<bool>;
-    final rows = await (_db.select(t)..where((_) => dirtyCol.equals(true))).get();
+    final rows = await (_db.select(
+      t,
+    )..where((_) => dirtyCol.equals(true))).get();
     if (rows.isEmpty) return 0;
     for (var i = 0; i < rows.length; i += _batch) {
       final chunk = rows.skip(i).take(_batch).toList();
-      await _remote.upsert(s.name, chunk.map((r) => toRemote(r.toJson(serializer: _serializer))).toList());
+      await _remote.upsert(
+        s.name,
+        chunk.map((r) => toRemote(r.toJson(serializer: _serializer))).toList(),
+      );
       for (final r in chunk) {
         final json = r.toJson(serializer: _serializer);
         // Clear the flag only if the row didn't change during upload.
@@ -162,10 +190,13 @@ class SyncService {
           final local = fromRemote(r);
           final id = local['id'] as String;
           final idCol = s.table.columnsByName['id']! as GeneratedColumn<String>;
-          final existing = await (_db.select(s.table)..where((_) => idCol.equals(id))).getSingleOrNull();
+          final existing = await (_db.select(
+            s.table,
+          )..where((_) => idCol.equals(id))).getSingleOrNull();
           if (existing != null) {
             final ej = existing.toJson(serializer: _serializer);
-            final localNewer = ej['dirty'] == true &&
+            final localNewer =
+                ej['dirty'] == true &&
                 DateTime.parse(ej['updatedAt'] as String)
                     .isAfter(DateTime.parse(local['updatedAt'] as String));
             if (localNewer) continue;
@@ -243,7 +274,9 @@ class SyncController extends Notifier<SyncStatus> {
     state = SyncStatus.running;
     try {
       final report = await svc.sync();
-      await ref.read(settingsProvider.notifier).setLastSync(ref.read(clockProvider)());
+      await ref
+          .read(settingsProvider.notifier)
+          .setLastSync(ref.read(clockProvider)());
       state = SyncStatus.done;
       return report;
     } catch (e) {

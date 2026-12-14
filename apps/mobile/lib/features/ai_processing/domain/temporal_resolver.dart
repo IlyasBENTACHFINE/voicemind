@@ -16,6 +16,10 @@ class TemporalMatch {
 
   bool get hasDate => date != null;
   bool get hasTime => hour != null;
+
+  /// True when [date] was not spoken but inferred from a bare time
+  /// ("at 4" → today if still ahead, else tomorrow).
+  bool dateInferred = false;
   bool get isEmpty => date == null && hour == null && recurrence == null;
 
   String? get dateString => date == null
@@ -53,12 +57,12 @@ class TemporalResolver {
 
   /// weekday (1=Mon..7=Sun) → folded alternatives
   static const Map<int, String> _weekdays = {
-    1: r"monday|lundi|lunes|letnin|tnin|lethnin|l'tnin|الاثنين|الاتنين|و?الاثنين",
-    2: r"tuesday|mardi|martes|tlat|tlata|ttlat|ttlata|الثلاثاء|و?الثلاثاء",
-    3: r"wednesday|mercredi|miercoles|larb3|larbe3|l'arb3|larbaa|الاربعاء|و?الاربعاء",
-    4: r"thursday|jeudi|jueves|lkhmis|lekhmis|khmis|الخميس|و?الخميس",
-    5: r"friday|vendredi|viernes|jem3a|jm3a|ljem3a|jjem3a|joumou3a|الجمعة|و?الجمعة|الجمعه",
-    6: r"saturday|samedi|sabado|sebt|ssebt|essebt|السبت|و?السبت",
+    1: r"monday|lundi|lunes|letnin|tnin|lethnin|l'tnin|الاثنين|الاتنين|و?الاثنين|اثنين",
+    2: r"tuesday|mardi|martes|tlat|tlata|ttlat|ttlata|الثلاثاء|و?الثلاثاء|ثلاثاء",
+    3: r"wednesday|mercredi|miercoles|larb3|larbe3|l'arb3|larbaa|الاربعاء|و?الاربعاء|اربعاء",
+    4: r"thursday|jeudi|jueves|lkhmis|lekhmis|khmis|الخميس|و?الخميس|خميس",
+    5: r"friday|vendredi|viernes|jem3a|jm3a|ljem3a|jjem3a|joumou3a|الجمعة|و?الجمعة|الجمعه|جمعة|جمعه",
+    6: r"saturday|samedi|sabado|sebt|ssebt|essebt|السبت|و?السبت|سبت",
     7: r"sunday|dimanche|domingo|l7ed|lhed|7ed|الاحد|و?الاحد",
   };
 
@@ -78,22 +82,64 @@ class TemporalResolver {
   };
 
   static const Map<String, int> _numberWords = {
-    'one': 1, 'a': 1, 'an': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
-    'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'fifteen': 15,
-    'twenty': 20, 'thirty': 30, 'half an': 0,
-    'un': 1, 'une': 1, 'deux': 2, 'trois': 3, 'quatre': 4, 'cinq': 5,
-    'dix': 10, 'quinze': 15, 'vingt': 20, 'trente': 30,
-    'uno': 1, 'una': 1, 'dos': 2, 'tres': 3, 'cuatro': 4, 'cinco': 5,
+    'one': 1,
+    'a': 1,
+    'an': 1,
+    'two': 2,
+    'three': 3,
+    'four': 4,
+    'five': 5,
+    'six': 6,
+    'seven': 7,
+    'eight': 8,
+    'nine': 9,
+    'ten': 10,
+    'fifteen': 15,
+    'twenty': 20,
+    'thirty': 30,
+    'half an': 0,
+    'un': 1,
+    'une': 1,
+    'deux': 2,
+    'trois': 3,
+    'quatre': 4,
+    'cinq': 5,
+    'dix': 10,
+    'quinze': 15,
+    'vingt': 20,
+    'trente': 30,
+    'uno': 1,
+    'una': 1,
+    'dos': 2,
+    'tres': 3,
+    'cuatro': 4,
+    'cinco': 5,
     'diez': 10,
-    'wa7ed': 1, 'wahed': 1, 'jouj': 2, 'jooj': 2, 'tlata': 3, 'rb3a': 4,
+    'wa7ed': 1,
+    'wahed': 1,
+    'jouj': 2,
+    'jooj': 2,
+    'tlata': 3,
+    'rb3a': 4,
     'khamsa': 5,
-    'ساعة': 1, 'ساعتين': 2, 'يوم': 1, 'يومين': 2,
+    'ساعة': 1,
+    'ساعتين': 2,
+    'يوم': 1,
+    'يومين': 2,
   };
 
-  static final _unitMinutes = _kw(r'minutes?|mins?|minutos?|دقائق|دقيقة|d9aye9|d9i9a');
-  static final _unitHours = _kw(r'hours?|hrs?|heures?|horas?|sa3at|sa3a|ساعات|ساعة|ساعتين');
-  static final _unitDays = _kw(r'days?|jours?|dias?|iyam|ayam|nhar|ايام|يوم|يومين');
-  static final _unitWeeks = _kw(r'weeks?|semaines?|semanas?|simanat|simana|اسابيع|اسبوع|اسبوعين');
+  static final _unitMinutes = _kw(
+    r'minutes?|mins?|minutos?|دقائق|دقيقة|d9aye9|d9i9a',
+  );
+  static final _unitHours = _kw(
+    r'hours?|hrs?|heures?|horas?|sa3at|sa3a|ساعات|ساعة|ساعتين',
+  );
+  static final _unitDays = _kw(
+    r'days?|jours?|dias?|iyam|ayam|nhar|ايام|يوم|يومين',
+  );
+  static final _unitWeeks = _kw(
+    r'weeks?|semaines?|semanas?|simanat|simana|اسابيع|اسبوع|اسبوعين',
+  );
 
   // ---- public API ----------------------------------------------------------
 
@@ -109,6 +155,11 @@ class TemporalResolver {
     if (!m.hasDate) _periods(f, m);
     if (!m.hasTime) _time(f, m);
     if (!m.hasTime) _partOfDay(f, m);
+    if (m.hasTime && !m.hasDate && m.recurrence == null) {
+      final ahead = m.hour! * 60 + m.minute! > now.hour * 60 + now.minute;
+      m.date = ahead ? today : _addDays(today, 1);
+      m.dateInferred = true;
+    }
     return m;
   }
 
@@ -131,7 +182,7 @@ class TemporalResolver {
   void _recurrence(String f, TemporalMatch m) {
     for (final e in _weekdays.entries) {
       final x = _kw(
-        '(?:every|each|chaque|tous les|toutes les|cada|kol|koll|كل)\\s+(?:${e.value})s?',
+        '(?:every|each|chaque|tous les|toutes les|cada|kol|koll|كل)\\s+(?:يوم\\s+|nhar\\s+)?(?:${e.value})s?',
       ).firstMatch(f);
       if (x != null) {
         m.recurrence = 'weekly';
@@ -141,14 +192,10 @@ class TemporalResolver {
       }
     }
     final rules = <String, String>{
-      'daily':
-          r'every ?day|daily|each day|every morning|every evening|every night|chaque jour|tous les jours|tous les matins|tous les soirs|cada dia|todos los dias|kol nhar|koll nhar|kol youm|كل يوم|يوميا|كل صباح|كل ليلة',
-      'weekly':
-          r'every week|weekly|each week|chaque semaine|toutes les semaines|cada semana|kol simana|كل اسبوع|اسبوعيا',
-      'monthly':
-          r'every month|monthly|each month|chaque mois|tous les mois|cada mes|kol chher|kol chhar|كل شهر|شهريا',
-      'yearly':
-          r'every year|yearly|annually|each year|chaque annee|tous les ans|cada ano|kol 3am|كل سنة|كل عام|سنويا',
+      'daily': r'every ?day|daily|each day|every morning|every evening|every night|chaque jour|tous les jours|tous les matins|tous les soirs|cada dia|todos los dias|kol nhar|koll nhar|kol youm|كل يوم|يوميا|كل صباح|كل ليلة',
+      'weekly': r'every week|weekly|each week|chaque semaine|toutes les semaines|cada semana|kol simana|كل اسبوع|اسبوعيا',
+      'monthly': r'every month|monthly|each month|chaque mois|tous les mois|cada mes|kol chher|kol chhar|كل شهر|شهريا',
+      'yearly': r'every year|yearly|annually|each year|chaque annee|tous les ans|cada ano|kol 3am|كل سنة|كل عام|سنويا',
     };
     for (final e in rules.entries) {
       final x = _kw(e.value).firstMatch(f);
@@ -222,19 +269,21 @@ class TemporalResolver {
     }
     // dd/mm(/yyyy) — day-first (used in FR, MA, UK, ES, AR). US speakers
     // rarely dictate slashed dates; ambiguous cases are flagged.
-    x = RegExp(
-      r'(?<![\d:])(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?![\d:])',
-    ).firstMatch(f);
+    x = RegExp(r'(?<![\d:])(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?![\d:])')
+        .firstMatch(f);
     if (x != null) {
       final a = int.parse(x.group(1)!);
       final b = int.parse(x.group(2)!);
       var y = x.group(3) == null ? null : int.parse(x.group(3)!);
       if (y != null && y < 100) y += 2000;
-      if (b <= 12 && a <= 31) {
-        final d = _withYear(a, b, y);
+      final usOrder = b > 12 && a <= 12; // "12/28" can only be month/day
+      final day = usOrder ? b : a;
+      final month = usOrder ? a : b;
+      if (month <= 12 && day <= 31) {
+        final d = _withYear(day, month, y);
         if (d != null) {
           m.date = d;
-          if (a <= 12 && a != b) {
+          if (!usOrder && a <= 12 && a != b) {
             m.ambiguous = true;
             m.ambiguityReason = 'day/month order';
           }
@@ -325,8 +374,9 @@ class TemporalResolver {
       if (x != null) {
         m.date = _addDays(today, e.key);
         // Keep the "tonight/this evening" words as part-of-day hints.
-        if (!RegExp(r'night|evening|morning|afternoon|soir|matin|apres-midi|noche|tarde|l3chiya|lil|الليلة|المساء')
-            .hasMatch(x.group(0)!)) {
+        if (!RegExp(
+          r'night|evening|morning|afternoon|soir|matin|apres-midi|noche|tarde|l3chiya|lil|الليلة|المساء',
+        ).hasMatch(x.group(0)!)) {
           _add(m, x);
         }
         return;
@@ -352,9 +402,12 @@ class TemporalResolver {
       if (x != null) {
         final pre = x.group(1) ?? '';
         final post = x.group(2) ?? '';
-        final isThis = pre == 'this' || pre == 'ce' || pre == 'este' || pre == 'had';
+        final isThis =
+            pre == 'this' || pre == 'ce' || pre == 'este' || pre == 'had';
         var d = _nextWeekday(e.key, allowToday: isThis);
-        if (post == 'next week') d = _addDays(d, d.difference(today).inDays < 7 ? 7 : 0);
+        if (post == 'next week') {
+          d = _addDays(d, d.difference(today).inDays < 7 ? 7 : 0);
+        }
         m.date = d;
         _add(m, x);
         return;
@@ -372,8 +425,9 @@ class TemporalResolver {
       _add(m, x);
       return;
     }
-    x = _kw(r'(?:this |the )?weekend|ce week-end|ce weekend|le week-end|el fin de semana|wikand|ويكند|عطلة نهاية الاسبوع')
-        .firstMatch(f);
+    x = _kw(
+      r'(?:this |the )?weekend|ce week-end|ce weekend|le week-end|el fin de semana|wikand|ويكند|عطلة نهاية الاسبوع',
+    ).firstMatch(f);
     if (x != null) {
       m.date = today.weekday == 7 ? today : _nextWeekday(6, allowToday: true);
       _add(m, x);
@@ -409,11 +463,62 @@ class TemporalResolver {
   }
 
   static const _pmMarkers =
-      r'pm|p\.m\.|p m|du soir|de l.apres-midi|de la tarde|de la noche|l3chiya|f l3chiya|f lil|bellil|مساء|مساءا|ليلا|في المساء|العشية|evening|at night|in the evening|in the afternoon|ce soir|tonight';
+      r'pm|p\.m\.|p m|du soir|de l.apres-midi|de la tarde|de la noche|dl3chiya|d l3chiya|dyal l3chiya|l3chiya|f l3chiya|dlil|dyal lil|f lil|bellil|مساء|مساءا|ليلا|في المساء|العشية|evening|at night|in the evening|in the afternoon|ce soir|tonight';
   static const _amMarkers =
-      r'am|a\.m\.|a m|du matin|de la manana|sba7|sbah|f sba7|صباحا|صباح|في الصباح|in the morning|ce matin|this morning';
+      r'am|a\.m\.|a m|du matin|de la manana|dsba7|d sba7|dyal sba7|dyal sbah|sba7|sbah|f sba7|صباحا|صباح|في الصباح|in the morning|ce matin|this morning';
+
+  /// After `f <n>` (Darija "at N") only accept the hour when the clause
+  /// ends or continues with a separator, so "f 2 jours" stays a duration.
+  static final _fTimeTail = RegExp(
+    r'^\s*(?:$|[,.;!?]|w\s|o\s|m3a\s|و)',
+    unicode: true,
+  );
+
+  /// Arabic / Darija hour words: "الساعة العاشرة", "فالعشرة".
+  static const _arabicHours = <String, int>{
+    'الحادية عشرة': 11,
+    'الثانية عشرة': 12,
+    'الواحدة': 1,
+    'الوحدة': 1,
+    'الثانية': 2,
+    'جوج': 2,
+    'الثالثة': 3,
+    'الثلاثة': 3,
+    'الرابعة': 4,
+    'الربعة': 4,
+    'الخامسة': 5,
+    'الخمسة': 5,
+    'السادسة': 6,
+    'الستة': 6,
+    'السابعة': 7,
+    'السبعة': 7,
+    'الثامنة': 8,
+    'الثمنية': 8,
+    'التاسعة': 9,
+    'التسعة': 9,
+    'العاشرة': 10,
+    'العشرة': 10,
+    'الحضاش': 11,
+    'الطناش': 12,
+  };
+
+  bool _arabicHourWord(String f, TemporalMatch m) {
+    for (final e in _arabicHours.entries) {
+      final x = RegExp(
+        '(?:الساعة\\s+|على\\s+الساعة\\s+|في\\s+|ف\\s?)${e.key}(?:\\s*(?:و\\s?نصف|و\\s?نص))?(?:\\s*($_pmMarkers|$_amMarkers))?(?![\\p{L}])',
+        unicode: true,
+      ).firstMatch(f);
+      if (x == null || _overlaps(m, x)) continue;
+      final half = RegExp(r'نصف|نص').hasMatch(x.group(0)!);
+      _setTime(m, e.value, half ? 30 : 0, x.group(1), f);
+      _add(m, x);
+      return true;
+    }
+    return false;
+  }
 
   void _time(String f, TemporalMatch m) {
+    if (TextNormalizer.hasArabicScript(f) && _arabicHourWord(f, m)) return;
     var x = _kw(r'noon|midday|midi|mediodia|f nos nhar|الظهر|منتصف النهار')
         .firstMatch(f);
     if (x != null) {
@@ -456,10 +561,16 @@ class TemporalResolver {
       // Require a connector, unit or am/pm so bare numbers ("2 eggs") are
       // never mistaken for times.
       if (connector == null && unit == null && marker == null) continue;
-      if (connector == 'f' && unit == null && marker == null) continue;
+      if (connector == 'f' &&
+          unit == null &&
+          marker == null &&
+          !_fTimeTail.hasMatch(f.substring(b.end))) {
+        continue;
+      }
       if (connector == 'on' && marker == null) continue;
       if (h > 23 || _overlaps(m, b)) continue;
-      final half = RegExp(r'et demie|y media|o nos|ونصف|و نص').hasMatch(b.group(0)!);
+      final half = RegExp(r'et demie|y media|o nos|ونصف|و نص')
+          .hasMatch(b.group(0)!);
       _setTime(m, h, half ? 30 : 0, marker, f);
       _add(m, b);
       return;
@@ -471,7 +582,9 @@ class TemporalResolver {
     final isPm =
         (marker != null && RegExp('^(?:$_pmMarkers)\$').hasMatch(marker)) ||
         (marker == null &&
-            _kw(r'tonight|this evening|ce soir|esta noche|l3chiya|f lil|الليلة|مساء|المساء').hasMatch(f));
+            _kw(
+              r'tonight|this evening|ce soir|esta noche|l3chiya|f lil|الليلة|مساء|المساء',
+            ).hasMatch(f));
     final isAm =
         marker != null && RegExp('^(?:$_amMarkers)\$').hasMatch(marker);
     if (isPm && hour < 12) hour += 12;

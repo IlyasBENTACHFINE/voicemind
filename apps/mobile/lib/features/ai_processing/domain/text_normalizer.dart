@@ -34,12 +34,33 @@ abstract final class TextNormalizer {
   }
 
   static const _foldMap = {
-    'à': 'a', 'á': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a',
-    'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e',
-    'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i',
-    'ò': 'o', 'ó': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o',
-    'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u',
-    'ç': 'c', 'ñ': 'n', 'œ': 'o', 'æ': 'a', 'ÿ': 'y',
+    'à': 'a',
+    'á': 'a',
+    'â': 'a',
+    'ä': 'a',
+    'ã': 'a',
+    'è': 'e',
+    'é': 'e',
+    'ê': 'e',
+    'ë': 'e',
+    'ì': 'i',
+    'í': 'i',
+    'î': 'i',
+    'ï': 'i',
+    'ò': 'o',
+    'ó': 'o',
+    'ô': 'o',
+    'ö': 'o',
+    'õ': 'o',
+    'ù': 'u',
+    'ú': 'u',
+    'û': 'u',
+    'ü': 'u',
+    'ç': 'c',
+    'ñ': 'n',
+    'œ': 'o',
+    'æ': 'a',
+    'ÿ': 'y',
     'ى': 'ي',
   };
 
@@ -57,8 +78,7 @@ abstract final class TextNormalizer {
     return out;
   }
 
-  static bool hasArabicScript(String s) =>
-      RegExp('[؀-ۿ]').hasMatch(s);
+  static bool hasArabicScript(String s) => RegExp('[؀-ۿ]').hasMatch(s);
 
   static String capitalize(String s) {
     final t = s.trim();

@@ -1896,6 +1896,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Untitled'**
   String get untitled;
+
+  /// No description provided for @eventNeedsDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a date to this event before saving.'**
+  String get eventNeedsDate;
 }
 
 class _AppLocalizationsDelegate

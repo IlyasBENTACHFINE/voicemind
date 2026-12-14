@@ -36,8 +36,20 @@ class LocalRuleParser {
   static final _note = _kw(
     r"note that|note:|take a note|write down|remember that|noter que|note que|prends note|nota que|apunta que|kteb|سجل|ملاحظة|لاحظ ان",
   );
+
+  /// Clause explicitly dictated as a note ("Write down: …") — beats events.
+  static final _noteLead = RegExp(
+    r"^\s*(?:please\s+)?(?:note that|note:|take a note|write down|jot down|note que|noter que|prends note|nota que|apunta que|ملاحظة)",
+    unicode: true,
+  );
+
+  /// Hesitation-only clauses ("um, uh, hmm") carry no item.
+  static final _onlyFiller = RegExp(
+    r'^[\s,.!?…-]*(?:(?:um+|uh+|hm+|erm|euh+|bah|ben|eh+|ah+|oh+|ok|okay|so|well|like|bon|alors|pues|este|ya3ni|yak|اه+|امم+|يعني)[\s,.!?…-]*)+$',
+    unicode: true,
+  );
   static final _event = _kw(
-    r"meeting|meet(?:ing)? with|meet|appointment|appt|interview|conference|call with|dinner with|lunch with|breakfast with|coffee with|date with|party|wedding|flight|class|webinar|reunion|rendez-vous|rendez vous|rdv|entretien|diner avec|dejeuner avec|cafe avec|cours|vol|cita|reunion con|almuerzo con|cena con|maw3id|mow3id|lmaw3id|jtima3|اجتماع|موعد|لقاء|مقابلة|عرس|حفلة|رحلة",
+    r"meeting|meet(?:ing)? with|meet|appointment|appt|interview|conference|call with|dinner with|lunch with|breakfast with|coffee with|date with|party|wedding|flight|class|webinar|reunion|rendez-vous|rendez vous|rdv|entretien|diner avec|dejeuner avec|cafe avec|cours|vol|cita|reunion con|almuerzo con|cena con|standup|stand-up|3ers|l3ers|7afla|maw3id|mow3id|lmaw3id|jtima3|اجتماع|موعد|لقاء|مقابلة|عرس|حفلة|رحلة|عشاء مع|غداء مع",
   );
   static final _taskTrigger = _kw(
     r"i need to|i have to|i must|i should|i've got to|i gotta|need to|have to|must|todo|to do|il faut que je|il faut|je dois|dois|faut que je|tengo que|hay que|debo|khasni|khassni|khasna|lazem|lazm|5asni|يجب ان|يجب علي|يجب|لازم|علي ان|خاصني|خصني",
@@ -143,10 +155,11 @@ class LocalRuleParser {
       for (final clause in _splitClauses(sentence)) {
         final f = TextNormalizer.fold(clause);
         final temporal = resolver.resolve(clause);
-        if (temporal.hasDate) {
+        if (temporal.hasDate && !temporal.dateInferred) {
           carryDate = temporal.date;
         } else if (temporal.hasTime && carryDate != null) {
           temporal.date = carryDate;
+          temporal.dateInferred = false;
         }
         final type = _classify(f, temporal);
         if (type == null) continue;
@@ -181,11 +194,7 @@ class LocalRuleParser {
       );
     }
 
-    return ExtractionResult(
-      language: language,
-      summary: null,
-      items: items,
-    );
+    return ExtractionResult(language: language, summary: null, items: items);
   }
 
   /// Best-effort language identification for routing and display:
@@ -196,12 +205,14 @@ class LocalRuleParser {
       r'khasni|khassni|ghda|m3a|3andi|3ndi|bghit|dyal|lyoum|nchri|fakarni|jem3a|wach|daba|bzaf|chi|had|mn|men|nkhalles|lkhedma|tbib|l3chiya|sba7',
     ).allMatches(f).length;
     if (TextNormalizer.hasArabicScript(text)) {
-      final darijaArabic = _kw(r'خاصني|خصني|غدا|بغيت|ديال|دابا|بزاف|شي|واش|نشري')
-          .allMatches(text)
-          .length;
+      final darijaArabic = _kw(
+        r'خاصني|خصني|غدا|بغيت|ديال|دابا|بزاف|شي|واش|نشري',
+      ).allMatches(text).length;
       return darijaArabic >= 2 ? 'ary' : 'ar';
     }
-    if (darija >= 1 && RegExp(r'[a-z][37925][a-z]|^[37925][a-z]|\s[37925][a-z]').hasMatch(f) ||
+    if (darija >= 1 &&
+            RegExp(r'[a-z][37925][a-z]|^[37925][a-z]|\s[37925][a-z]')
+                .hasMatch(f) ||
         darija >= 2) {
       return 'ary';
     }
@@ -256,7 +267,8 @@ class LocalRuleParser {
           _note.hasMatch(rightHead) ||
           (_shopping.hasMatch(rightHead) && !_shopping.hasMatch(leftF)) ||
           _startsWithTemporal(rightHead);
-      final leftIsShopping = _shopping.hasMatch(leftF) &&
+      final leftIsShopping =
+          _shopping.hasMatch(leftF) &&
           !_reminder.hasMatch(rightHead) &&
           !_event.hasMatch(rightHead) &&
           !_idea.hasMatch(rightHead) &&
@@ -284,11 +296,15 @@ class LocalRuleParser {
     if (_shopping.hasMatch(f) && !_event.hasMatch(f)) {
       return ItemType.shoppingList;
     }
-    if (_shoppingContext.hasMatch(f) && !t.hasTime) return ItemType.shoppingList;
+    if (_shoppingContext.hasMatch(f) && !t.hasTime) {
+      return ItemType.shoppingList;
+    }
     if (_idea.hasMatch(f)) return ItemType.idea;
+    if (_noteLead.hasMatch(f)) return ItemType.note;
     if (_event.hasMatch(f)) return ItemType.event;
     if (_note.hasMatch(f)) return ItemType.note;
     final words = f.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+    if (_onlyFiller.hasMatch(f)) return null;
     if (_taskTrigger.hasMatch(f)) return ItemType.task;
     if (words < 2) return null;
     // A clause that is only a time expression ("at 10") carries no item.
@@ -362,7 +378,10 @@ class LocalRuleParser {
           var x = e.trim();
           final a = _articles.firstMatch(TextNormalizer.fold(x));
           if (a != null) x = x.substring(a.end);
-          x = x.replaceAll(RegExp(r'^\s*(?:at the|from the|au|a la|chez)\s+.*$'), '');
+          x = x.replaceAll(
+            RegExp(r'^\s*(?:at the|from the|au|a la|chez)\s+.*$'),
+            '',
+          );
           x = x.replaceAll(RegExp(r'[\s,.;:]+$'), '');
           return TextNormalizer.capitalize(x);
         })
@@ -402,7 +421,9 @@ class LocalRuleParser {
     }
 
     final people = _people(clause);
-    final isTimed = type == ItemType.event || type == ItemType.reminder ||
+    final isTimed =
+        type == ItemType.event ||
+        type == ItemType.reminder ||
         type == ItemType.task;
 
     return ExtractedItem(
@@ -441,8 +462,8 @@ class LocalRuleParser {
   String _shoppingTitle(String language) => switch (language) {
     'fr' => 'Liste de courses',
     'es' => 'Lista de compras',
-    'ar' || 'ary' when TextNormalizer.hasArabicScript(language) =>
-      'قائمة التسوق',
+    'ar' ||
+    'ary' when TextNormalizer.hasArabicScript(language) => 'قائمة التسوق',
     'ar' => 'قائمة التسوق',
     _ => 'Shopping list',
   };

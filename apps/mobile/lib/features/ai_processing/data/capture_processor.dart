@@ -53,7 +53,9 @@ final captureProcessorProvider = Provider<CaptureProcessor>(
     isOnline: () => ref.read(isOnlineProvider),
     retainAudio: () => ref.read(settingsProvider).audioRetention,
     now: ref.watch(nowInZoneProvider),
-    locale: () => ref.read(settingsProvider).localeCode ?? Platform.localeName.split('_').first,
+    locale: () =>
+        ref.read(settingsProvider).localeCode ??
+        Platform.localeName.split('_').first,
   ),
 );
 
@@ -77,10 +79,15 @@ class CaptureProcessor {
   final tz.TZDateTime Function() now;
   final String Function() locale;
 
-  Stream<ProcessingUpdate> process(String captureId, {bool forceLocal = false}) async* {
+  Stream<ProcessingUpdate> process(
+    String captureId, {
+    bool forceLocal = false,
+  }) async* {
     final c = await captures.byId(captureId);
     if (c == null) {
-      yield const FailedUpdate(AppFailure(FailureKind.unknown, 'capture not found'));
+      yield const FailedUpdate(
+        AppFailure(FailureKind.unknown, 'capture not found'),
+      );
       return;
     }
     await captures.setStatus(captureId, CaptureStatus.processing);
@@ -91,7 +98,10 @@ class CaptureProcessor {
       // ---- 1. Transcription --------------------------------------------
       if (transcript == null || transcript.trim().isEmpty) {
         if (c.inputType != 'voice' || c.audioPath == null) {
-          throw const AppFailure(FailureKind.invalidResponse, 'nothing to process');
+          throw const AppFailure(
+            FailureKind.invalidResponse,
+            'nothing to process',
+          );
         }
         if (!cloud.isAvailable) {
           await captures.setStatus(captureId, CaptureStatus.needsTranscript);
@@ -104,8 +114,13 @@ class CaptureProcessor {
           return;
         }
         final file = File(c.audioPath!);
-        if (!await file.exists() || await file.length() == 0 || c.durationMs < AppConstants.minRecordingMs) {
-          throw const AppFailure(FailureKind.invalidResponse, 'empty recording');
+        if (!await file.exists() ||
+            await file.length() == 0 ||
+            c.durationMs < AppConstants.minRecordingMs) {
+          throw const AppFailure(
+            FailureKind.invalidResponse,
+            'empty recording',
+          );
         }
         final progress = StreamController<double>();
         final future = cloud.transcribe(
@@ -116,19 +131,33 @@ class CaptureProcessor {
           retainAudio: retainAudio(),
           onUploadProgress: progress.add,
         );
-        unawaited(future.whenComplete(progress.close).catchError((_) => const TranscriptionResponse('', null)));
+        unawaited(
+          future
+              .whenComplete(progress.close)
+              .catchError((_) => const TranscriptionResponse('', null)),
+        );
         yield const StageUpdate(ProcStage.transcribing, progress: 0);
         await for (final p in progress.stream) {
           // Upload progress is real; after upload completes we wait on the
           // server (indeterminate).
-          yield StageUpdate(ProcStage.transcribing, progress: p >= 1 ? null : p);
+          yield StageUpdate(
+            ProcStage.transcribing,
+            progress: p >= 1 ? null : p,
+          );
         }
         final res = await future;
         transcript = res.transcript.trim();
-        await captures.setTranscript(captureId, transcript, language: res.language);
+        await captures.setTranscript(
+          captureId,
+          transcript,
+          language: res.language,
+        );
         if (!retainAudio()) await captures.deleteAudio(captureId);
         if (transcript.isEmpty) {
-          throw const AppFailure(FailureKind.invalidResponse, 'no speech detected');
+          throw const AppFailure(
+            FailureKind.invalidResponse,
+            'no speech detected',
+          );
         }
       }
 
@@ -152,8 +181,12 @@ class CaptureProcessor {
         );
         source = ExtractionSource.cloudAi;
       } else {
-        final ref = tz.TZDateTime.from(c.recordedAt, tz.getLocation(c.timezone));
-        result = LocalRuleParser(timezone: c.timezone).parse(transcript, now: ref);
+        final ref = tz.TZDateTime.from(
+          c.recordedAt,
+          tz.getLocation(c.timezone),
+        );
+        result = LocalRuleParser(timezone: c.timezone)
+            .parse(transcript, now: ref);
         source = ExtractionSource.localParser;
       }
 
@@ -171,15 +204,29 @@ class CaptureProcessor {
       LogRedactor.log('processing failed: ${f.kind}');
       if (f.isRetryable) {
         await captures.incrementAttempts(captureId);
-        await captures.setStatus(captureId, CaptureStatus.queued, error: f.kind.name);
-        yield f.kind == FailureKind.offline ? const QueuedUpdate() : FailedUpdate(f);
+        await captures.setStatus(
+          captureId,
+          CaptureStatus.queued,
+          error: f.kind.name,
+        );
+        yield f.kind == FailureKind.offline
+            ? const QueuedUpdate()
+            : FailedUpdate(f);
       } else {
-        await captures.setStatus(captureId, CaptureStatus.failed, error: f.kind.name);
+        await captures.setStatus(
+          captureId,
+          CaptureStatus.failed,
+          error: f.kind.name,
+        );
         yield FailedUpdate(f);
       }
     } catch (e) {
       LogRedactor.log('processing error: $e');
-      await captures.setStatus(captureId, CaptureStatus.failed, error: 'unknown');
+      await captures.setStatus(
+        captureId,
+        CaptureStatus.failed,
+        error: 'unknown',
+      );
       yield FailedUpdate(AppFailure(FailureKind.unknown, e.toString()));
     }
   }

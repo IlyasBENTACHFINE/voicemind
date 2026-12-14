@@ -45,7 +45,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     try {
       await fn();
     } on AppFailure catch (f) {
-      setState(() => _error = f.message.isEmpty ? context.l10n.errorGeneric : f.message);
+      setState(
+        () =>
+            _error = f.message.isEmpty ? context.l10n.errorGeneric : f.message,
+      );
     } catch (_) {
       setState(() => _error = context.l10n.errorGeneric);
     } finally {
@@ -90,7 +93,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     });
   }
 
-  static bool _isEmail(String s) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s.trim());
+  static bool _isEmail(String s) =>
+      RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s.trim());
 
   @override
   Widget build(BuildContext context) {
@@ -107,12 +111,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               const SizedBox(height: Space.xl),
               const Center(child: VoiceMindLogo(size: 64)),
               const SizedBox(height: Space.lg),
-              Text(l.authTitle, textAlign: TextAlign.center, style: t.headlineSmall),
+              Text(
+                l.authTitle,
+                textAlign: TextAlign.center,
+                style: t.headlineSmall,
+              ),
               const SizedBox(height: Space.sm),
               Text(
                 repo.isAvailable ? l.authSubtitle : l.authUnavailableDemo,
                 textAlign: TextAlign.center,
-                style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                style: t.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: Space.xl),
               if (repo.isAvailable) ...[
@@ -125,15 +135,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [AutofillHints.email],
                         decoration: InputDecoration(labelText: l.email),
-                        validator: (v) => _isEmail(v ?? '') ? null : l.invalidEmail,
+                        validator: (v) =>
+                            _isEmail(v ?? '') ? null : l.invalidEmail,
                       ),
                       const SizedBox(height: Space.md),
                       TextFormField(
                         controller: _password,
                         obscureText: true,
-                        autofillHints: [_signUp ? AutofillHints.newPassword : AutofillHints.password],
+                        autofillHints: [
+                          _signUp
+                              ? AutofillHints.newPassword
+                              : AutofillHints.password,
+                        ],
                         decoration: InputDecoration(labelText: l.password),
-                        validator: (v) => (v ?? '').length >= 8 ? null : l.passwordTooShort,
+                        validator: (v) =>
+                            (v ?? '').length >= 8 ? null : l.passwordTooShort,
                         onFieldSubmitted: (_) => _submit(),
                       ),
                     ],
@@ -141,17 +157,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: Space.md),
-                  Text(_error!, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+                  Text(
+                    _error!,
+                    style: t.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: Space.lg),
                 FilledButton(
                   onPressed: _busy ? null : _submit,
                   child: _busy
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : Text(_signUp ? l.signUp : l.signIn),
                 ),
                 if (!_signUp)
-                  TextButton(onPressed: _busy ? null : _reset, child: Text(l.forgotPassword)),
+                  TextButton(
+                    onPressed: _busy ? null : _reset,
+                    child: Text(l.forgotPassword),
+                  ),
                 TextButton(
                   onPressed: () => setState(() => _signUp = !_signUp),
                   child: Text(_signUp ? l.alreadyHaveAccount : l.noAccount),
@@ -174,9 +202,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 const Divider(),
                 const SizedBox(height: Space.lg),
               ],
-              OutlinedButton(onPressed: _busy ? null : _continue, child: Text(l.continueAsGuest)),
+              OutlinedButton(
+                onPressed: _busy ? null : _continue,
+                child: Text(l.continueAsGuest),
+              ),
               const SizedBox(height: Space.sm),
-              Text(l.guestNotice, textAlign: TextAlign.center, style: t.bodySmall),
+              Text(
+                l.guestNotice,
+                textAlign: TextAlign.center,
+                style: t.bodySmall,
+              ),
             ],
           ),
         ),

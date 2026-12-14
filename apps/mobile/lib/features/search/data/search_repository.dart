@@ -39,36 +39,53 @@ class SearchRepository {
     final q = query.trim();
     if (q.length < 2) return const [];
     final like = '%${_escape(q)}%';
-    Expression<bool> l(GeneratedColumn<String> c) => c.like(like, escapeChar: r'\');
+    Expression<bool> l(GeneratedColumn<String> c) =>
+        c.like(like, escapeChar: r'\');
 
-    final tasks = await (_db.select(_db.tasks)
-          ..where((t) => t.deletedAt.isNull() & (l(t.title) | l(t.description)))
-          ..limit(perKind))
-        .get();
-    final notes = await (_db.select(_db.notes)
-          ..where((n) => n.deletedAt.isNull() & (l(n.title) | l(n.body) | l(n.tags)))
-          ..limit(perKind))
-        .get();
-    final events = await (_db.select(_db.events)
-          ..where((e) => e.deletedAt.isNull() & (l(e.title) | l(e.description) | l(e.location)))
-          ..limit(perKind))
-        .get();
-    final reminders = await (_db.select(_db.reminders)
-          ..where((r) => r.deletedAt.isNull() & l(r.title))
-          ..limit(perKind))
-        .get();
-    final items = await (_db.select(_db.shoppingItems)
-          ..where((i) => i.deletedAt.isNull() & l(i.name))
-          ..limit(perKind))
-        .get();
-    final lists = await (_db.select(_db.shoppingLists)
-          ..where((s) => s.deletedAt.isNull() & l(s.name))
-          ..limit(perKind))
-        .get();
-    final captures = await (_db.select(_db.captures)
-          ..where((c) => c.deletedAt.isNull() & l(c.transcript))
-          ..limit(perKind))
-        .get();
+    final tasks =
+        await (_db.select(_db.tasks)
+              ..where(
+                (t) => t.deletedAt.isNull() & (l(t.title) | l(t.description)),
+              )
+              ..limit(perKind))
+            .get();
+    final notes =
+        await (_db.select(_db.notes)
+              ..where(
+                (n) =>
+                    n.deletedAt.isNull() & (l(n.title) | l(n.body) | l(n.tags)),
+              )
+              ..limit(perKind))
+            .get();
+    final events =
+        await (_db.select(_db.events)
+              ..where(
+                (e) =>
+                    e.deletedAt.isNull() &
+                    (l(e.title) | l(e.description) | l(e.location)),
+              )
+              ..limit(perKind))
+            .get();
+    final reminders =
+        await (_db.select(_db.reminders)
+              ..where((r) => r.deletedAt.isNull() & l(r.title))
+              ..limit(perKind))
+            .get();
+    final items =
+        await (_db.select(_db.shoppingItems)
+              ..where((i) => i.deletedAt.isNull() & l(i.name))
+              ..limit(perKind))
+            .get();
+    final lists =
+        await (_db.select(_db.shoppingLists)
+              ..where((s) => s.deletedAt.isNull() & l(s.name))
+              ..limit(perKind))
+            .get();
+    final captures =
+        await (_db.select(_db.captures)
+              ..where((c) => c.deletedAt.isNull() & l(c.transcript))
+              ..limit(perKind))
+            .get();
 
     final listNames = {
       for (final s in await _db.select(_db.shoppingLists).get()) s.id: s.name,
@@ -76,11 +93,28 @@ class SearchRepository {
 
     return [
       for (final t in tasks)
-        SearchHit(kind: SearchKind.task, id: t.id, title: t.title, subtitle: t.description, date: t.dueAt),
+        SearchHit(
+          kind: SearchKind.task,
+          id: t.id,
+          title: t.title,
+          subtitle: t.description,
+          date: t.dueAt,
+        ),
       for (final e in events)
-        SearchHit(kind: SearchKind.event, id: e.id, title: e.title, subtitle: e.location, date: e.startAt),
+        SearchHit(
+          kind: SearchKind.event,
+          id: e.id,
+          title: e.title,
+          subtitle: e.location,
+          date: e.startAt,
+        ),
       for (final r in reminders)
-        SearchHit(kind: SearchKind.reminder, id: r.id, title: r.title, date: r.remindAt),
+        SearchHit(
+          kind: SearchKind.reminder,
+          id: r.id,
+          title: r.title,
+          date: r.remindAt,
+        ),
       for (final n in notes)
         SearchHit(
           kind: SearchKind.note,
@@ -92,7 +126,12 @@ class SearchRepository {
       for (final s in lists)
         SearchHit(kind: SearchKind.shopping, id: s.id, title: s.name),
       for (final i in items)
-        SearchHit(kind: SearchKind.shopping, id: i.listId, title: i.name, subtitle: listNames[i.listId]),
+        SearchHit(
+          kind: SearchKind.shopping,
+          id: i.listId,
+          title: i.name,
+          subtitle: listNames[i.listId],
+        ),
       for (final c in captures)
         SearchHit(
           kind: SearchKind.capture,

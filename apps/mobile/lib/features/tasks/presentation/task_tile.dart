@@ -24,16 +24,29 @@ class TaskTile extends ConsumerWidget {
     final repo = ref.read(taskRepositoryProvider);
     final now = ref.watch(clockProvider)();
     final due = task.dueAt;
-    final overdue = due != null && !task.completed &&
-        (task.hasDueTime ? due.isBefore(now) : Dates.startOfDay(due).isBefore(Dates.startOfDay(now)));
+    final overdue =
+        due != null &&
+        !task.completed &&
+        (task.hasDueTime
+            ? due.isBefore(now)
+            : Dates.startOfDay(due).isBefore(Dates.startOfDay(now)));
     final t = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     String? dueLabel;
     if (due != null) {
-      dueLabel = Dates.relativeDay(due, now, context.localeName,
-          today: l.today, tomorrow: l.tomorrow, yesterday: l.yesterday);
-      if (task.hasDueTime) dueLabel = '$dueLabel · ${DateFormat.Hm(context.localeName).format(due)}';
+      dueLabel = Dates.relativeDay(
+        due,
+        now,
+        context.localeName,
+        today: l.today,
+        tomorrow: l.tomorrow,
+        yesterday: l.yesterday,
+      );
+      if (task.hasDueTime) {
+        dueLabel =
+            '$dueLabel · ${DateFormat.Hm(context.localeName).format(due)}';
+      }
     }
 
     return Dismissible(
@@ -48,7 +61,12 @@ class TaskTile extends ConsumerWidget {
       onDismissed: (_) async {
         await repo.softDelete(task.id);
         if (context.mounted) {
-          showSnack(context, l.deleted, action: l.undo, onAction: () => repo.restore(task.id));
+          showSnack(
+            context,
+            l.deleted,
+            action: l.undo,
+            onAction: () => repo.restore(task.id),
+          );
         }
       },
       child: ListTile(
@@ -78,7 +96,10 @@ class TaskTile extends ConsumerWidget {
             color: task.completed ? muted : null,
           ),
         ),
-        subtitle: (dueLabel == null && task.recurrence == null && task.category == null)
+        subtitle:
+            (dueLabel == null &&
+                task.recurrence == null &&
+                task.category == null)
             ? null
             : Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -92,8 +113,13 @@ class TaskTile extends ConsumerWidget {
                         icon: Icons.schedule_rounded,
                         color: overdue ? AppColors.danger : null,
                       ),
-                    if (task.recurrence != null) Pill(label: l.recurrence(task.recurrence), icon: Icons.repeat_rounded),
-                    if (task.category != null) Pill(label: l.category(task.category)),
+                    if (task.recurrence != null)
+                      Pill(
+                        label: l.recurrence(task.recurrence),
+                        icon: Icons.repeat_rounded,
+                      ),
+                    if (task.category != null)
+                      Pill(label: l.category(task.category)),
                   ],
                 ),
               ),

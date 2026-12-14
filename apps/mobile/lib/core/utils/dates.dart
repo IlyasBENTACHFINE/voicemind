@@ -3,8 +3,11 @@ import 'package:timezone/timezone.dart' as tz;
 
 abstract final class Dates {
   static DateTime startOfDay(DateTime d) => DateTime(d.year, d.month, d.day);
-  static DateTime endOfDay(DateTime d) =>
-      DateTime(d.year, d.month, d.day + 1).subtract(const Duration(microseconds: 1));
+  static DateTime endOfDay(DateTime d) => DateTime(
+    d.year,
+    d.month,
+    d.day + 1,
+  ).subtract(const Duration(microseconds: 1));
   static DateTime startOfWeek(DateTime d) =>
       startOfDay(d).subtract(Duration(days: d.weekday - 1));
   static DateTime startOfMonth(DateTime d) => DateTime(d.year, d.month);
@@ -40,8 +43,20 @@ abstract final class Dates {
 
   /// Next occurrence for simple recurrence rules.
   static DateTime nextOccurrence(DateTime from, String rule) => switch (rule) {
-    'daily' => DateTime(from.year, from.month, from.day + 1, from.hour, from.minute),
-    'weekly' => DateTime(from.year, from.month, from.day + 7, from.hour, from.minute),
+    'daily' => DateTime(
+      from.year,
+      from.month,
+      from.day + 1,
+      from.hour,
+      from.minute,
+    ),
+    'weekly' => DateTime(
+      from.year,
+      from.month,
+      from.day + 7,
+      from.hour,
+      from.minute,
+    ),
     'monthly' => _addMonths(from, 1),
     'yearly' => _addMonths(from, 12),
     _ => from,

@@ -299,5 +299,6 @@
   "syncDone": "اكتملت المزامنة",
   "moreTitle": "المزيد",
   "premium": "الترقية إلى Pro",
-  "untitled": "بدون عنوان"
+  "untitled": "بدون عنوان",
+  "eventNeedsDate": "أضف تاريخًا لهذا الحدث قبل الحفظ."
 }

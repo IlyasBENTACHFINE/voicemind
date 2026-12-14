@@ -6,15 +6,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/localization/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../ai_processing/domain/extraction_models.dart' show kCategories, kRecurrences;
+import '../../ai_processing/domain/extraction_models.dart'
+    show kCategories, kRecurrences;
 import '../data/task_repository.dart';
 
 /// Create (task == null) or edit a task.
-Future<void> showTaskEditor(BuildContext context, {TaskRow? task}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  builder: (_) => TaskEditorSheet(task: task),
-);
+Future<void> showTaskEditor(BuildContext context, {TaskRow? task}) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => TaskEditorSheet(task: task),
+    );
 
 class TaskEditorSheet extends ConsumerStatefulWidget {
   const TaskEditorSheet({super.key, this.task});
@@ -26,7 +28,9 @@ class TaskEditorSheet extends ConsumerStatefulWidget {
 
 class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
   late final _title = TextEditingController(text: widget.task?.title ?? '');
-  late final _desc = TextEditingController(text: widget.task?.description ?? '');
+  late final _desc = TextEditingController(
+    text: widget.task?.description ?? '',
+  );
   late DateTime? _due = widget.task?.dueAt;
   late bool _hasTime = widget.task?.hasDueTime ?? false;
   late int _priority = widget.task?.priority ?? 0;
@@ -58,7 +62,9 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
       await repo.update(
         widget.task!.id,
         title: title,
-        description: Value(_desc.text.trim().isEmpty ? null : _desc.text.trim()),
+        description: Value(
+          _desc.text.trim().isEmpty ? null : _desc.text.trim(),
+        ),
         dueAt: Value(_due),
         hasDueTime: _hasTime,
         priority: _priority,
@@ -78,7 +84,15 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
       lastDate: DateTime(now.year + 10),
     );
     if (d == null) return;
-    setState(() => _due = DateTime(d.year, d.month, d.day, _due?.hour ?? 9, _due?.minute ?? 0));
+    setState(
+      () => _due = DateTime(
+        d.year,
+        d.month,
+        d.day,
+        _due?.hour ?? 9,
+        _due?.minute ?? 0,
+      ),
+    );
   }
 
   Future<void> _pickTime() async {
@@ -104,7 +118,10 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.task == null ? l.newTask : l.edit, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              widget.task == null ? l.newTask : l.edit,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: Space.md),
             TextField(
               controller: _title,
@@ -127,7 +144,11 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
                   child: OutlinedButton.icon(
                     onPressed: _pickDate,
                     icon: const Icon(Icons.calendar_today_rounded, size: 18),
-                    label: Text(_due == null ? l.noDate : DateFormat.MMMEd(context.localeName).format(_due!)),
+                    label: Text(
+                      _due == null
+                          ? l.noDate
+                          : DateFormat.MMMEd(context.localeName).format(_due!),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -135,7 +156,11 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
                   child: OutlinedButton.icon(
                     onPressed: _pickTime,
                     icon: const Icon(Icons.schedule_rounded, size: 18),
-                    label: Text(_hasTime && _due != null ? DateFormat.Hm(context.localeName).format(_due!) : l.noTime),
+                    label: Text(
+                      _hasTime && _due != null
+                          ? DateFormat.Hm(context.localeName).format(_due!)
+                          : l.noTime,
+                    ),
                   ),
                 ),
                 if (_due != null)
@@ -170,7 +195,8 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
                     decoration: InputDecoration(labelText: l.fieldCategory),
                     items: [
                       const DropdownMenuItem(value: null, child: Text('—')),
-                      for (final c in kCategories) DropdownMenuItem(value: c, child: Text(l.category(c))),
+                      for (final c in kCategories)
+                        DropdownMenuItem(value: c, child: Text(l.category(c))),
                     ],
                     onChanged: (v) => setState(() => _category = v),
                   ),
@@ -181,8 +207,15 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
                     initialValue: _recurrence,
                     decoration: InputDecoration(labelText: l.fieldRecurrence),
                     items: [
-                      DropdownMenuItem(value: null, child: Text(l.recurrenceNone)),
-                      for (final r in kRecurrences) DropdownMenuItem(value: r, child: Text(l.recurrence(r))),
+                      DropdownMenuItem(
+                        value: null,
+                        child: Text(l.recurrenceNone),
+                      ),
+                      for (final r in kRecurrences)
+                        DropdownMenuItem(
+                          value: r,
+                          child: Text(l.recurrence(r)),
+                        ),
                     ],
                     onChanged: (v) => setState(() => _recurrence = v),
                   ),

@@ -46,7 +46,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     var items = <ExtractedItem>[];
     if (c?.extractionJson != null) {
       try {
-        items = ExtractionResult.fromJson(jsonDecode(c!.extractionJson!) as Map<String, dynamic>).items;
+        items = ExtractionResult.fromJson(
+          jsonDecode(c!.extractionJson!) as Map<String, dynamic>,
+        ).items;
       } catch (_) {}
     }
     if (!mounted) return;
@@ -67,9 +69,25 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         if (all || _selected.contains(i)) _items[i],
     ];
     if (chosen.isEmpty) return;
+    // Never invent a date: an event the speaker didn't date must be completed
+    // by the user before it can be saved.
+    final undated = _items.indexWhere(
+      (i) => chosen.contains(i) && i.type == ItemType.event && i.date == null,
+    );
+    if (undated != -1) {
+      showSnack(context, l.eventNeedsDate);
+      await _edit(undated);
+      return;
+    }
     setState(() => _saving = true);
-    final n = await ref.read(itemCommitServiceProvider).commit(widget.captureId, chosen);
-    unawaited(ref.read(analyticsProvider).log(AnalyticsEvent.itemsApproved, {'count': n}));
+    final n = await ref
+        .read(itemCommitServiceProvider)
+        .commit(widget.captureId, chosen);
+    unawaited(
+      ref.read(analyticsProvider).log(AnalyticsEvent.itemsApproved, {
+        'count': n,
+      }),
+    );
     Haptics.success();
     if (!mounted) return;
     showSnack(context, l.reviewSaved(n));
@@ -83,14 +101,24 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(ctx).bottom + 20),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          MediaQuery.viewInsetsOf(ctx).bottom + 20,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.reviewCorrect, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: Space.md),
-            TextField(controller: c, minLines: 4, maxLines: 10, autofocus: true),
+            TextField(
+              controller: c,
+              minLines: 4,
+              maxLines: 10,
+              autofocus: true,
+            ),
             const SizedBox(height: Space.md),
             FilledButton.icon(
               onPressed: () => Navigator.pop(ctx, c.text),
@@ -108,14 +136,22 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   }
 
   Future<void> _edit(int index) async {
-    final updated = await showItemEditor(context, _items[index], timezone: ref.read(timezoneNameProvider));
+    final updated = await showItemEditor(
+      context,
+      _items[index],
+      timezone: ref.read(timezoneNameProvider),
+    );
     if (updated != null) setState(() => _items[index] = updated);
   }
 
   Future<void> _addManual() async {
     final item = await showItemEditor(
       context,
-      ExtractedItem(type: ItemType.task, title: '', timezone: ref.read(timezoneNameProvider)),
+      ExtractedItem(
+        type: ItemType.task,
+        title: '',
+        timezone: ref.read(timezoneNameProvider),
+      ),
       timezone: ref.read(timezoneNameProvider),
     );
     if (item != null && item.title.trim().isNotEmpty) {
@@ -140,7 +176,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       appBar: AppBar(
         title: Text(l.reviewTitle),
         actions: [
-          IconButton(tooltip: l.add, onPressed: _addManual, icon: const Icon(Icons.add_rounded)),
+          IconButton(
+            tooltip: l.add,
+            onPressed: _addManual,
+            icon: const Icon(Icons.add_rounded),
+          ),
         ],
       ),
       body: ConstrainedContent(
@@ -157,9 +197,15 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, color: AppColors.warning, size: 18),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      color: AppColors.warning,
+                      size: 18,
+                    ),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(l.localParserNotice, style: t.bodySmall)),
+                    Expanded(
+                      child: Text(l.localParserNotice, style: t.bodySmall),
+                    ),
                   ],
                 ),
               ),
@@ -172,7 +218,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l.reviewTranscript.toUpperCase(), style: t.titleSmall),
+                        Text(
+                          l.reviewTranscript.toUpperCase(),
+                          style: t.titleSmall,
+                        ),
                         const SizedBox(height: 6),
                         Text(c!.transcript!, style: t.bodyMedium),
                         Align(
@@ -189,7 +238,12 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                 ),
               ),
             if (_items.isEmpty)
-              EmptyState(icon: Icons.search_off_rounded, message: l.reviewNoItems, action: l.reviewCorrect, onAction: _correctTranscript),
+              EmptyState(
+                icon: Icons.search_off_rounded,
+                message: l.reviewNoItems,
+                action: l.reviewCorrect,
+                onAction: _correctTranscript,
+              ),
             for (final g in groups.entries) ...[
               SectionHeader(l.itemType(g.key)),
               for (final i in g.value)
@@ -197,11 +251,16 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                   key: ValueKey('item-$i-${_items[i].hashCode}'),
                   item: _items[i],
                   selected: _selected.contains(i),
-                  onToggle: (v) => setState(() => v ? _selected.add(i) : _selected.remove(i)),
+                  onToggle: (v) => setState(
+                    () => v ? _selected.add(i) : _selected.remove(i),
+                  ),
                   onEdit: () => _edit(i),
                   onRemove: () => setState(() {
                     _items.removeAt(i);
-                    final shifted = _selected.where((s) => s != i).map((s) => s > i ? s - 1 : s).toSet();
+                    final shifted = _selected
+                        .where((s) => s != i)
+                        .map((s) => s > i ? s - 1 : s)
+                        .toSet();
                     _selected
                       ..clear()
                       ..addAll(shifted);
@@ -227,7 +286,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: FilledButton(
-                        onPressed: _saving || _selected.isEmpty ? null : () => _save(all: false),
+                        onPressed: _saving || _selected.isEmpty
+                            ? null
+                            : () => _save(all: false),
                         child: Text(l.reviewApproveSelected(_selected.length)),
                       ),
                     ),
@@ -277,7 +338,10 @@ class _ReviewItemCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Checkbox(value: selected, onChanged: (v) => onToggle(v ?? false)),
+                Checkbox(
+                  value: selected,
+                  onChanged: (v) => onToggle(v ?? false),
+                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(top: 10),
@@ -286,9 +350,15 @@ class _ReviewItemCard extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Icon(ItemVisuals.icon(item.type), size: 16, color: color),
+                            Icon(
+                              ItemVisuals.icon(item.type),
+                              size: 16,
+                              color: color,
+                            ),
                             const SizedBox(width: 6),
-                            Expanded(child: Text(item.title, style: t.titleMedium)),
+                            Expanded(
+                              child: Text(item.title, style: t.titleMedium),
+                            ),
                           ],
                         ),
                         if (item.listItems.isNotEmpty) ...[
@@ -300,18 +370,44 @@ class _ReviewItemCard extends StatelessWidget {
                           spacing: 6,
                           runSpacing: 6,
                           children: [
-                            if (when.isNotEmpty) Pill(label: when.join(' · '), icon: Icons.schedule_rounded, color: color),
-                            if (item.recurrence != null) Pill(label: l.recurrence(item.recurrence), icon: Icons.repeat_rounded),
-                            if (item.category != null) Pill(label: l.category(item.category)),
+                            if (when.isNotEmpty)
+                              Pill(
+                                label: when.join(' · '),
+                                icon: Icons.schedule_rounded,
+                                color: color,
+                              ),
+                            if (item.recurrence != null)
+                              Pill(
+                                label: l.recurrence(item.recurrence),
+                                icon: Icons.repeat_rounded,
+                              ),
+                            if (item.category != null)
+                              Pill(label: l.category(item.category)),
                             if (item.priority != ItemPriority.none)
                               Pill(
-                                label: l.priority(ItemCommitService.priorityToInt(item.priority)),
+                                label: l.priority(
+                                  ItemCommitService.priorityToInt(
+                                    item.priority,
+                                  ),
+                                ),
                                 icon: Icons.flag_rounded,
-                                color: ItemVisuals.priority(ItemCommitService.priorityToInt(item.priority)),
+                                color: ItemVisuals.priority(
+                                  ItemCommitService.priorityToInt(
+                                    item.priority,
+                                  ),
+                                ),
                               ),
-                            if (item.people.isNotEmpty) Pill(label: item.people.join(', '), icon: Icons.person_outline_rounded),
+                            if (item.people.isNotEmpty)
+                              Pill(
+                                label: item.people.join(', '),
+                                icon: Icons.person_outline_rounded,
+                              ),
                             if (item.requiresClarification)
-                              Pill(label: l.needsClarification, icon: Icons.help_outline_rounded, color: AppColors.warning),
+                              Pill(
+                                label: l.needsClarification,
+                                icon: Icons.help_outline_rounded,
+                                color: AppColors.warning,
+                              ),
                           ],
                         ),
                       ],

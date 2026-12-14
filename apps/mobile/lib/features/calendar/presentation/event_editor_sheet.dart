@@ -9,12 +9,15 @@ import '../../../shared/widgets/common.dart';
 import '../../ai_processing/domain/extraction_models.dart' show kRecurrences;
 import '../data/event_repository.dart';
 
-Future<void> showEventEditor(BuildContext context, {EventRow? event, DateTime? day}) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _EventEditor(event: event, day: day),
-    );
+Future<void> showEventEditor(
+  BuildContext context, {
+  EventRow? event,
+  DateTime? day,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  builder: (_) => _EventEditor(event: event, day: day),
+);
 
 class _EventEditor extends ConsumerStatefulWidget {
   const _EventEditor({this.event, this.day});
@@ -27,15 +30,21 @@ class _EventEditor extends ConsumerStatefulWidget {
 
 class _EventEditorState extends ConsumerState<_EventEditor> {
   late final _title = TextEditingController(text: widget.event?.title ?? '');
-  late final _location = TextEditingController(text: widget.event?.location ?? '');
-  late final _desc = TextEditingController(text: widget.event?.description ?? '');
-  late DateTime _start = widget.event?.startAt ??
+  late final _location = TextEditingController(
+    text: widget.event?.location ?? '',
+  );
+  late final _desc = TextEditingController(
+    text: widget.event?.description ?? '',
+  );
+  late DateTime _start =
+      widget.event?.startAt ??
       () {
         final d = widget.day ?? DateTime.now();
         final now = DateTime.now();
         return DateTime(d.year, d.month, d.day, now.hour + 1);
       }();
-  late DateTime? _end = widget.event?.endAt ?? _start.add(const Duration(hours: 1));
+  late DateTime? _end =
+      widget.event?.endAt ?? _start.add(const Duration(hours: 1));
   late bool _allDay = widget.event?.allDay ?? false;
   late String? _recurrence = widget.event?.recurrence;
 
@@ -68,7 +77,9 @@ class _EventEditorState extends ConsumerState<_EventEditor> {
         _start = value;
         _end = value.add(dur);
       } else {
-        _end = value.isBefore(_start) ? _start.add(const Duration(hours: 1)) : value;
+        _end = value.isBefore(_start)
+            ? _start.add(const Duration(hours: 1))
+            : value;
       }
     });
   }
@@ -76,8 +87,11 @@ class _EventEditorState extends ConsumerState<_EventEditor> {
   Future<void> _save() async {
     if (_title.text.trim().isEmpty) return;
     final repo = ref.read(eventRepositoryProvider);
-    String? n(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
-    final start = _allDay ? DateTime(_start.year, _start.month, _start.day) : _start;
+    String? n(TextEditingController c) =>
+        c.text.trim().isEmpty ? null : c.text.trim();
+    final start = _allDay
+        ? DateTime(_start.year, _start.month, _start.day)
+        : _start;
     if (widget.event == null) {
       await repo.create(
         title: _title.text,
@@ -106,7 +120,9 @@ class _EventEditorState extends ConsumerState<_EventEditor> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final fmt = _allDay ? DateFormat.yMMMEd(context.localeName) : DateFormat.yMMMEd(context.localeName).add_Hm();
+    final fmt = _allDay
+        ? DateFormat.yMMMEd(context.localeName)
+        : DateFormat.yMMMEd(context.localeName).add_Hm();
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -116,22 +132,38 @@ class _EventEditorState extends ConsumerState<_EventEditor> {
           children: [
             Row(
               children: [
-                Expanded(child: Text(widget.event == null ? l.newEvent : l.edit, style: Theme.of(context).textTheme.titleLarge)),
+                Expanded(
+                  child: Text(
+                    widget.event == null ? l.newEvent : l.edit,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
                 if (widget.event != null)
                   IconButton(
                     tooltip: l.delete,
                     icon: const Icon(Icons.delete_outline_rounded),
                     onPressed: () async {
-                      final ok = await confirmDialog(context, title: l.delete, destructive: true, confirmLabel: l.delete);
+                      final ok = await confirmDialog(
+                        context,
+                        title: l.delete,
+                        destructive: true,
+                        confirmLabel: l.delete,
+                      );
                       if (!ok) return;
-                      await ref.read(eventRepositoryProvider).softDelete(widget.event!.id);
+                      await ref
+                          .read(eventRepositoryProvider)
+                          .softDelete(widget.event!.id);
                       if (context.mounted) Navigator.pop(context);
                     },
                   ),
               ],
             ),
             const SizedBox(height: Space.md),
-            TextField(controller: _title, autofocus: widget.event == null, decoration: InputDecoration(hintText: l.fieldTitle)),
+            TextField(
+              controller: _title,
+              autofocus: widget.event == null,
+              decoration: InputDecoration(hintText: l.fieldTitle),
+            ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l.allDay),
@@ -154,16 +186,28 @@ class _EventEditorState extends ConsumerState<_EventEditor> {
                 onTap: () => _pick(false),
               ),
             const SizedBox(height: Space.sm),
-            TextField(controller: _location, decoration: InputDecoration(hintText: l.fieldLocation, prefixIcon: const Icon(Icons.place_outlined))),
+            TextField(
+              controller: _location,
+              decoration: InputDecoration(
+                hintText: l.fieldLocation,
+                prefixIcon: const Icon(Icons.place_outlined),
+              ),
+            ),
             const SizedBox(height: Space.sm),
-            TextField(controller: _desc, minLines: 1, maxLines: 4, decoration: InputDecoration(hintText: l.fieldDescription)),
+            TextField(
+              controller: _desc,
+              minLines: 1,
+              maxLines: 4,
+              decoration: InputDecoration(hintText: l.fieldDescription),
+            ),
             const SizedBox(height: Space.sm),
             DropdownButtonFormField<String?>(
               initialValue: _recurrence,
               decoration: InputDecoration(labelText: l.fieldRecurrence),
               items: [
                 DropdownMenuItem(value: null, child: Text(l.recurrenceNone)),
-                for (final r in kRecurrences) DropdownMenuItem(value: r, child: Text(l.recurrence(r))),
+                for (final r in kRecurrences)
+                  DropdownMenuItem(value: r, child: Text(l.recurrence(r))),
               ],
               onChanged: (v) => setState(() => _recurrence = v),
             ),

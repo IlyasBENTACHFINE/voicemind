@@ -33,20 +33,17 @@
   "loading": "Loading…",
   "deleted": "Deleted",
   "saved": "Saved",
-
   "navHome": "Home",
   "navTasks": "Tasks",
   "navCalendar": "Calendar",
   "navNotes": "Notes",
   "navMore": "More",
-
   "onb1Title": "Speak naturally",
   "onb1Body": "Say what's on your mind, the way you'd tell a friend. No commands to memorize.",
   "onb2Title": "Let AI organize your thoughts",
   "onb2Body": "Tasks, events, reminders, notes and shopping lists are pulled out of a single recording.",
   "onb3Title": "Stay in control of your day",
   "onb3Body": "Nothing is saved until you review it. Edit, approve or discard every item.",
-
   "authTitle": "Welcome to VoiceMind",
   "authSubtitle": "Sign in to sync across devices, or continue as a guest.",
   "email": "Email",
@@ -67,7 +64,6 @@
   "signOut": "Sign out",
   "checkEmailConfirm": "Check your inbox to confirm your email address.",
   "guestMigrated": "Your guest data will be synced to your new account.",
-
   "greetingMorning": "Good morning",
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
@@ -76,7 +72,16 @@
   "dashboardOverdue": "Overdue",
   "dashboardRecent": "Recent captures",
   "dashboardProgress": "{done} of {total} done today",
-  "@dashboardProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@dashboardProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "quickTask": "Task",
   "quickNote": "Note",
   "quickType": "Type",
@@ -84,7 +89,6 @@
   "tapToSpeak": "Tap to speak",
   "nothingToday": "Nothing planned for today. Enjoy the space.",
   "seeAll": "See all",
-
   "recordingTitle": "New capture",
   "recordingListening": "Listening…",
   "recordingPaused": "Paused",
@@ -93,7 +97,13 @@
   "recordingStop": "Done",
   "recordingCancel": "Discard",
   "recordingMax": "Max {duration}",
-  "@recordingMax": {"placeholders": {"duration": {"type": "String"}}},
+  "@recordingMax": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "recordingHint": "Tasks, meetings, ideas, groceries — say it all in one go.",
   "micPermissionTitle": "Microphone access needed",
   "micPermissionBody": "VoiceMind needs the microphone to capture your thoughts. You can enable it in Settings.",
@@ -104,11 +114,9 @@
   "recordingLimitReached": "You've used all AI recordings for this month.",
   "cloudProcessingNotice": "Recordings are sent securely to our server for transcription and organization. Raw audio is deleted after processing unless you turn on audio retention.",
   "discardRecordingTitle": "Discard this recording?",
-
   "manualTitle": "Type your thoughts",
   "manualHint": "e.g. Tomorrow meeting with Sarah at 10, buy milk and eggs…",
   "organize": "Organize",
-
   "procPreparing": "Preparing audio",
   "procTranscribing": "Transcribing",
   "procUnderstanding": "Understanding your thoughts",
@@ -119,27 +127,36 @@
   "procFailed": "Processing failed. Your recording is safe and you can retry.",
   "localParserNotice": "Organized on this device with the basic offline parser (not AI). Results may be less accurate.",
   "procTypeTranscript": "Type transcript",
-
   "reviewTitle": "Review",
   "reviewTranscript": "Transcript",
   "reviewCorrect": "Correct transcript",
   "reviewReprocess": "Reprocess",
   "reviewApproveAll": "Approve all",
   "reviewApproveSelected": "{count, plural, =0{Nothing selected} =1{Save 1 item} other{Save {count} items}}",
-  "@reviewApproveSelected": {"placeholders": {"count": {"type": "int"}}},
+  "@reviewApproveSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reviewNoItems": "No items were found. Correct the transcript or add details and reprocess.",
   "reviewSaved": "{count, plural, =1{1 item saved} other{{count} items saved}}",
-  "@reviewSaved": {"placeholders": {"count": {"type": "int"}}},
+  "@reviewSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "needsClarification": "Needs your input",
   "removeItem": "Remove item",
-
   "typeTask": "Task",
   "typeEvent": "Event",
   "typeReminder": "Reminder",
   "typeNote": "Note",
   "typeIdea": "Idea",
   "typeShopping": "Shopping list",
-
   "fieldTitle": "Title",
   "fieldDescription": "Description",
   "fieldDate": "Date",
@@ -150,12 +167,10 @@
   "fieldLocation": "Location",
   "fieldItems": "Items",
   "fieldPeople": "People",
-
   "priorityNone": "None",
   "priorityLow": "Low",
   "priorityMedium": "Medium",
   "priorityHigh": "High",
-
   "categoryWork": "Work",
   "categoryPersonal": "Personal",
   "categoryHealth": "Health",
@@ -164,13 +179,11 @@
   "categoryLearning": "Learning",
   "categoryShopping": "Shopping",
   "categoryOther": "Other",
-
   "recurrenceNone": "Never",
   "recurrenceDaily": "Every day",
   "recurrenceWeekly": "Every week",
   "recurrenceMonthly": "Every month",
   "recurrenceYearly": "Every year",
-
   "tasksTitle": "Tasks",
   "newTask": "New task",
   "filterAll": "All",
@@ -187,7 +200,6 @@
   "reopen": "Reopen",
   "complete": "Complete",
   "taskCompleted": "Task completed",
-
   "calendarTitle": "Calendar",
   "viewDay": "Day",
   "viewWeek": "Week",
@@ -198,7 +210,6 @@
   "endTime": "Ends",
   "emptyEvents": "No events.",
   "exportIcs": "Export to calendar (.ics)",
-
   "notesTitle": "Notes",
   "newNote": "New note",
   "noteTitleHint": "Title",
@@ -212,7 +223,6 @@
   "tagsHint": "Comma separated",
   "emptyNotes": "No notes yet.",
   "preview": "Preview",
-
   "remindersTitle": "Reminders",
   "newReminder": "New reminder",
   "snooze": "Snooze",
@@ -223,7 +233,6 @@
   "enableNotifications": "Enable",
   "emptyReminders": "No reminders.",
   "remindAt": "Remind at",
-
   "shoppingTitle": "Shopping lists",
   "newList": "New list",
   "listName": "List name",
@@ -231,8 +240,13 @@
   "emptyShopping": "No shopping lists yet.",
   "clearPurchased": "Clear purchased",
   "itemsLeft": "{count, plural, =0{All done} =1{1 item left} other{{count} items left}}",
-  "@itemsLeft": {"placeholders": {"count": {"type": "int"}}},
-
+  "@itemsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "historyTitle": "Voice history",
   "historyEmpty": "Your captures will appear here.",
   "reprocess": "Reprocess",
@@ -249,11 +263,9 @@
   "statusFailed": "Failed",
   "inputText": "Typed",
   "inputVoice": "Voice",
-
   "searchHint": "Search tasks, notes, events…",
   "searchEmpty": "Search everything you've captured.",
   "noResults": "No results.",
-
   "statsTitle": "Statistics",
   "statsCompleted": "Tasks completed",
   "statsCaptures": "Voice captures",
@@ -261,8 +273,16 @@
   "statsUsage": "AI usage this month",
   "statsCompletionRate": "Completion rate",
   "usageOf": "{used} of {limit}",
-  "@usageOf": {"placeholders": {"used": {"type": "int"}, "limit": {"type": "int"}}},
-
+  "@usageOf": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "paywallTitle": "VoiceMind Pro",
   "paywallSubtitle": "More recordings, longer captures and sync across devices.",
   "paywallMonthly": "Monthly",
@@ -287,7 +307,6 @@
   "manageSubscription": "Manage subscription",
   "subscribe": "Subscribe",
   "nothingRestored": "No active subscription found.",
-
   "settingsTitle": "Settings",
   "profile": "Profile",
   "displayName": "Display name",
@@ -316,21 +335,39 @@
   "help": "Help & support",
   "about": "About",
   "version": "Version {version}",
-  "@version": {"placeholders": {"version": {"type": "String"}}},
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "privacyPolicy": "Privacy policy",
   "termsOfService": "Terms of service",
   "signedInAs": "Signed in as {email}",
-  "@signedInAs": {"placeholders": {"email": {"type": "String"}}},
+  "@signedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "guestAccount": "Guest (this device only)",
   "createAccount": "Create account",
   "syncNow": "Sync now",
   "lastSynced": "Last synced {time}",
-  "@lastSynced": {"placeholders": {"time": {"type": "String"}}},
+  "@lastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "syncProOnly": "Cloud sync is part of Pro.",
   "syncFailed": "Sync failed. We'll retry automatically.",
   "syncDone": "Sync complete",
-
   "moreTitle": "More",
   "premium": "Go Pro",
-  "untitled": "Untitled"
+  "untitled": "Untitled",
+  "eventNeedsDate": "Add a date to this event before saving."
 }

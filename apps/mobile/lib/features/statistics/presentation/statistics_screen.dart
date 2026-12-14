@@ -27,17 +27,33 @@ class StatisticsScreen extends ConsumerWidget {
       body: ConstrainedContent(
         child: stats.when(
           loading: () => const SkeletonList(),
-          error: (_, _) => ErrorState(onRetry: () => ref.invalidate(statsProvider)),
+          error: (_, _) =>
+              ErrorState(onRetry: () => ref.invalidate(statsProvider)),
           data: (s) => ListView(
             padding: const EdgeInsets.all(20),
             children: [
               Row(
                 children: [
-                  Expanded(child: _StatTile(label: l.statsCompleted, value: '${s.completedTotal}')),
+                  Expanded(
+                    child: _StatTile(
+                      label: l.statsCompleted,
+                      value: '${s.completedTotal}',
+                    ),
+                  ),
                   const SizedBox(width: 12),
-                  Expanded(child: _StatTile(label: l.statsCaptures, value: '${s.capturesTotal}')),
+                  Expanded(
+                    child: _StatTile(
+                      label: l.statsCaptures,
+                      value: '${s.capturesTotal}',
+                    ),
+                  ),
                   const SizedBox(width: 12),
-                  Expanded(child: _StatTile(label: l.statsCompletionRate, value: '${(s.completionRate * 100).round()}%')),
+                  Expanded(
+                    child: _StatTile(
+                      label: l.statsCompletionRate,
+                      value: '${(s.completionRate * 100).round()}%',
+                    ),
+                  ),
                 ],
               ),
               if (ent != null) ...[
@@ -48,34 +64,61 @@ class StatisticsScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l.usageOf(ent.recordingsUsed, ent.limits.monthlyRecordings), style: Theme.of(context).textTheme.titleMedium),
+                        Text(
+                          l.usageOf(
+                            ent.recordingsUsed,
+                            ent.limits.monthlyRecordings,
+                          ),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 10),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(6),
                           child: LinearProgressIndicator(
                             minHeight: 8,
-                            value: ent.limits.monthlyRecordings == 0 ? 0 : ent.recordingsUsed / ent.limits.monthlyRecordings,
+                            value: ent.limits.monthlyRecordings == 0
+                                ? 0
+                                : ent.recordingsUsed /
+                                      ent.limits.monthlyRecordings,
                             color: AppColors.primary,
-                            backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainer,
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(ent.isPro ? l.planPro : l.planFree, style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          ent.isPro ? l.planPro : l.planFree,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ),
                 ),
               ],
               SectionHeader('${l.statsCompleted} · ${l.statsWeekly}'),
-              _BarChart(values: s.completedPerDay, now: now, color: AppColors.accent, label: l.statsCompleted),
+              _BarChart(
+                values: s.completedPerDay,
+                now: now,
+                color: AppColors.accent,
+                label: l.statsCompleted,
+              ),
               if (ent?.limits.advancedStats ?? false) ...[
                 SectionHeader('${l.statsCaptures} · ${l.statsWeekly}'),
-                _BarChart(values: s.capturesPerDay, now: now, color: AppColors.primary, label: l.statsCaptures),
+                _BarChart(
+                  values: s.capturesPerDay,
+                  now: now,
+                  color: AppColors.primary,
+                  label: l.statsCaptures,
+                ),
               ] else ...[
                 const SizedBox(height: Space.lg),
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.insights_rounded, color: AppColors.primary),
+                    leading: const Icon(
+                      Icons.insights_rounded,
+                      color: AppColors.primary,
+                    ),
                     title: Text(l.featStats),
                     trailing: const Icon(Icons.lock_outline_rounded),
                     onTap: () => context.push(Routes.paywall),
@@ -104,7 +147,11 @@ class _StatTile extends StatelessWidget {
         children: [
           Text(value, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 4),
-          Text(label, style: Theme.of(context).textTheme.bodySmall, maxLines: 2),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall,
+            maxLines: 2,
+          ),
         ],
       ),
     ),
@@ -113,7 +160,12 @@ class _StatTile extends StatelessWidget {
 
 /// Accessible 7-day bar chart. Each bar exposes its value to screen readers.
 class _BarChart extends StatelessWidget {
-  const _BarChart({required this.values, required this.now, required this.color, required this.label});
+  const _BarChart({
+    required this.values,
+    required this.now,
+    required this.color,
+    required this.label,
+  });
   final List<int> values;
   final DateTime now;
   final Color color;
@@ -132,26 +184,41 @@ class _BarChart extends StatelessWidget {
           for (var i = 0; i < values.length; i++)
             Expanded(
               child: Semantics(
-                label: '$label ${DateFormat.EEEE(loc).format(start.add(Duration(days: i)))}: ${values[i]}',
+                label:
+                    '$label ${DateFormat.EEEE(loc).format(start.add(Duration(days: i)))}: ${values[i]}',
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Text('${values[i]}', style: Theme.of(context).textTheme.labelSmall),
+                    Text(
+                      '${values[i]}',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
                     const SizedBox(height: 4),
                     TweenAnimationBuilder<double>(
                       tween: Tween(begin: 0, end: values[i] / max),
-                      duration: Duration(milliseconds: (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ? 0 : 500),
+                      duration: Duration(
+                        milliseconds:
+                            (MediaQuery.maybeDisableAnimationsOf(context) ??
+                                false)
+                            ? 0
+                            : 500,
+                      ),
                       builder: (_, v, _) => Container(
                         height: 4 + 100 * v,
                         margin: const EdgeInsets.symmetric(horizontal: 6),
                         decoration: BoxDecoration(
-                          color: color.withValues(alpha: i == values.length - 1 ? 1 : 0.55),
+                          color: color.withValues(
+                            alpha: i == values.length - 1 ? 1 : 0.55,
+                          ),
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(DateFormat.E(loc).format(start.add(Duration(days: i))), style: Theme.of(context).textTheme.labelSmall),
+                    Text(
+                      DateFormat.E(loc).format(start.add(Duration(days: i))),
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
                   ],
                 ),
               ),

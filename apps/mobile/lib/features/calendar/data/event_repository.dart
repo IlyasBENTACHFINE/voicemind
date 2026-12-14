@@ -6,7 +6,8 @@ import '../../../core/providers.dart';
 import '../../../core/utils/dates.dart';
 
 final eventRepositoryProvider = Provider<EventRepository>(
-  (ref) => EventRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
+  (ref) =>
+      EventRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
 );
 
 class EventRepository {
@@ -25,17 +26,23 @@ class EventRepository {
 
   Stream<List<EventRow>> watchUpcoming({int limit = 5}) {
     final now = _clock();
-    return watchRange(Dates.startOfDay(now), now.add(const Duration(days: 30)))
-        .map(
-          (rows) => rows
-              .where((e) => (e.endAt ?? e.startAt).isAfter(now) || e.allDay)
-              .take(limit)
-              .toList(),
-        );
+    return watchRange(
+      Dates.startOfDay(now),
+      now.add(const Duration(days: 30)),
+    ).map(
+      (rows) => rows
+          .where((e) => (e.endAt ?? e.startAt).isAfter(now) || e.allDay)
+          .take(limit)
+          .toList(),
+    );
   }
 
   /// Expands recurring events into concrete occurrences inside the window.
-  static List<EventRow> expand(List<EventRow> rows, DateTime start, DateTime end) {
+  static List<EventRow> expand(
+    List<EventRow> rows,
+    DateTime start,
+    DateTime end,
+  ) {
     final out = <EventRow>[];
     for (final e in rows) {
       if (e.recurrence == null) {
@@ -47,8 +54,14 @@ class EventRepository {
       var occ = e.startAt;
       var guard = 0;
       while (occ.isBefore(end) && guard++ < 1000) {
-        if (!occ.isBefore(start) || (dur != null && occ.add(dur).isAfter(start))) {
-          out.add(e.copyWith(startAt: occ, endAt: Value(dur == null ? null : occ.add(dur))));
+        if (!occ.isBefore(start) ||
+            (dur != null && occ.add(dur).isAfter(start))) {
+          out.add(
+            e.copyWith(
+              startAt: occ,
+              endAt: Value(dur == null ? null : occ.add(dur)),
+            ),
+          );
         }
         occ = Dates.nextOccurrence(occ, e.recurrence!);
       }
@@ -73,22 +86,24 @@ class EventRepository {
   }) async {
     final id = newId();
     final now = _clock();
-    await _db.into(_db.events).insert(
-      EventsCompanion.insert(
-        id: Value(id),
-        title: title.trim(),
-        startAt: startAt,
-        endAt: Value(endAt),
-        allDay: Value(allDay),
-        description: Value(description),
-        location: Value(location),
-        category: Value(category),
-        recurrence: Value(recurrence),
-        sourceCaptureId: Value(sourceCaptureId),
-        createdAt: Value(now),
-        updatedAt: Value(now),
-      ),
-    );
+    await _db
+        .into(_db.events)
+        .insert(
+          EventsCompanion.insert(
+            id: Value(id),
+            title: title.trim(),
+            startAt: startAt,
+            endAt: Value(endAt),
+            allDay: Value(allDay),
+            description: Value(description),
+            location: Value(location),
+            category: Value(category),
+            recurrence: Value(recurrence),
+            sourceCaptureId: Value(sourceCaptureId),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
     return id;
   }
 

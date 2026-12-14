@@ -34,7 +34,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     await ref.read(analyticsProvider).log(AnalyticsEvent.onboardingCompleted);
     if (!mounted) return;
     final hasBackend = ref.read(appConfigProvider).hasBackend;
-    if (!hasBackend) await ref.read(settingsProvider.notifier).setAuthChoiceMade(true);
+    if (!hasBackend) {
+      await ref.read(settingsProvider.notifier).setAuthChoiceMade(true);
+    }
     if (!mounted) return;
     context.go(hasBackend ? Routes.auth : Routes.home);
   }
@@ -73,14 +75,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       children: [
                         SizedBox(height: 220, child: Center(child: p.$3)),
                         const SizedBox(height: Space.xxl),
-                        Text(p.$1, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
+                        Text(
+                          p.$1,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
                         const SizedBox(height: Space.md),
                         Text(
                           p.$2,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
                         ),
                       ],
                     ),
@@ -98,7 +107,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     width: i == _page ? 22 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: i == _page ? AppColors.primary : Theme.of(context).colorScheme.outline,
+                      color: i == _page
+                          ? AppColors.primary
+                          : Theme.of(context).colorScheme.outline,
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
@@ -111,7 +122,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: FilledButton(
                   onPressed: last
                       ? _finish
-                      : () => _controller.nextPage(duration: Motion.of(context, Motion.slow), curve: Motion.curve),
+                      : () => _controller.nextPage(
+                          duration: Motion.of(context, Motion.slow),
+                          curve: Motion.curve,
+                        ),
                   child: Text(last ? l.getStarted : l.next),
                 ),
               ),
@@ -186,7 +200,10 @@ class _IllustrationControl extends StatelessWidget {
       Container(
         width: 170,
         height: 170,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.accent.withValues(alpha: 0.12)),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.accent.withValues(alpha: 0.12),
+        ),
       ),
       const Icon(Icons.verified_rounded, size: 84, color: AppColors.accent),
     ],

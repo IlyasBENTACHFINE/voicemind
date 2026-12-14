@@ -18,7 +18,8 @@ class _NotesFilter extends Notifier<(NoteFilter, String)> {
   void query(String q) => state = (state.$1, q);
 }
 
-final _notesFilterProvider = NotifierProvider<_NotesFilter, (NoteFilter, String)>(_NotesFilter.new);
+final _notesFilterProvider =
+    NotifierProvider<_NotesFilter, (NoteFilter, String)>(_NotesFilter.new);
 
 final _notesProvider = StreamProvider.autoDispose<List<NoteRow>>((ref) {
   final f = ref.watch(_notesFilterProvider);
@@ -38,7 +39,11 @@ class NotesScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l.notesTitle),
         actions: [
-          IconButton(tooltip: l.newNote, icon: const Icon(Icons.add_rounded), onPressed: () => context.push(Routes.note('new'))),
+          IconButton(
+            tooltip: l.newNote,
+            icon: const Icon(Icons.add_rounded),
+            onPressed: () => context.push(Routes.note('new')),
+          ),
         ],
       ),
       body: Column(
@@ -46,7 +51,10 @@ class NotesScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: TextField(
-              decoration: InputDecoration(hintText: l.search, prefixIcon: const Icon(Icons.search_rounded)),
+              decoration: InputDecoration(
+                hintText: l.search,
+                prefixIcon: const Icon(Icons.search_rounded),
+              ),
               onChanged: ref.read(_notesFilterProvider.notifier).query,
             ),
           ),
@@ -67,7 +75,8 @@ class NotesScreen extends ConsumerWidget {
                     child: ChoiceChip(
                       label: Text(label),
                       selected: f.$1 == filter,
-                      onSelected: (_) => ref.read(_notesFilterProvider.notifier).set(filter),
+                      onSelected: (_) =>
+                          ref.read(_notesFilterProvider.notifier).set(filter),
                     ),
                   ),
               ],
@@ -76,7 +85,8 @@ class NotesScreen extends ConsumerWidget {
           Expanded(
             child: notes.when(
               loading: () => const SkeletonList(),
-              error: (_, _) => ErrorState(onRetry: () => ref.invalidate(_notesProvider)),
+              error: (_, _) =>
+                  ErrorState(onRetry: () => ref.invalidate(_notesProvider)),
               data: (list) => list.isEmpty
                   ? EmptyState(
                       icon: Icons.notes_rounded,
@@ -122,7 +132,12 @@ class _NoteCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  if (note.isIdea) const Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.idea),
+                  if (note.isIdea)
+                    const Icon(
+                      Icons.lightbulb_outline_rounded,
+                      size: 16,
+                      color: AppColors.idea,
+                    ),
                   if (note.isIdea) const SizedBox(width: 4),
                   Expanded(
                     child: Text(
@@ -132,7 +147,12 @@ class _NoteCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (note.favorite) const Icon(Icons.star_rounded, size: 16, color: AppColors.warning),
+                  if (note.favorite)
+                    const Icon(
+                      Icons.star_rounded,
+                      size: 16,
+                      color: AppColors.warning,
+                    ),
                 ],
               ),
               const SizedBox(height: Space.sm),
@@ -144,8 +164,15 @@ class _NoteCard extends StatelessWidget {
                 ),
               ),
               if (tags.isNotEmpty)
-                Text(tags.map((t) => '#$t').join(' '), style: t.labelSmall?.copyWith(color: AppColors.primary), maxLines: 1),
-              Text(DateFormat.MMMd(context.localeName).format(note.updatedAt), style: t.labelSmall),
+                Text(
+                  tags.map((t) => '#$t').join(' '),
+                  style: t.labelSmall?.copyWith(color: AppColors.primary),
+                  maxLines: 1,
+                ),
+              Text(
+                DateFormat.MMMd(context.localeName).format(note.updatedAt),
+                style: t.labelSmall,
+              ),
             ],
           ),
         ),

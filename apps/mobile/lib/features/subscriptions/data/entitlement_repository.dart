@@ -28,8 +28,10 @@ class Entitlements {
   final String source;
 
   bool get isPro => limits.isPro;
-  int get recordingsLeft =>
-      (limits.monthlyRecordings - recordingsUsed).clamp(0, limits.monthlyRecordings);
+  int get recordingsLeft => (limits.monthlyRecordings - recordingsUsed).clamp(
+    0,
+    limits.monthlyRecordings,
+  );
 }
 
 final entitlementsProvider =
@@ -43,7 +45,9 @@ class EntitlementsController extends AsyncNotifier<Entitlements> {
     final config = ref.watch(appConfigProvider);
     final user = ref.watch(currentUserProvider);
     if (!config.hasBackend) {
-      final demoPro = ref.watch(settingsProvider.select((s) => s.demoProOverride));
+      final demoPro = ref.watch(
+        settingsProvider.select((s) => s.demoProOverride),
+      );
       return Entitlements(
         limits: demoPro ? PlanLimits.pro : PlanLimits.free,
         recordingsUsed: await _localMonthlyVoiceCaptures(),
@@ -85,9 +89,13 @@ class EntitlementsController extends AsyncNotifier<Entitlements> {
     final db = ref.read(databaseProvider);
     final now = ref.read(clockProvider)();
     final start = DateTime(now.year, now.month);
-    final rows = await (db.select(db.captures)
-          ..where((c) => c.inputType.equals('voice') & c.recordedAt.isBiggerOrEqualValue(start)))
-        .get();
+    final rows =
+        await (db.select(db.captures)..where(
+              (c) =>
+                  c.inputType.equals('voice') &
+                  c.recordedAt.isBiggerOrEqualValue(start),
+            ))
+            .get();
     return rows.length;
   }
 

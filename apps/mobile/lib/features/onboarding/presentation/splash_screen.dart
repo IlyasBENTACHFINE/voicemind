@@ -61,7 +61,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             const SizedBox(height: 20),
             Text(context.l10n.appName, style: t.headlineMedium),
             const SizedBox(height: 6),
-            Text(context.l10n.tagline, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            Text(
+              context.l10n.tagline,
+              style: t.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
       ),

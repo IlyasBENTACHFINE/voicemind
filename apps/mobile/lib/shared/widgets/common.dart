@@ -8,7 +8,11 @@ import '../../core/theme/app_spacing.dart';
 
 /// Centers content and caps its width on tablets / landscape.
 class ConstrainedContent extends StatelessWidget {
-  const ConstrainedContent({super.key, required this.child, this.maxWidth = Space.maxContentWidth});
+  const ConstrainedContent({
+    super.key,
+    required this.child,
+    this.maxWidth = Space.maxContentWidth,
+  });
   final Widget child;
   final double maxWidth;
 
@@ -36,17 +40,27 @@ class SectionHeader extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(title.toUpperCase(), style: Theme.of(context).textTheme.titleSmall),
+            child: Text(
+              title.toUpperCase(),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
           ),
         ),
-        if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
+        if (action != null)
+          TextButton(onPressed: onAction, child: Text(action!)),
       ],
     ),
   );
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.message, this.action, this.onAction});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.message,
+    this.action,
+    this.onAction,
+  });
   final IconData icon;
   final String message;
   final String? action;
@@ -64,14 +78,18 @@ class EmptyState extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: BoxDecoration(color: cs.primaryContainer, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: cs.primaryContainer,
+                shape: BoxShape.circle,
+              ),
               child: Icon(icon, color: cs.primary, size: 28),
             ),
             const SizedBox(height: Space.lg),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: cs.onSurfaceVariant),
             ),
             if (action != null) ...[
               const SizedBox(height: Space.lg),
@@ -107,8 +125,12 @@ class SkeletonList extends StatefulWidget {
   State<SkeletonList> createState() => _SkeletonListState();
 }
 
-class _SkeletonListState extends State<SkeletonList> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+class _SkeletonListState extends State<SkeletonList>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
 
   @override
   void didChangeDependencies() {
@@ -137,15 +159,28 @@ class _SkeletonListState extends State<SkeletonList> with SingleTickerProviderSt
           children: [
             for (var i = 0; i < widget.count; i++)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 6,
+                ),
                 child: Row(
                   children: [
-                    Container(width: 22, height: 22, decoration: BoxDecoration(color: base, shape: BoxShape.circle)),
+                    Container(
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: base,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Container(
                         height: 14,
-                        decoration: BoxDecoration(color: base, borderRadius: const BorderRadius.all(Radii.sm)),
+                        decoration: BoxDecoration(
+                          color: base,
+                          borderRadius: const BorderRadius.all(Radii.sm),
+                        ),
                       ),
                     ),
                     SizedBox(width: 40.0 + i * 12),
@@ -176,9 +211,18 @@ class OfflineBanner extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               child: Row(
                 children: [
-                  const Icon(Icons.cloud_off_rounded, size: 16, color: AppColors.warning),
+                  const Icon(
+                    Icons.cloud_off_rounded,
+                    size: 16,
+                    color: AppColors.warning,
+                  ),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(context.l10n.offlineBanner, style: Theme.of(context).textTheme.bodySmall)),
+                  Expanded(
+                    child: Text(
+                      context.l10n.offlineBanner,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -203,7 +247,8 @@ class DemoBadge extends ConsumerWidget {
         ),
         child: Text(
           context.l10n.demoModeBadge,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.accent, fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: AppColors.accent, fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -219,7 +264,11 @@ class PriorityFlag extends StatelessWidget {
     if (priority == 0) return const SizedBox.shrink();
     return Semantics(
       label: context.l10n.priority(priority),
-      child: Icon(Icons.flag_rounded, size: 16, color: ItemVisuals.priority(priority)),
+      child: Icon(
+        Icons.flag_rounded,
+        size: 16,
+        color: ItemVisuals.priority(priority),
+      ),
     );
   }
 }
@@ -242,8 +291,14 @@ class Pill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 12, color: c), const SizedBox(width: 4)],
-          Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c)),
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: c),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c),
+          ),
         ],
       ),
     );
@@ -264,9 +319,14 @@ Future<bool> confirmDialog(
       title: Text(title),
       content: body == null ? null : Text(body),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l.cancel),
+        ),
         FilledButton(
-          style: destructive ? FilledButton.styleFrom(backgroundColor: AppColors.danger) : null,
+          style: destructive
+              ? FilledButton.styleFrom(backgroundColor: AppColors.danger)
+              : null,
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(confirmLabel ?? l.confirm),
         ),
@@ -276,13 +336,20 @@ Future<bool> confirmDialog(
   return r ?? false;
 }
 
-void showSnack(BuildContext context, String message, {String? action, VoidCallback? onAction}) {
+void showSnack(
+  BuildContext context,
+  String message, {
+  String? action,
+  VoidCallback? onAction,
+}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         content: Text(message),
-        action: action == null ? null : SnackBarAction(label: action, onPressed: onAction ?? () {}),
+        action: action == null
+            ? null
+            : SnackBarAction(label: action, onPressed: onAction ?? () {}),
       ),
     );
 }

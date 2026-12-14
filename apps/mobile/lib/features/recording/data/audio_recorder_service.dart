@@ -87,7 +87,9 @@ class PlatformAudioRecorderService implements AudioRecorderService {
 
   @override
   Stream<double> amplitude() => _recorder
-      .onAmplitudeChanged(const Duration(milliseconds: AppConstants.amplitudeSampleMs))
+      .onAmplitudeChanged(
+        const Duration(milliseconds: AppConstants.amplitudeSampleMs),
+      )
       .map((a) => normalizeDb(a.current));
 
   @override

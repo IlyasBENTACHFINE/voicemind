@@ -35,11 +35,13 @@ class _ManualInputScreenState extends ConsumerState<ManualInputScreen> {
   Future<void> _submit() async {
     final text = _c.text.trim();
     if (text.isEmpty) return;
-    final id = await ref.read(captureRepositoryProvider).create(
-      inputType: 'text',
-      transcript: text,
-      timezone: ref.read(timezoneNameProvider),
-    );
+    final id = await ref
+        .read(captureRepositoryProvider)
+        .create(
+          inputType: 'text',
+          transcript: text,
+          timezone: ref.read(timezoneNameProvider),
+        );
     unawaited(ref.read(analyticsProvider).log(AnalyticsEvent.manualInputUsed));
     if (mounted) context.pushReplacement(Routes.process(id));
   }
@@ -49,7 +51,10 @@ class _ManualInputScreenState extends ConsumerState<ManualInputScreen> {
     final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => context.pop()),
+        leading: IconButton(
+          icon: const Icon(Icons.close_rounded),
+          onPressed: () => context.pop(),
+        ),
         title: Text(l.manualTitle),
       ),
       body: SafeArea(

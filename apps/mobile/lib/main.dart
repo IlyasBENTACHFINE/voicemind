@@ -33,7 +33,10 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
 
   if (config.hasBackend) {
-    await sb.Supabase.initialize(url: config.supabaseUrl, publishableKey: config.supabaseAnonKey);
+    await sb.Supabase.initialize(
+      url: config.supabaseUrl,
+      publishableKey: config.supabaseAnonKey,
+    );
   }
 
   AnalyticsService analytics = NoopAnalyticsService();
@@ -68,5 +71,10 @@ Future<void> main() async {
   );
   container.read(timezoneNameProvider.notifier).set(zone);
 
-  runApp(UncontrolledProviderScope(container: container, child: const VoiceMindApp()));
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: const VoiceMindApp(),
+    ),
+  );
 }

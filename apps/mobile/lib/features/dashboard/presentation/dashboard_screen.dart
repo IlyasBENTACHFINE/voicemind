@@ -72,11 +72,16 @@ class DashboardScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              DateFormat.MMMMEEEEd(context.localeName).format(now).toUpperCase(),
+                              DateFormat.MMMMEEEEd(context.localeName)
+                                  .format(now)
+                                  .toUpperCase(),
                               style: t.titleSmall,
                             ),
                             const SizedBox(height: 4),
-                            Text(name.isEmpty ? greeting : '$greeting, $name', style: t.headlineMedium),
+                            Text(
+                              name.isEmpty ? greeting : '$greeting, $name',
+                              style: t.headlineMedium,
+                            ),
                           ],
                         ),
                       ),
@@ -103,7 +108,10 @@ class DashboardScreen extends ConsumerWidget {
                           context.push(Routes.record);
                         },
                       ),
-                      Text(l.tapToSpeak, style: t.labelLarge?.copyWith(color: AppColors.primary)),
+                      Text(
+                        l.tapToSpeak,
+                        style: t.labelLarge?.copyWith(color: AppColors.primary),
+                      ),
                     ],
                   ),
                 ),
@@ -120,11 +128,16 @@ class DashboardScreen extends ConsumerWidget {
                 SliverToBoxAdapter(child: SectionHeader(l.dashboardOverdue)),
                 SliverList.builder(
                   itemCount: overdue.length,
-                  itemBuilder: (_, i) => TaskTile(task: overdue[i], dense: true),
+                  itemBuilder: (_, i) =>
+                      TaskTile(task: overdue[i], dense: true),
                 ),
               ],
               SliverToBoxAdapter(
-                child: SectionHeader(l.dashboardToday, action: l.seeAll, onAction: () => context.go(Routes.tasks)),
+                child: SectionHeader(
+                  l.dashboardToday,
+                  action: l.seeAll,
+                  onAction: () => context.go(Routes.tasks),
+                ),
               ),
               if (today.isLoading)
                 const SliverToBoxAdapter(child: SkeletonList(count: 3))
@@ -132,13 +145,19 @@ class DashboardScreen extends ConsumerWidget {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Text(l.nothingToday, style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                    child: Text(
+                      l.nothingToday,
+                      style: t.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 )
               else
                 SliverList.builder(
                   itemCount: todayList.length,
-                  itemBuilder: (_, i) => TaskTile(task: todayList[i], dense: true),
+                  itemBuilder: (_, i) =>
+                      TaskTile(task: todayList[i], dense: true),
                 ),
               if (events.isNotEmpty) ...[
                 SliverToBoxAdapter(
@@ -150,12 +169,17 @@ class DashboardScreen extends ConsumerWidget {
                 ),
                 SliverList.builder(
                   itemCount: events.length,
-                  itemBuilder: (_, i) => _EventRowTile(event: events[i], now: now),
+                  itemBuilder: (_, i) =>
+                      _EventRowTile(event: events[i], now: now),
                 ),
               ],
               if (recent.isNotEmpty) ...[
                 SliverToBoxAdapter(
-                  child: SectionHeader(l.dashboardRecent, action: l.seeAll, onAction: () => context.push(Routes.history)),
+                  child: SectionHeader(
+                    l.dashboardRecent,
+                    action: l.seeAll,
+                    onAction: () => context.push(Routes.history),
+                  ),
                 ),
                 SliverList.builder(
                   itemCount: recent.length,
@@ -178,8 +202,16 @@ class _QuickActions extends StatelessWidget {
     final actions = [
       (Icons.keyboard_rounded, l.quickType, () => context.push(Routes.type)),
       (Icons.add_task_rounded, l.quickTask, () => showTaskEditor(context)),
-      (Icons.note_add_outlined, l.quickNote, () => context.push(Routes.note('new'))),
-      (Icons.shopping_bag_outlined, l.quickShopping, () => context.push(Routes.shopping)),
+      (
+        Icons.note_add_outlined,
+        l.quickNote,
+        () => context.push(Routes.note('new')),
+      ),
+      (
+        Icons.shopping_bag_outlined,
+        l.quickShopping,
+        () => context.push(Routes.shopping),
+      ),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -193,7 +225,9 @@ class _QuickActions extends StatelessWidget {
                   color: Theme.of(context).colorScheme.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: Radii.card,
-                    side: BorderSide(color: Theme.of(context).colorScheme.outline),
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
                   ),
                   child: InkWell(
                     borderRadius: Radii.card,
@@ -204,7 +238,11 @@ class _QuickActions extends StatelessWidget {
                         children: [
                           Icon(a.$1, color: AppColors.primary),
                           const SizedBox(height: 6),
-                          Text(a.$2, style: Theme.of(context).textTheme.labelMedium, maxLines: 1),
+                          Text(
+                            a.$2,
+                            style: Theme.of(context).textTheme.labelMedium,
+                            maxLines: 1,
+                          ),
                         ],
                       ),
                     ),
@@ -241,7 +279,9 @@ class _ProgressCard extends StatelessWidget {
                   value: value,
                   strokeWidth: 5,
                   color: AppColors.accent,
-                  backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .surfaceContainer,
                   strokeCap: StrokeCap.round,
                 ),
               ),
@@ -268,18 +308,31 @@ class _EventRowTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final day = Dates.relativeDay(event.startAt, now, context.localeName,
-        today: l.today, tomorrow: l.tomorrow, yesterday: l.yesterday);
-    final time = event.allDay ? l.allDay : DateFormat.Hm(context.localeName).format(event.startAt);
+    final day = Dates.relativeDay(
+      event.startAt,
+      now,
+      context.localeName,
+      today: l.today,
+      tomorrow: l.tomorrow,
+      yesterday: l.yesterday,
+    );
+    final time = event.allDay
+        ? l.allDay
+        : DateFormat.Hm(context.localeName).format(event.startAt);
     return ListTile(
       dense: true,
       leading: Container(
         width: 4,
         height: 32,
-        decoration: BoxDecoration(color: AppColors.event, borderRadius: BorderRadius.circular(2)),
+        decoration: BoxDecoration(
+          color: AppColors.event,
+          borderRadius: BorderRadius.circular(2),
+        ),
       ),
       title: Text(event.title, style: Theme.of(context).textTheme.bodyLarge),
-      subtitle: Text('$day · $time${event.location == null ? '' : ' · ${event.location}'}'),
+      subtitle: Text(
+        '$day · $time${event.location == null ? '' : ' · ${event.location}'}',
+      ),
       onTap: () => context.go(Routes.calendar),
     );
   }

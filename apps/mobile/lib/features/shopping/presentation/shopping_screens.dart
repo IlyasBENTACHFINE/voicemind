@@ -13,12 +13,14 @@ import '../data/shopping_repository.dart';
 final _listsProvider = StreamProvider.autoDispose<List<ShoppingListSummary>>(
   (ref) => ref.watch(shoppingRepositoryProvider).watchLists(),
 );
-final _listProvider = StreamProvider.autoDispose.family<ShoppingListRow?, String>(
-  (ref, id) => ref.watch(shoppingRepositoryProvider).watchList(id),
-);
-final _itemsProvider = StreamProvider.autoDispose.family<List<ShoppingItemRow>, String>(
-  (ref, id) => ref.watch(shoppingRepositoryProvider).watchItems(id),
-);
+final _listProvider = StreamProvider.autoDispose
+    .family<ShoppingListRow?, String>(
+      (ref, id) => ref.watch(shoppingRepositoryProvider).watchList(id),
+    );
+final _itemsProvider = StreamProvider.autoDispose
+    .family<List<ShoppingItemRow>, String>(
+      (ref, id) => ref.watch(shoppingRepositoryProvider).watchItems(id),
+    );
 
 Future<String?> _askName(BuildContext context, {String initial = ''}) {
   final l = context.l10n;
@@ -27,10 +29,17 @@ Future<String?> _askName(BuildContext context, {String initial = ''}) {
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(l.listName),
-      content: TextField(controller: c, autofocus: true, onSubmitted: (v) => Navigator.pop(ctx, v)),
+      content: TextField(
+        controller: c,
+        autofocus: true,
+        onSubmitted: (v) => Navigator.pop(ctx, v),
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: Text(l.save)),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, c.text),
+          child: Text(l.save),
+        ),
       ],
     ),
   );
@@ -53,22 +62,38 @@ class ShoppingListsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.shoppingTitle),
-        actions: [IconButton(tooltip: l.newList, icon: const Icon(Icons.add_rounded), onPressed: () => _create(context, ref))],
+        actions: [
+          IconButton(
+            tooltip: l.newList,
+            icon: const Icon(Icons.add_rounded),
+            onPressed: () => _create(context, ref),
+          ),
+        ],
       ),
       body: ConstrainedContent(
         child: lists.when(
           loading: () => const SkeletonList(),
           error: (_, _) => const ErrorState(),
           data: (rows) => rows.isEmpty
-              ? EmptyState(icon: Icons.shopping_bag_outlined, message: l.emptyShopping, action: l.newList, onAction: () => _create(context, ref))
+              ? EmptyState(
+                  icon: Icons.shopping_bag_outlined,
+                  message: l.emptyShopping,
+                  action: l.newList,
+                  onAction: () => _create(context, ref),
+                )
               : ListView.builder(
                   itemCount: rows.length,
                   itemBuilder: (_, i) {
                     final s = rows[i];
                     return ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: AppColors.shopping.withValues(alpha: 0.15),
-                        child: const Icon(Icons.shopping_bag_outlined, color: AppColors.shopping),
+                        backgroundColor: AppColors.shopping.withValues(
+                          alpha: 0.15,
+                        ),
+                        child: const Icon(
+                          Icons.shopping_bag_outlined,
+                          color: AppColors.shopping,
+                        ),
                       ),
                       title: Text(s.list.name),
                       subtitle: Text(l.itemsLeft(s.remaining)),
@@ -127,11 +152,18 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             onSelected: (v) async {
               if (v == 'rename') {
                 final n = await _askName(context, initial: list?.name ?? '');
-                if (n != null && n.trim().isNotEmpty) await repo.renameList(widget.listId, n);
+                if (n != null && n.trim().isNotEmpty) {
+                  await repo.renameList(widget.listId, n);
+                }
               } else if (v == 'clear') {
                 await repo.clearChecked(widget.listId);
               } else if (v == 'delete') {
-                final ok = await confirmDialog(context, title: l.delete, destructive: true, confirmLabel: l.delete);
+                final ok = await confirmDialog(
+                  context,
+                  title: l.delete,
+                  destructive: true,
+                  confirmLabel: l.delete,
+                );
                 if (ok) {
                   await repo.deleteList(widget.listId);
                   if (context.mounted) context.pop();
@@ -178,8 +210,12 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                       title: Text(
                         it.name,
                         style: TextStyle(
-                          decoration: it.checked ? TextDecoration.lineThrough : null,
-                          color: it.checked ? Theme.of(context).colorScheme.onSurfaceVariant : null,
+                          decoration: it.checked
+                              ? TextDecoration.lineThrough
+                              : null,
+                          color: it.checked
+                              ? Theme.of(context).colorScheme.onSurfaceVariant
+                              : null,
                         ),
                       ),
                       onChanged: (_) {

@@ -38,14 +38,39 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
-  (IconData, Color, String) _visual(SearchKind k, AppLocalizations l) => switch (k) {
-    SearchKind.task => (ItemVisuals.icon(ItemType.task), ItemVisuals.color(ItemType.task), l.typeTask),
-    SearchKind.note => (ItemVisuals.icon(ItemType.note), ItemVisuals.color(ItemType.note), l.typeNote),
-    SearchKind.event => (ItemVisuals.icon(ItemType.event), ItemVisuals.color(ItemType.event), l.typeEvent),
-    SearchKind.reminder => (ItemVisuals.icon(ItemType.reminder), ItemVisuals.color(ItemType.reminder), l.typeReminder),
-    SearchKind.shopping => (ItemVisuals.icon(ItemType.shoppingList), ItemVisuals.color(ItemType.shoppingList), l.typeShopping),
-    SearchKind.capture => (Icons.graphic_eq_rounded, Theme.of(context).colorScheme.primary, l.transcription),
-  };
+  (IconData, Color, String) _visual(SearchKind k, AppLocalizations l) =>
+      switch (k) {
+        SearchKind.task => (
+          ItemVisuals.icon(ItemType.task),
+          ItemVisuals.color(ItemType.task),
+          l.typeTask,
+        ),
+        SearchKind.note => (
+          ItemVisuals.icon(ItemType.note),
+          ItemVisuals.color(ItemType.note),
+          l.typeNote,
+        ),
+        SearchKind.event => (
+          ItemVisuals.icon(ItemType.event),
+          ItemVisuals.color(ItemType.event),
+          l.typeEvent,
+        ),
+        SearchKind.reminder => (
+          ItemVisuals.icon(ItemType.reminder),
+          ItemVisuals.color(ItemType.reminder),
+          l.typeReminder,
+        ),
+        SearchKind.shopping => (
+          ItemVisuals.icon(ItemType.shoppingList),
+          ItemVisuals.color(ItemType.shoppingList),
+          l.typeShopping,
+        ),
+        SearchKind.capture => (
+          Icons.graphic_eq_rounded,
+          Theme.of(context).colorScheme.primary,
+          l.transcription,
+        ),
+      };
 
   void _open(SearchHit h) => switch (h.kind) {
     SearchKind.task => context.push(Routes.task(h.id)),
@@ -64,7 +89,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         titleSpacing: 0,
         title: TextField(
           autofocus: true,
-          decoration: InputDecoration(hintText: l.searchHint, filled: false, border: InputBorder.none),
+          decoration: InputDecoration(
+            hintText: l.searchHint,
+            filled: false,
+            border: InputBorder.none,
+          ),
           onChanged: _onChanged,
         ),
       ),
@@ -80,9 +109,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   final v = _visual(h.kind, l);
                   return ListTile(
                     leading: Icon(v.$1, color: v.$2),
-                    title: Text(h.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    title: Text(
+                      h.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     subtitle: Text(
-                      [v.$3, ?h.subtitle, if (h.date != null) DateFormat.MMMd(context.localeName).format(h.date!)].join(' · '),
+                      [
+                        v.$3,
+                        ?h.subtitle,
+                        if (h.date != null)
+                          DateFormat.MMMd(context.localeName).format(h.date!),
+                      ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

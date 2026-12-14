@@ -16,9 +16,10 @@ import 'task_editor_sheet.dart';
 final _taskProvider = StreamProvider.autoDispose.family<TaskRow?, String>(
   (ref, id) => ref.watch(taskRepositoryProvider).watchById(id),
 );
-final _subtasksProvider = StreamProvider.autoDispose.family<List<SubtaskRow>, String>(
-  (ref, id) => ref.watch(taskRepositoryProvider).watchSubtasks(id),
-);
+final _subtasksProvider = StreamProvider.autoDispose
+    .family<List<SubtaskRow>, String>(
+      (ref, id) => ref.watch(taskRepositoryProvider).watchSubtasks(id),
+    );
 
 class TaskDetailScreen extends ConsumerStatefulWidget {
   const TaskDetailScreen({super.key, required this.taskId});
@@ -49,19 +50,34 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       error: (_, _) => const Scaffold(body: ErrorState()),
       data: (task) {
         if (task == null || task.deletedAt != null) {
-          return Scaffold(appBar: AppBar(), body: EmptyState(icon: Icons.delete_outline_rounded, message: l.deleted));
+          return Scaffold(
+            appBar: AppBar(),
+            body: EmptyState(
+              icon: Icons.delete_outline_rounded,
+              message: l.deleted,
+            ),
+          );
         }
         return Scaffold(
           appBar: AppBar(
             actions: [
-              IconButton(tooltip: l.edit, icon: const Icon(Icons.edit_outlined), onPressed: () => showTaskEditor(context, task: task)),
+              IconButton(
+                tooltip: l.edit,
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => showTaskEditor(context, task: task),
+              ),
               IconButton(
                 tooltip: l.delete,
                 icon: const Icon(Icons.delete_outline_rounded),
                 onPressed: () async {
                   await repo.softDelete(task.id);
                   if (context.mounted) {
-                    showSnack(context, l.deleted, action: l.undo, onAction: () => repo.restore(task.id));
+                    showSnack(
+                      context,
+                      l.deleted,
+                      action: l.undo,
+                      onAction: () => repo.restore(task.id),
+                    );
                     context.pop();
                   }
                 },
@@ -72,9 +88,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                Text(task.title, style: t.headlineSmall?.copyWith(
-                  decoration: task.completed ? TextDecoration.lineThrough : null,
-                )),
+                Text(
+                  task.title,
+                  style: t.headlineSmall?.copyWith(
+                    decoration: task.completed
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
+                ),
                 const SizedBox(height: Space.md),
                 Wrap(
                   spacing: 8,
@@ -84,13 +105,25 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       Pill(
                         icon: Icons.schedule_rounded,
                         label: task.hasDueTime
-                            ? DateFormat.yMMMEd(context.localeName).add_Hm().format(task.dueAt!)
-                            : DateFormat.yMMMEd(context.localeName).format(task.dueAt!),
+                            ? DateFormat.yMMMEd(context.localeName)
+                                  .add_Hm()
+                                  .format(task.dueAt!)
+                            : DateFormat.yMMMEd(context.localeName)
+                                  .format(task.dueAt!),
                       ),
                     if (task.priority > 0)
-                      Pill(icon: Icons.flag_rounded, label: l.priority(task.priority), color: ItemVisuals.priority(task.priority)),
-                    if (task.recurrence != null) Pill(icon: Icons.repeat_rounded, label: l.recurrence(task.recurrence)),
-                    if (task.category != null) Pill(label: l.category(task.category)),
+                      Pill(
+                        icon: Icons.flag_rounded,
+                        label: l.priority(task.priority),
+                        color: ItemVisuals.priority(task.priority),
+                      ),
+                    if (task.recurrence != null)
+                      Pill(
+                        icon: Icons.repeat_rounded,
+                        label: l.recurrence(task.recurrence),
+                      ),
+                    if (task.category != null)
+                      Pill(label: l.category(task.category)),
                   ],
                 ),
                 if (task.description != null) ...[
@@ -102,7 +135,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton.icon(
-                      onPressed: () => context.push(Routes.capture(task.sourceCaptureId!)),
+                      onPressed: () =>
+                          context.push(Routes.capture(task.sourceCaptureId!)),
                       icon: const Icon(Icons.graphic_eq_rounded, size: 18),
                       label: Text(l.historyTitle),
                     ),
@@ -114,7 +148,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     value: s.completed,
                     controlAffinity: ListTileControlAffinity.leading,
                     activeColor: AppColors.accent,
-                    title: Text(s.title, style: TextStyle(decoration: s.completed ? TextDecoration.lineThrough : null)),
+                    title: Text(
+                      s.title,
+                      style: TextStyle(
+                        decoration: s.completed
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
                     onChanged: (_) => repo.toggleSubtask(s),
                     secondary: IconButton(
                       tooltip: l.delete,
@@ -136,7 +177,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 ),
                 const SizedBox(height: Space.xxl),
                 FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: task.completed ? null : AppColors.accent),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: task.completed ? null : AppColors.accent,
+                  ),
                   onPressed: () async {
                     Haptics.success();
                     if (task.completed) {
@@ -146,7 +189,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       if (context.mounted) showSnack(context, l.taskCompleted);
                     }
                   },
-                  icon: Icon(task.completed ? Icons.undo_rounded : Icons.check_rounded),
+                  icon: Icon(
+                    task.completed ? Icons.undo_rounded : Icons.check_rounded,
+                  ),
                   label: Text(task.completed ? l.reopen : l.complete),
                 ),
               ],

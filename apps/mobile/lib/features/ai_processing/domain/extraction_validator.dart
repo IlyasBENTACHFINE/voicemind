@@ -17,11 +17,11 @@ abstract final class ExtractionValidator {
     for (final i in r.items.take(maxItems)) {
       final title = _clip(i.title.trim(), maxTitle);
       if (title.isEmpty) continue;
-      final date = i.date != null && _date.hasMatch(i.date!) && DateTime.tryParse(i.date!) != null
-          ? i.date
-          : null;
+      final date = i.date != null && isRealDate(i.date!) ? i.date : null;
       final time = i.time != null && _time.hasMatch(i.time!) ? i.time : null;
-      final endTime = i.endTime != null && _time.hasMatch(i.endTime!) ? i.endTime : null;
+      final endTime = i.endTime != null && _time.hasMatch(i.endTime!)
+          ? i.endTime
+          : null;
       items.add(
         i.copyWith(
           title: title,
@@ -39,15 +39,33 @@ abstract final class ExtractionValidator {
               .where((e) => e.isNotEmpty)
               .take(maxListItems)
               .toList(),
-          people: i.people.map((e) => _clip(e.trim(), 80)).where((e) => e.isNotEmpty).take(10).toList(),
+          people: i.people
+              .map((e) => _clip(e.trim(), 80))
+              .where((e) => e.isNotEmpty)
+              .take(10)
+              .toList(),
           // Missing date for an event/reminder → ask the user rather than guess.
-          requiresClarification: i.requiresClarification ||
-              ((i.type == ItemType.event || i.type == ItemType.reminder) && date == null && time == null),
+          requiresClarification:
+              i.requiresClarification ||
+              ((i.type == ItemType.event || i.type == ItemType.reminder) &&
+                  date == null &&
+                  time == null),
         ),
       );
     }
     return r.copyWith(items: items);
   }
 
-  static String _clip(String s, int max) => s.length <= max ? s : s.substring(0, max);
+  /// `yyyy-MM-dd` that exists on the calendar. `DateTime.tryParse` alone
+  /// would silently roll "2026-02-30" over to March.
+  static bool isRealDate(String s) {
+    if (!_date.hasMatch(s)) return false;
+    final d = DateTime.tryParse(s);
+    if (d == null) return false;
+    final p = s.split('-').map(int.parse).toList();
+    return d.year == p[0] && d.month == p[1] && d.day == p[2];
+  }
+
+  static String _clip(String s, int max) =>
+      s.length <= max ? s : s.substring(0, max);
 }

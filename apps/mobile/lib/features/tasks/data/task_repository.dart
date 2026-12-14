@@ -7,7 +7,8 @@ import '../../../core/utils/dates.dart';
 import '../domain/task_query.dart';
 
 final taskRepositoryProvider = Provider<TaskRepository>(
-  (ref) => TaskRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
+  (ref) =>
+      TaskRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
 );
 
 class TaskRepository {
@@ -62,7 +63,10 @@ class TaskRepository {
           ..where(
             (t) =>
                 t.deletedAt.isNull() &
-                t.dueAt.isBetweenValues(Dates.startOfDay(now), Dates.endOfDay(now)),
+                t.dueAt.isBetweenValues(
+                  Dates.startOfDay(now),
+                  Dates.endOfDay(now),
+                ),
           )
           ..orderBy([(t) => OrderingTerm.asc(t.dueAt)]))
         .watch();
@@ -99,21 +103,23 @@ class TaskRepository {
   }) async {
     final id = newId();
     final now = _clock();
-    await _db.into(_t).insert(
-      TasksCompanion.insert(
-        id: Value(id),
-        title: title.trim(),
-        description: Value(_blankToNull(description)),
-        dueAt: Value(dueAt),
-        hasDueTime: Value(hasDueTime),
-        priority: Value(priority),
-        category: Value(category),
-        recurrence: Value(recurrence),
-        sourceCaptureId: Value(sourceCaptureId),
-        createdAt: Value(now),
-        updatedAt: Value(now),
-      ),
-    );
+    await _db
+        .into(_t)
+        .insert(
+          TasksCompanion.insert(
+            id: Value(id),
+            title: title.trim(),
+            description: Value(_blankToNull(description)),
+            dueAt: Value(dueAt),
+            hasDueTime: Value(hasDueTime),
+            priority: Value(priority),
+            category: Value(category),
+            recurrence: Value(recurrence),
+            sourceCaptureId: Value(sourceCaptureId),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
     return id;
   }
 
@@ -169,9 +175,9 @@ class TaskRepository {
       category: task.category,
       recurrence: task.recurrence,
     );
-    final subs = await (_db.select(_db.subtasks)
-          ..where((s) => s.taskId.equals(id) & s.deletedAt.isNull()))
-        .get();
+    final subs = await (_db.select(
+      _db.subtasks,
+    )..where((s) => s.taskId.equals(id) & s.deletedAt.isNull())).get();
     for (final s in subs) {
       await addSubtask(nextId, s.title, position: s.position);
     }
@@ -215,20 +221,23 @@ class TaskRepository {
           .watch();
 
   Future<void> addSubtask(String taskId, String title, {int? position}) async {
-    final count = position ??
-        (await (_db.select(_db.subtasks)..where((s) => s.taskId.equals(taskId)))
-                .get())
-            .length;
+    final count =
+        position ??
+        (await (_db.select(
+          _db.subtasks,
+        )..where((s) => s.taskId.equals(taskId))).get()).length;
     final now = _clock();
-    await _db.into(_db.subtasks).insert(
-      SubtasksCompanion.insert(
-        taskId: taskId,
-        title: title.trim(),
-        position: Value(count),
-        createdAt: Value(now),
-        updatedAt: Value(now),
-      ),
-    );
+    await _db
+        .into(_db.subtasks)
+        .insert(
+          SubtasksCompanion.insert(
+            taskId: taskId,
+            title: title.trim(),
+            position: Value(count),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
   }
 
   Future<void> toggleSubtask(SubtaskRow s) =>

@@ -55,10 +55,11 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
           });
         case ReadyUpdate(:final source):
           Haptics.success();
-          unawaited(ref.read(analyticsProvider).log(
-            AnalyticsEvent.captureProcessed,
-            {'source': source.name},
-          ));
+          unawaited(
+            ref.read(analyticsProvider).log(AnalyticsEvent.captureProcessed, {
+              'source': source.name,
+            }),
+          );
           ref.invalidate(entitlementsProvider);
           await Future<void>.delayed(const Duration(milliseconds: 350));
           if (mounted) context.pushReplacement(Routes.review(widget.captureId));
@@ -87,14 +88,19 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
     ];
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => context.go(Routes.home)),
+        leading: IconButton(
+          icon: const Icon(Icons.close_rounded),
+          onPressed: () => context.go(Routes.home),
+        ),
       ),
       body: SafeArea(
         child: ConstrainedContent(
           maxWidth: 520,
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: _terminal == null ? _stagesView(stages) : _terminalView(_terminal!),
+            child: _terminal == null
+                ? _stagesView(stages)
+                : _terminalView(_terminal!),
           ),
         ),
       ),
@@ -116,20 +122,34 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
                   SizedBox(
                     width: 28,
                     height: 28,
-                    child: s.$1.index < _stage.index || _stage == ProcStage.ready
-                        ? const Icon(Icons.check_circle_rounded, color: AppColors.accent)
+                    child:
+                        s.$1.index < _stage.index || _stage == ProcStage.ready
+                        ? const Icon(
+                            Icons.check_circle_rounded,
+                            color: AppColors.accent,
+                          )
                         : s.$1 == _stage
-                        ? CircularProgressIndicator(strokeWidth: 3, value: _progress)
-                        : Icon(Icons.circle_outlined, color: Theme.of(context).colorScheme.outline),
+                        ? CircularProgressIndicator(
+                            strokeWidth: 3,
+                            value: _progress,
+                          )
+                        : Icon(
+                            Icons.circle_outlined,
+                            color: Theme.of(context).colorScheme.outline,
+                          ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
-                      s.$1 == ProcStage.transcribing && s.$1 == _stage && _progress != null
+                      s.$1 == ProcStage.transcribing &&
+                              s.$1 == _stage &&
+                              _progress != null
                           ? '${s.$2} · ${(_progress! * 100).round()}%'
                           : s.$2,
                       style: t.titleMedium?.copyWith(
-                        color: s.$1.index > _stage.index ? Theme.of(context).colorScheme.onSurfaceVariant : null,
+                        color: s.$1.index > _stage.index
+                            ? Theme.of(context).colorScheme.onSurfaceVariant
+                            : null,
                       ),
                     ),
                   ),
@@ -149,9 +169,17 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
       case NeedsTranscriptUpdate():
         return ListView(
           children: [
-            const Icon(Icons.edit_note_rounded, size: 48, color: AppColors.primary),
+            const Icon(
+              Icons.edit_note_rounded,
+              size: 48,
+              color: AppColors.primary,
+            ),
             const SizedBox(height: Space.lg),
-            Text(l.procNeedsTranscript, textAlign: TextAlign.center, style: t.bodyMedium),
+            Text(
+              l.procNeedsTranscript,
+              textAlign: TextAlign.center,
+              style: t.bodyMedium,
+            ),
             const SizedBox(height: Space.lg),
             TextField(
               controller: _transcript,
@@ -164,7 +192,12 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
             FilledButton(
               onPressed: () {
                 if (_transcript.text.trim().isEmpty) return;
-                _listen(processor.reprocessWithTranscript(widget.captureId, _transcript.text));
+                _listen(
+                  processor.reprocessWithTranscript(
+                    widget.captureId,
+                    _transcript.text,
+                  ),
+                );
               },
               child: Text(l.organize),
             ),
@@ -183,7 +216,9 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             EmptyState(
-              icon: quota ? Icons.hourglass_empty_rounded : Icons.error_outline_rounded,
+              icon: quota
+                  ? Icons.hourglass_empty_rounded
+                  : Icons.error_outline_rounded,
               message: quota
                   ? l.recordingLimitReached
                   : failure.kind == FailureKind.offline
@@ -196,7 +231,9 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
             ),
             // Typed text can always be organized on-device as a fallback.
             TextButton(
-              onPressed: () => _listen(processor.process(widget.captureId, forceLocal: true)),
+              onPressed: () => _listen(
+                processor.process(widget.captureId, forceLocal: true),
+              ),
               child: Text(l.localParserNotice, textAlign: TextAlign.center),
             ),
           ],

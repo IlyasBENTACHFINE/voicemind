@@ -7,7 +7,8 @@ import '../../../core/providers.dart';
 enum NoteFilter { all, favorites, ideas, archived }
 
 final noteRepositoryProvider = Provider<NoteRepository>(
-  (ref) => NoteRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
+  (ref) =>
+      NoteRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
 );
 
 class NoteRepository {
@@ -34,7 +35,9 @@ class NoteRepository {
     }
     if (query.trim().isNotEmpty) {
       final like = '%${query.trim()}%';
-      sel.where((n) => n.title.like(like) | n.body.like(like) | n.tags.like(like));
+      sel.where(
+        (n) => n.title.like(like) | n.body.like(like) | n.tags.like(like),
+      );
     }
     if (tag != null) sel.where((n) => n.tags.like('%$tag%'));
     sel.orderBy([
@@ -44,8 +47,9 @@ class NoteRepository {
     return sel.watch();
   }
 
-  Stream<NoteRow?> watchById(String id) =>
-      (_db.select(_db.notes)..where((n) => n.id.equals(id))).watchSingleOrNull();
+  Stream<NoteRow?> watchById(String id) => (_db.select(
+    _db.notes,
+  )..where((n) => n.id.equals(id))).watchSingleOrNull();
 
   Future<String> create({
     String title = '',
@@ -57,19 +61,21 @@ class NoteRepository {
   }) async {
     final id = newId();
     final now = _clock();
-    await _db.into(_db.notes).insert(
-      NotesCompanion.insert(
-        id: Value(id),
-        title: Value(title.trim()),
-        body: Value(body),
-        category: Value(category),
-        tags: Value(normalizeTags(tags)),
-        isIdea: Value(isIdea),
-        sourceCaptureId: Value(sourceCaptureId),
-        createdAt: Value(now),
-        updatedAt: Value(now),
-      ),
-    );
+    await _db
+        .into(_db.notes)
+        .insert(
+          NotesCompanion.insert(
+            id: Value(id),
+            title: Value(title.trim()),
+            body: Value(body),
+            category: Value(category),
+            tags: Value(normalizeTags(tags)),
+            isIdea: Value(isIdea),
+            sourceCaptureId: Value(sourceCaptureId),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
     return id;
   }
 
@@ -90,8 +96,10 @@ class NoteRepository {
     ),
   );
 
-  Future<void> setFavorite(String id, bool v) => _flag(id, NotesCompanion(favorite: Value(v)));
-  Future<void> setArchived(String id, bool v) => _flag(id, NotesCompanion(archived: Value(v)));
+  Future<void> setFavorite(String id, bool v) =>
+      _flag(id, NotesCompanion(favorite: Value(v)));
+  Future<void> setArchived(String id, bool v) =>
+      _flag(id, NotesCompanion(archived: Value(v)));
 
   Future<void> softDelete(String id) =>
       _flag(id, NotesCompanion(deletedAt: Value(_clock())));

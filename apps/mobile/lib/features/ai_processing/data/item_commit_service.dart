@@ -82,15 +82,27 @@ class ItemCommitService {
           recurrence: i.recurrence,
           sourceCaptureId: captureId,
         );
+      case ItemType.event when at == null:
+        // Defensive: the review screen requires a date for events. If one
+        // slips through, keep it as an undated task rather than invent a day.
+        await tasks.create(
+          title: i.title,
+          description: desc,
+          priority: priorityToInt(i.priority),
+          category: i.category,
+          sourceCaptureId: captureId,
+        );
       case ItemType.event:
-        final start = at ?? DateTime.now();
+        final start = at!;
         final end = i.endTime == null
             ? null
             : Dates.toInstant(i.date, i.endTime, tzName)?.toLocal();
         await events.create(
           title: i.title,
           startAt: start,
-          endAt: end ?? (i.time != null ? start.add(const Duration(hours: 1)) : null),
+          endAt:
+              end ??
+              (i.time != null ? start.add(const Duration(hours: 1)) : null),
           allDay: i.time == null,
           description: desc,
           location: i.location,

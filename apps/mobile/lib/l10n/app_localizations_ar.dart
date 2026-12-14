@@ -973,4 +973,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get untitled => 'بدون عنوان';
+
+  @override
+  String get eventNeedsDate => 'أضف تاريخًا لهذا الحدث قبل الحفظ.';
 }

@@ -975,4 +975,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get untitled => 'Untitled';
+
+  @override
+  String get eventNeedsDate => 'Add a date to this event before saving.';
 }

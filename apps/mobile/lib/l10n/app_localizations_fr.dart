@@ -983,4 +983,212 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get eventNeedsDate =>
       'Ajoutez une date à cet événement avant d’enregistrer.';
+
+  @override
+  String get procLoadingModel => 'Chargement du modèle vocal';
+
+  @override
+  String get procTranscribingAudio => 'Transcription de l\'audio';
+
+  @override
+  String get procOrganizingThoughts => 'Organisation de vos idées';
+
+  @override
+  String get transcriptReviewTitle => 'Vérifiez la transcription';
+
+  @override
+  String get transcriptReviewBody =>
+      'Transcrit sur cet appareil — rien n\'a été envoyé. Corrigez les erreurs, puis organisez.';
+
+  @override
+  String transcriptMeta(String model, String seconds) {
+    return 'Whisper $model · $seconds s';
+  }
+
+  @override
+  String get recordAgain => 'Réenregistrer';
+
+  @override
+  String get typeInstead => 'Le saisir au clavier';
+
+  @override
+  String sttModelMissing(int size) {
+    return 'Le modèle vocal hors ligne n\'est pas encore installé. Téléchargez-le une fois ($size Mo) pour transcrire sur cet appareil, ou saisissez ce que vous avez dit.';
+  }
+
+  @override
+  String get sttSilence =>
+      'Aucune parole n\'a été détectée dans cet enregistrement. Réessayez plus près du micro, ou saisissez ce que vous avez dit.';
+
+  @override
+  String get sttEmptyAudio =>
+      'Cet enregistrement est vide ou illisible. Réenregistrez ou saisissez ce que vous avez dit.';
+
+  @override
+  String get sttUnsupported =>
+      'La transcription sur l\'appareil n\'est pas prise en charge sur cet appareil. Saisissez plutôt ce que vous avez dit.';
+
+  @override
+  String get sttFailed =>
+      'La transcription sur l\'appareil a échoué. Votre enregistrement est conservé — réessayez ou saisissez ce que vous avez dit.';
+
+  @override
+  String get downloadModel => 'Télécharger le modèle';
+
+  @override
+  String get download => 'Télécharger';
+
+  @override
+  String get modelDownloadTitle => 'Télécharger le modèle vocal ?';
+
+  @override
+  String modelDownloadBody(String model, int size) {
+    return 'VoiceMind va télécharger le modèle multilingue Whisper $model ($size Mo) depuis Hugging Face, où le projet whisper.cpp le publie. Il est stocké uniquement sur cet appareil et permet de transcrire sans internet. Vos enregistrements ne sont jamais envoyés pour la transcription sur l\'appareil. Le Wi-Fi est recommandé.';
+  }
+
+  @override
+  String get transcriptionSettings => 'Transcription';
+
+  @override
+  String get transcriptionSettingsSubtitle =>
+      'Sur l\'appareil ou cloud, langue, modèles vocaux';
+
+  @override
+  String get engineOffline => 'Sur cet appareil (hors ligne)';
+
+  @override
+  String get engineOfflineBody =>
+      'Privé : l\'audio ne quitte jamais votre téléphone. Fonctionne en mode avion une fois un modèle téléchargé.';
+
+  @override
+  String get engineCloud => 'Cloud';
+
+  @override
+  String get engineCloudBody =>
+      'L\'audio est envoyé au serveur de VoiceMind pour la transcription. Nécessite un compte et une connexion.';
+
+  @override
+  String get engineCloudUnavailable =>
+      'Indisponible dans cette version (aucun serveur configuré).';
+
+  @override
+  String get autoDetectLanguage => 'Détection automatique de la langue';
+
+  @override
+  String get autoDetectLanguageBody =>
+      'Whisper détecte la langue de chaque enregistrement.';
+
+  @override
+  String get spokenLanguage => 'Langue parlée';
+
+  @override
+  String get langDarija => 'Darija marocaine (expérimental)';
+
+  @override
+  String get langMixed => 'Langues mélangées (expérimental)';
+
+  @override
+  String get experimentalSttNote =>
+      'Expérimental : Whisper n\'a pas de modèle dédié à la darija et gère mal le mélange de langues. Vérifiez toujours la transcription.';
+
+  @override
+  String get speechModel => 'Modèle vocal';
+
+  @override
+  String get modelTiny => 'Tiny · le plus rapide';
+
+  @override
+  String get modelBase => 'Base · plus précis';
+
+  @override
+  String modelSizeInfo(int size, int ram) {
+    return '$size Mo à télécharger · environ $ram Mo de mémoire pendant la transcription';
+  }
+
+  @override
+  String get modelStorage => 'Stockage des modèles';
+
+  @override
+  String storageUsed(int size) {
+    return '$size Mo utilisés sur cet appareil';
+  }
+
+  @override
+  String get modelInstalled => 'Installé';
+
+  @override
+  String get modelNotInstalled => 'Non téléchargé';
+
+  @override
+  String modelPartial(int percent) {
+    return 'En pause à $percent %';
+  }
+
+  @override
+  String modelDownloading(int percent) {
+    return 'Téléchargement… $percent %';
+  }
+
+  @override
+  String get modelVerifying => 'Vérification de l\'intégrité…';
+
+  @override
+  String get modelInUse => 'Utilisé';
+
+  @override
+  String get useModel => 'Utiliser';
+
+  @override
+  String get resume => 'Reprendre';
+
+  @override
+  String get verifyModel => 'Vérifier';
+
+  @override
+  String get redownloadModel => 'Retélécharger';
+
+  @override
+  String get modelVerified => 'Modèle vérifié.';
+
+  @override
+  String get modelCorrupt =>
+      'Le fichier du modèle était endommagé et a été supprimé. Téléchargez-le à nouveau.';
+
+  @override
+  String get modelErrNetwork =>
+      'Téléchargement interrompu. Vérifiez votre connexion et touchez Reprendre.';
+
+  @override
+  String get modelErrStorage =>
+      'Espace de stockage insuffisant. Libérez de l\'espace et réessayez.';
+
+  @override
+  String get modelErrIntegrity =>
+      'Le téléchargement n\'a pas passé le contrôle d\'intégrité et a été supprimé. Réessayez.';
+
+  @override
+  String get modelErrUnknown => 'Échec du téléchargement. Réessayez.';
+
+  @override
+  String deleteModelConfirm(String model) {
+    return 'Supprimer le modèle Whisper $model ? Vous pourrez le retélécharger plus tard.';
+  }
+
+  @override
+  String get manualFallbackNote =>
+      'Vous pouvez toujours écrire au lieu de parler.';
+
+  @override
+  String get sttDeviceUnsupported =>
+      'Cet appareil ne peut pas exécuter la transcription locale.';
+
+  @override
+  String get statusTranscribed => 'Transcription prête';
+
+  @override
+  String get selectModelFirst =>
+      'Téléchargez un modèle vocal pour transcrire hors ligne.';
+
+  @override
+  String get openSourceLicenses => 'Licences open source';
 }

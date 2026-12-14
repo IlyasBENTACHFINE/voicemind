@@ -174,6 +174,15 @@ class SettingsScreen extends ConsumerWidget {
                   onChanged: ctrl.setDemoProOverride,
                 ),
             ]),
+            group(l.transcriptionSettings, [
+              ListTile(
+                leading: const Icon(Icons.graphic_eq_rounded),
+                title: Text(l.transcriptionSettings),
+                subtitle: Text(l.transcriptionSettingsSubtitle),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.transcriptionSettings),
+              ),
+            ]),
             group(l.language, [
               RadioGroup<String?>(
                 groupValue: s.localeCode,
@@ -290,6 +299,15 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.info_outline_rounded),
                 title: Text(l.version('1.0.0')),
+              ),
+              ListTile(
+                leading: const Icon(Icons.gavel_outlined),
+                title: Text(l.openSourceLicenses),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: l.appName,
+                  applicationVersion: '1.0.0',
+                ),
               ),
             ]),
             group(l.deleteAccount, [

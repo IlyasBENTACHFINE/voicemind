@@ -19,9 +19,11 @@ import 'core/security/secure_store.dart';
 import 'core/services/analytics_service.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/settings_controller.dart';
+import 'core/legal/third_party_licenses.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerThirdPartyLicenses();
   final config = AppConfig.fromEnvironment();
 
   tzdata.initializeTimeZones();

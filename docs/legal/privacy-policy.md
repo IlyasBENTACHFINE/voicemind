@@ -12,6 +12,9 @@ VoiceMind ("we", "us") is operated by [LEGAL ENTITY NAME], [ADDRESS] ("Controlle
 
 ## 2. Summary
 - You can use VoiceMind **without an account**. In that mode your data stays on your device.
+- With **on-device transcription** (the default without an account), your voice is converted to text on
+  your phone by a speech model stored on the device. Audio is not uploaded. Downloading the speech model
+  once contacts Hugging Face, Inc. (which sees your IP address, like any download).
 - When you choose cloud processing, your recording or text is sent to our servers and to our AI
   provider to be transcribed and organized. **We explain this before the first upload.**
 - **Raw audio is deleted right after transcription** unless you turn on "Keep audio recordings".
@@ -23,7 +26,7 @@ VoiceMind ("we", "us") is operated by [LEGAL ENTITY NAME], [ADDRESS] ("Controlle
 | Category | Examples | When | Purpose | Legal basis (GDPR) |
 |---|---|---|---|---|
 | Account data | email, display name, sign-in provider ID | if you create an account | provide the account | contract |
-| Voice recordings | audio files | only when you use cloud transcription | transcription | contract |
+| Voice recordings | audio files | stored on your device; sent to us only when you use cloud transcription | transcription | contract |
 | Transcripts and extracted items | text, tasks, events, reminders, notes, lists | cloud processing; cloud sync (Pro) | provide the service | contract |
 | Usage counters | number/length of AI requests, estimated cost | cloud processing | quotas, abuse prevention, cost control | legitimate interest / contract |
 | Subscription data | plan, status, expiry, store transaction IDs (from Apple/Google via RevenueCat) | if you subscribe | billing, entitlements | contract |
@@ -42,7 +45,8 @@ content may include such data; it is processed only to provide the service to yo
 4. Raw audio is processed in memory and not stored, unless you enabled audio retention.
 Our providers process data as processors under contract and [state the provider's API data-usage /
 training terms after verifying them, e.g. "do not use API data to train models"].
-Cloud transcription is **not** offline processing. The offline "basic parser" works only on text on your device.
+Cloud transcription is **not** offline processing. On-device transcription (Whisper, running locally) and the
+offline "basic parser" do not send your audio or text anywhere.
 
 ## 5. Sharing
 Processors: hosting/database (Supabase), AI providers ([LIST]), subscription management (RevenueCat),

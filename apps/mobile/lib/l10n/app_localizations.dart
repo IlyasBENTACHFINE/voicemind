@@ -1902,6 +1902,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a date to this event before saving.'**
   String get eventNeedsDate;
+
+  /// No description provided for @procLoadingModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading speech model'**
+  String get procLoadingModel;
+
+  /// No description provided for @procTranscribingAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing audio'**
+  String get procTranscribingAudio;
+
+  /// No description provided for @procOrganizingThoughts.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizing your thoughts'**
+  String get procOrganizingThoughts;
+
+  /// No description provided for @transcriptReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your transcript'**
+  String get transcriptReviewTitle;
+
+  /// No description provided for @transcriptReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribed on this device — nothing was uploaded. Fix any mistakes, then organize.'**
+  String get transcriptReviewBody;
+
+  /// No description provided for @transcriptMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Whisper {model} · {seconds} s'**
+  String transcriptMeta(String model, String seconds);
+
+  /// No description provided for @recordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get recordAgain;
+
+  /// No description provided for @typeInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it instead'**
+  String get typeInstead;
+
+  /// No description provided for @sttModelMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The offline speech model isn\'t installed yet. Download it once ({size} MB) to transcribe on this device, or type what you said.'**
+  String sttModelMissing(int size);
+
+  /// No description provided for @sttSilence.
+  ///
+  /// In en, this message translates to:
+  /// **'We didn\'t hear any speech in this recording. Try again closer to the microphone, or type what you said.'**
+  String get sttSilence;
+
+  /// No description provided for @sttEmptyAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording is empty or unreadable. Record again or type what you said.'**
+  String get sttEmptyAudio;
+
+  /// No description provided for @sttUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device transcription isn\'t supported on this device. Type what you said instead.'**
+  String get sttUnsupported;
+
+  /// No description provided for @sttFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device transcription failed. Your recording is kept — retry or type what you said.'**
+  String get sttFailed;
+
+  /// No description provided for @downloadModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Download model'**
+  String get downloadModel;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @modelDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download speech model?'**
+  String get modelDownloadTitle;
+
+  /// No description provided for @modelDownloadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'VoiceMind will download the multilingual Whisper {model} model ({size} MB) from Hugging Face, where the whisper.cpp project publishes it. It is stored only on this device and lets you transcribe without internet. Your recordings are never uploaded for on-device transcription. Wi-Fi is recommended.'**
+  String modelDownloadBody(String model, int size);
+
+  /// No description provided for @transcriptionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription'**
+  String get transcriptionSettings;
+
+  /// No description provided for @transcriptionSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device or cloud, language, speech models'**
+  String get transcriptionSettingsSubtitle;
+
+  /// No description provided for @engineOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device (offline)'**
+  String get engineOffline;
+
+  /// No description provided for @engineOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Private: audio never leaves your phone. Works in airplane mode once a model is downloaded.'**
+  String get engineOfflineBody;
+
+  /// No description provided for @engineCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud'**
+  String get engineCloud;
+
+  /// No description provided for @engineCloudBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is sent to VoiceMind\'s server for transcription. Needs an account and a connection.'**
+  String get engineCloudBody;
+
+  /// No description provided for @engineCloudUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in this build (no server configured).'**
+  String get engineCloudUnavailable;
+
+  /// No description provided for @autoDetectLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic language detection'**
+  String get autoDetectLanguage;
+
+  /// No description provided for @autoDetectLanguageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Whisper detects the language of each recording.'**
+  String get autoDetectLanguageBody;
+
+  /// No description provided for @spokenLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken language'**
+  String get spokenLanguage;
+
+  /// No description provided for @langDarija.
+  ///
+  /// In en, this message translates to:
+  /// **'Moroccan Darija (experimental)'**
+  String get langDarija;
+
+  /// No description provided for @langMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed languages (experimental)'**
+  String get langMixed;
+
+  /// No description provided for @experimentalSttNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental: Whisper has no dedicated Darija model and code-switching is hard for it. Always check the transcript.'**
+  String get experimentalSttNote;
+
+  /// No description provided for @speechModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech model'**
+  String get speechModel;
+
+  /// No description provided for @modelTiny.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiny · fastest'**
+  String get modelTiny;
+
+  /// No description provided for @modelBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Base · more accurate'**
+  String get modelBase;
+
+  /// No description provided for @modelSizeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB download · about {ram} MB of memory while transcribing'**
+  String modelSizeInfo(int size, int ram);
+
+  /// No description provided for @modelStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Model storage'**
+  String get modelStorage;
+
+  /// No description provided for @storageUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB used on this device'**
+  String storageUsed(int size);
+
+  /// No description provided for @modelInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get modelInstalled;
+
+  /// No description provided for @modelNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded'**
+  String get modelNotInstalled;
+
+  /// No description provided for @modelPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused at {percent}%'**
+  String modelPartial(int percent);
+
+  /// No description provided for @modelDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String modelDownloading(int percent);
+
+  /// No description provided for @modelVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying integrity…'**
+  String get modelVerifying;
+
+  /// No description provided for @modelInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get modelInUse;
+
+  /// No description provided for @useModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get useModel;
+
+  /// No description provided for @resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// No description provided for @verifyModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verifyModel;
+
+  /// No description provided for @redownloadModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-download'**
+  String get redownloadModel;
+
+  /// No description provided for @modelVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Model verified.'**
+  String get modelVerified;
+
+  /// No description provided for @modelCorrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'The model file was damaged and has been removed. Download it again.'**
+  String get modelCorrupt;
+
+  /// No description provided for @modelErrNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Download interrupted. Check your connection and tap Resume.'**
+  String get modelErrNetwork;
+
+  /// No description provided for @modelErrStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free storage. Free up space and try again.'**
+  String get modelErrStorage;
+
+  /// No description provided for @modelErrIntegrity.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed the integrity check and was discarded. Try again.'**
+  String get modelErrIntegrity;
+
+  /// No description provided for @modelErrUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Try again.'**
+  String get modelErrUnknown;
+
+  /// No description provided for @deleteModelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the Whisper {model} model? You can download it again later.'**
+  String deleteModelConfirm(String model);
+
+  /// No description provided for @manualFallbackNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can always type instead of speaking.'**
+  String get manualFallbackNote;
+
+  /// No description provided for @sttDeviceUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This device can\'t run on-device transcription.'**
+  String get sttDeviceUnsupported;
+
+  /// No description provided for @statusTranscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript ready'**
+  String get statusTranscribed;
+
+  /// No description provided for @selectModelFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Download a speech model to transcribe offline.'**
+  String get selectModelFirst;
+
+  /// No description provided for @openSourceLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get openSourceLicenses;
 }
 
 class _AppLocalizationsDelegate

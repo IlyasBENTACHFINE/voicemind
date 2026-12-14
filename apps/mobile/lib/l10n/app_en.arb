@@ -369,5 +369,128 @@
   "moreTitle": "More",
   "premium": "Go Pro",
   "untitled": "Untitled",
-  "eventNeedsDate": "Add a date to this event before saving."
+  "eventNeedsDate": "Add a date to this event before saving.",
+  "procLoadingModel": "Loading speech model",
+  "procTranscribingAudio": "Transcribing audio",
+  "procOrganizingThoughts": "Organizing your thoughts",
+  "transcriptReviewTitle": "Check your transcript",
+  "transcriptReviewBody": "Transcribed on this device — nothing was uploaded. Fix any mistakes, then organize.",
+  "transcriptMeta": "Whisper {model} · {seconds} s",
+  "@transcriptMeta": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "recordAgain": "Record again",
+  "typeInstead": "Type it instead",
+  "sttModelMissing": "The offline speech model isn't installed yet. Download it once ({size} MB) to transcribe on this device, or type what you said.",
+  "@sttModelMissing": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "sttSilence": "We didn't hear any speech in this recording. Try again closer to the microphone, or type what you said.",
+  "sttEmptyAudio": "This recording is empty or unreadable. Record again or type what you said.",
+  "sttUnsupported": "On-device transcription isn't supported on this device. Type what you said instead.",
+  "sttFailed": "On-device transcription failed. Your recording is kept — retry or type what you said.",
+  "downloadModel": "Download model",
+  "download": "Download",
+  "modelDownloadTitle": "Download speech model?",
+  "modelDownloadBody": "VoiceMind will download the multilingual Whisper {model} model ({size} MB) from Hugging Face, where the whisper.cpp project publishes it. It is stored only on this device and lets you transcribe without internet. Your recordings are never uploaded for on-device transcription. Wi-Fi is recommended.",
+  "@modelDownloadBody": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptionSettings": "Transcription",
+  "transcriptionSettingsSubtitle": "On-device or cloud, language, speech models",
+  "engineOffline": "On this device (offline)",
+  "engineOfflineBody": "Private: audio never leaves your phone. Works in airplane mode once a model is downloaded.",
+  "engineCloud": "Cloud",
+  "engineCloudBody": "Audio is sent to VoiceMind's server for transcription. Needs an account and a connection.",
+  "engineCloudUnavailable": "Not available in this build (no server configured).",
+  "autoDetectLanguage": "Automatic language detection",
+  "autoDetectLanguageBody": "Whisper detects the language of each recording.",
+  "spokenLanguage": "Spoken language",
+  "langDarija": "Moroccan Darija (experimental)",
+  "langMixed": "Mixed languages (experimental)",
+  "experimentalSttNote": "Experimental: Whisper has no dedicated Darija model and code-switching is hard for it. Always check the transcript.",
+  "speechModel": "Speech model",
+  "modelTiny": "Tiny · fastest",
+  "modelBase": "Base · more accurate",
+  "modelSizeInfo": "{size} MB download · about {ram} MB of memory while transcribing",
+  "@modelSizeInfo": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      },
+      "ram": {
+        "type": "int"
+      }
+    }
+  },
+  "modelStorage": "Model storage",
+  "storageUsed": "{size} MB used on this device",
+  "@storageUsed": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "modelInstalled": "Installed",
+  "modelNotInstalled": "Not downloaded",
+  "modelPartial": "Paused at {percent}%",
+  "@modelPartial": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "modelDownloading": "Downloading… {percent}%",
+  "@modelDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "modelVerifying": "Verifying integrity…",
+  "modelInUse": "In use",
+  "useModel": "Use",
+  "resume": "Resume",
+  "verifyModel": "Verify",
+  "redownloadModel": "Re-download",
+  "modelVerified": "Model verified.",
+  "modelCorrupt": "The model file was damaged and has been removed. Download it again.",
+  "modelErrNetwork": "Download interrupted. Check your connection and tap Resume.",
+  "modelErrStorage": "Not enough free storage. Free up space and try again.",
+  "modelErrIntegrity": "The download failed the integrity check and was discarded. Try again.",
+  "modelErrUnknown": "Download failed. Try again.",
+  "deleteModelConfirm": "Delete the Whisper {model} model? You can download it again later.",
+  "@deleteModelConfirm": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "manualFallbackNote": "You can always type instead of speaking.",
+  "sttDeviceUnsupported": "This device can't run on-device transcription.",
+  "statusTranscribed": "Transcript ready",
+  "selectModelFirst": "Download a speech model to transcribe offline.",
+  "openSourceLicenses": "Open-source licenses"
 }

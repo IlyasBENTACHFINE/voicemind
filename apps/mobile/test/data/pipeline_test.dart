@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -16,6 +17,11 @@ import 'package:voicemind/features/reminders/data/reminder_repository.dart';
 import 'package:voicemind/features/shopping/data/shopping_repository.dart';
 import 'package:voicemind/features/tasks/data/task_repository.dart';
 
+import 'package:voicemind/features/transcription/data/offline_transcription_service.dart';
+import 'package:voicemind/features/transcription/data/transcription_providers.dart';
+import 'package:voicemind/features/transcription/domain/transcription_models.dart';
+
+import '../helpers/stt_fakes.dart';
 import '../helpers/test_env.dart';
 
 class FakeCloud implements CloudAiClient {
@@ -361,5 +367,185 @@ void main() {
         expect(n.scheduled, hasLength(1));
       },
     );
+  });
+
+  group('on-device transcription (whisper engine faked here; real engine '
+      'in test/native)', () {
+    late FakeWhisperEngine engine;
+
+    Future<CaptureProcessor> onDevice({
+      TranscriptionEngine pref = TranscriptionEngine.offline,
+      Set<WhisperModelSpec> installed = const {WhisperModelSpec.tiny},
+      SpeechLanguage language = SpeechLanguage.auto,
+    }) async {
+      final models = Directory('${tmp.path}/m')..createSync();
+      final stt = OfflineTranscriptionService(
+        store: await fakeStore(models, installed: installed),
+        engine: engine,
+        tempDir: () async => tmp,
+        platformSupported: () => true,
+      );
+      return CaptureProcessor(
+        captures: captures,
+        cloud: cloud,
+        offline: stt,
+        sttPrefs: () => SttPrefs(
+          engine: pref,
+          model: WhisperModelSpec.tiny,
+          language: language,
+          cloudAvailable: cloud.isAvailable,
+        ),
+        isOnline: () => online,
+        retainAudio: () => retain,
+        now: refNow,
+        locale: () => 'en',
+      );
+    }
+
+    Future<String> wavCapture() async {
+      final f = speechLikeWav('${tmp.path}/c.wav');
+      return captures.create(
+        inputType: 'voice',
+        timezone: kZone,
+        audioPath: f.path,
+        durationMs: 4000,
+      );
+    }
+
+    setUp(() => engine = FakeWhisperEngine());
+
+    test('airplane mode, no backend: record → local Whisper → editable '
+        'transcript → offline parser → review; no cloud call', () async {
+      cloud.available = false;
+      online = false;
+      final p = await onDevice();
+      final id = await wavCapture();
+
+      final first = await p.process(id).toList();
+      final stages = first.whereType<StageUpdate>().map((u) => u.stage);
+      expect(
+        stages,
+        containsAllInOrder([
+          ProcStage.preparing,
+          ProcStage.loadingModel,
+          ProcStage.transcribing,
+        ]),
+      );
+      final ready = first.last as TranscriptReadyUpdate;
+      expect(ready.transcript.text, contains('call Sarah'));
+      var c = (await captures.byId(id))!;
+      expect(c.status, CaptureStatus.transcribed);
+      expect(c.transcript, contains('call Sarah'));
+      expect(c.audioPath, isNull, reason: 'audio deleted after transcription');
+
+      // The user edits the transcript, then organizes.
+      final second = await p
+          .reprocessWithTranscript(
+            id,
+            '${ready.transcript.text} Also buy bread.',
+          )
+          .toList();
+      expect(second.last, isA<ReadyUpdate>());
+      expect((second.last as ReadyUpdate).source, ExtractionSource.localParser);
+      c = (await captures.byId(id))!;
+      expect(c.status, CaptureStatus.review);
+      expect(c.extractionJson, contains('shopping_list'));
+      expect(cloud.keys, isEmpty, reason: 'no external API call');
+      expect(engine.calls.single['language'], 'auto');
+    });
+
+    test('backend configured but user picked on-device and is offline: '
+        'parser runs locally instead of queueing', () async {
+      online = false;
+      final p = await onDevice();
+      final id = await wavCapture();
+      await p.process(id).drain<void>();
+      final out = await p
+          .reprocessWithTranscript(id, 'Buy milk and eggs')
+          .toList();
+      expect((out.last as ReadyUpdate).source, ExtractionSource.localParser);
+      expect(cloud.keys, isEmpty);
+    });
+
+    test('cloud preferred, no connection, model installed → on-device '
+        'fallback instead of queueing', () async {
+      online = false;
+      final p = await onDevice(pref: TranscriptionEngine.cloud);
+      final id = await wavCapture();
+      final out = await p.process(id).toList();
+      expect(out.last, isA<TranscriptReadyUpdate>());
+      expect(cloud.keys, isEmpty);
+    });
+
+    test(
+      'cloud preferred and online → existing cloud path untouched',
+      () async {
+        final p = await onDevice(pref: TranscriptionEngine.cloud);
+        final id = await voiceCapture();
+        final out = await p.process(id).toList();
+        expect(out.last, isA<ReadyUpdate>());
+        expect(engine.calls, isEmpty);
+        expect(cloud.keys, hasLength(2));
+      },
+    );
+
+    test('model not installed → SttProblemUpdate(modelMissing); audio kept '
+        'for a retry after download', () async {
+      cloud.available = false;
+      final p = await onDevice(installed: {});
+      final id = await wavCapture();
+      final out = await p.process(id).toList();
+      final last = out.last as SttProblemUpdate;
+      expect(last.kind, SttFailureKind.modelMissing);
+      expect(last.model, WhisperModelSpec.tiny);
+      final c = (await captures.byId(id))!;
+      expect(c.status, CaptureStatus.needsTranscript);
+      expect(c.audioPath, isNotNull);
+      expect(File(c.audioPath!).existsSync(), isTrue);
+    });
+
+    test(
+      'silent recording → silence problem, manual typing still works',
+      () async {
+        cloud.available = false;
+        final p = await onDevice();
+        final f = File('${tmp.path}/q.wav')
+          ..writeAsBytesSync(wavBytes(Uint8List(16000 * 4), rate: 16000));
+        final id = await captures.create(
+          inputType: 'voice',
+          timezone: kZone,
+          audioPath: f.path,
+          durationMs: 2000,
+        );
+        final out = await p.process(id).toList();
+        expect((out.last as SttProblemUpdate).kind, SttFailureKind.silence);
+        expect(engine.calls, isEmpty);
+        final typed = await p
+            .reprocessWithTranscript(id, 'Tomorrow at 9 call the bank')
+            .toList();
+        expect(typed.last, isA<ReadyUpdate>());
+      },
+    );
+
+    test('engine failure → failed status, recording kept', () async {
+      cloud.available = false;
+      engine.error = Exception('failed to process audio');
+      final p = await onDevice();
+      final id = await wavCapture();
+      final out = await p.process(id).toList();
+      expect((out.last as SttProblemUpdate).kind, SttFailureKind.failed);
+      final c = (await captures.byId(id))!;
+      expect(c.status, CaptureStatus.failed);
+      expect(c.audioPath, isNotNull);
+    });
+
+    test('audio retention on keeps the WAV after transcription', () async {
+      cloud.available = false;
+      retain = true;
+      final p = await onDevice();
+      final id = await wavCapture();
+      await p.process(id).drain<void>();
+      expect((await captures.byId(id))!.audioPath, isNotNull);
+    });
   });
 }

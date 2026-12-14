@@ -16,7 +16,7 @@ apps/website       Next.js 16 + Tailwind 4 landing page (EN/FR/AR, waitlist mode
 supabase/          migrations, Edge Functions (Deno), DB tests, eval dataset, seed
 docs/              architecture, api, product, deployment, security, legal (drafts), marketing
 branding/          logo SVGs and brand guidelines
-scripts/           DB test runner, eval dataset builder, brand asset generator, financial simulation
+scripts/           DB test runner, eval dataset builder, brand assets, financial simulation, Whisper model/host-lib tools
 .github/workflows  CI for mobile, backend, website and scripts
 ```
 
@@ -26,8 +26,15 @@ cd apps/mobile
 flutter pub get
 flutter run          # Demo mode: fully on-device, clearly labelled
 ```
-Demo mode stores everything locally (SQLite). Typed text is organized by the **basic offline parser (not AI)**.
-Voice recordings are saved, and you type a transcript for them, because cloud transcription needs a backend.
+Demo mode stores everything locally (SQLite). Text is organized by the **basic offline parser (not AI)**.
+
+**Offline speech-to-text:** voice is transcribed **on the device** with whisper.cpp (multilingual Whisper
+*tiny* or *base*). The first time, the app asks before downloading the model (75 or 141 MB from Hugging Face).
+After that it works in airplane mode: record → automatic transcript (editable) → offline parser → review →
+saved locally, with no account and no API call. Settings → Transcription controls the engine, automatic
+language detection, the language (EN/FR/AR/ES, Darija and mixed are experimental), the model and storage.
+Typing stays available as a fallback. Details: [docs/architecture/offline-transcription.md](docs/architecture/offline-transcription.md).
+
 Accounts and purchases show as unavailable. Nothing is faked.
 
 To connect a backend, see [docs/deployment/README.md](docs/deployment/README.md).
@@ -35,6 +42,7 @@ To connect a backend, see [docs/deployment/README.md](docs/deployment/README.md)
 ## Tests
 ```bash
 cd apps/mobile && flutter analyze && flutter test        # unit, data, widget, multilingual eval
+./scripts/build_whisper_host.sh && ./scripts/fetch_whisper_models.sh   # then run test/native (real whisper.cpp), see TESTING.md
 ./scripts/test_db.sh                                     # migrations + RLS/quota/billing (PostgreSQL 15+)
 cd supabase/functions && deno test --allow-env tests/    # Edge Functions
 cd apps/website && npm ci && npm test && npm run build   # website
@@ -45,6 +53,7 @@ Details and latest results: [TESTING.md](TESTING.md).
 | | |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | system design, AI pipeline, offline sync |
+| [docs/architecture/offline-transcription.md](docs/architecture/offline-transcription.md) | on-device Whisper: flow, models, errors, performance, **licenses** |
 | [SECURITY.md](SECURITY.md) | security and privacy model |
 | [TESTING.md](TESTING.md) | test strategy and results |
 | [ROADMAP.md](ROADMAP.md) / [PROGRESS.md](PROGRESS.md) | plan and verified status |

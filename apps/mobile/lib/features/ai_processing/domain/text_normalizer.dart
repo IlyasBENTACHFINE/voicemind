@@ -17,6 +17,7 @@ abstract final class TextNormalizer {
         .replaceAll('،', ',') // Arabic comma
         .replaceAll('؛', ';') // Arabic semicolon
         .replaceAll('؟', '?'); // Arabic question mark
+    s = _meridiem(s);
     final buf = StringBuffer();
     for (final c in s.runes) {
       // Arabic-Indic and Eastern Arabic-Indic digits → ASCII.
@@ -32,6 +33,21 @@ abstract final class TextNormalizer {
     }
     return buf.toString().replaceAll(_spaces, ' ').trim();
   }
+
+  // "5 p.m." (speech-to-text style) must not be cut at its dots by the
+  // sentence splitter. Keep one period only where a new sentence starts.
+  static final _meridiemBoundary = RegExp(
+    // Case-sensitive on purpose: only a capital (or Arabic) starts a sentence.
+    r'\b([aApP])\.\s?[mM]\.(?=\s+[A-Z\u0600-\u06FF]|\s*$)',
+  );
+  static final _meridiemInline = RegExp(
+    r'\b([ap])\.\s?m\.',
+    caseSensitive: false,
+  );
+
+  static String _meridiem(String s) => s
+      .replaceAllMapped(_meridiemBoundary, (m) => '${m[1]}m.')
+      .replaceAllMapped(_meridiemInline, (m) => '${m[1]}m');
 
   static const _foldMap = {
     'à': 'a',

@@ -978,4 +978,211 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventNeedsDate => 'Add a date to this event before saving.';
+
+  @override
+  String get procLoadingModel => 'Loading speech model';
+
+  @override
+  String get procTranscribingAudio => 'Transcribing audio';
+
+  @override
+  String get procOrganizingThoughts => 'Organizing your thoughts';
+
+  @override
+  String get transcriptReviewTitle => 'Check your transcript';
+
+  @override
+  String get transcriptReviewBody =>
+      'Transcribed on this device — nothing was uploaded. Fix any mistakes, then organize.';
+
+  @override
+  String transcriptMeta(String model, String seconds) {
+    return 'Whisper $model · $seconds s';
+  }
+
+  @override
+  String get recordAgain => 'Record again';
+
+  @override
+  String get typeInstead => 'Type it instead';
+
+  @override
+  String sttModelMissing(int size) {
+    return 'The offline speech model isn\'t installed yet. Download it once ($size MB) to transcribe on this device, or type what you said.';
+  }
+
+  @override
+  String get sttSilence =>
+      'We didn\'t hear any speech in this recording. Try again closer to the microphone, or type what you said.';
+
+  @override
+  String get sttEmptyAudio =>
+      'This recording is empty or unreadable. Record again or type what you said.';
+
+  @override
+  String get sttUnsupported =>
+      'On-device transcription isn\'t supported on this device. Type what you said instead.';
+
+  @override
+  String get sttFailed =>
+      'On-device transcription failed. Your recording is kept — retry or type what you said.';
+
+  @override
+  String get downloadModel => 'Download model';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get modelDownloadTitle => 'Download speech model?';
+
+  @override
+  String modelDownloadBody(String model, int size) {
+    return 'VoiceMind will download the multilingual Whisper $model model ($size MB) from Hugging Face, where the whisper.cpp project publishes it. It is stored only on this device and lets you transcribe without internet. Your recordings are never uploaded for on-device transcription. Wi-Fi is recommended.';
+  }
+
+  @override
+  String get transcriptionSettings => 'Transcription';
+
+  @override
+  String get transcriptionSettingsSubtitle =>
+      'On-device or cloud, language, speech models';
+
+  @override
+  String get engineOffline => 'On this device (offline)';
+
+  @override
+  String get engineOfflineBody =>
+      'Private: audio never leaves your phone. Works in airplane mode once a model is downloaded.';
+
+  @override
+  String get engineCloud => 'Cloud';
+
+  @override
+  String get engineCloudBody =>
+      'Audio is sent to VoiceMind\'s server for transcription. Needs an account and a connection.';
+
+  @override
+  String get engineCloudUnavailable =>
+      'Not available in this build (no server configured).';
+
+  @override
+  String get autoDetectLanguage => 'Automatic language detection';
+
+  @override
+  String get autoDetectLanguageBody =>
+      'Whisper detects the language of each recording.';
+
+  @override
+  String get spokenLanguage => 'Spoken language';
+
+  @override
+  String get langDarija => 'Moroccan Darija (experimental)';
+
+  @override
+  String get langMixed => 'Mixed languages (experimental)';
+
+  @override
+  String get experimentalSttNote =>
+      'Experimental: Whisper has no dedicated Darija model and code-switching is hard for it. Always check the transcript.';
+
+  @override
+  String get speechModel => 'Speech model';
+
+  @override
+  String get modelTiny => 'Tiny · fastest';
+
+  @override
+  String get modelBase => 'Base · more accurate';
+
+  @override
+  String modelSizeInfo(int size, int ram) {
+    return '$size MB download · about $ram MB of memory while transcribing';
+  }
+
+  @override
+  String get modelStorage => 'Model storage';
+
+  @override
+  String storageUsed(int size) {
+    return '$size MB used on this device';
+  }
+
+  @override
+  String get modelInstalled => 'Installed';
+
+  @override
+  String get modelNotInstalled => 'Not downloaded';
+
+  @override
+  String modelPartial(int percent) {
+    return 'Paused at $percent%';
+  }
+
+  @override
+  String modelDownloading(int percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String get modelVerifying => 'Verifying integrity…';
+
+  @override
+  String get modelInUse => 'In use';
+
+  @override
+  String get useModel => 'Use';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get verifyModel => 'Verify';
+
+  @override
+  String get redownloadModel => 'Re-download';
+
+  @override
+  String get modelVerified => 'Model verified.';
+
+  @override
+  String get modelCorrupt =>
+      'The model file was damaged and has been removed. Download it again.';
+
+  @override
+  String get modelErrNetwork =>
+      'Download interrupted. Check your connection and tap Resume.';
+
+  @override
+  String get modelErrStorage =>
+      'Not enough free storage. Free up space and try again.';
+
+  @override
+  String get modelErrIntegrity =>
+      'The download failed the integrity check and was discarded. Try again.';
+
+  @override
+  String get modelErrUnknown => 'Download failed. Try again.';
+
+  @override
+  String deleteModelConfirm(String model) {
+    return 'Delete the Whisper $model model? You can download it again later.';
+  }
+
+  @override
+  String get manualFallbackNote => 'You can always type instead of speaking.';
+
+  @override
+  String get sttDeviceUnsupported =>
+      'This device can\'t run on-device transcription.';
+
+  @override
+  String get statusTranscribed => 'Transcript ready';
+
+  @override
+  String get selectModelFirst =>
+      'Download a speech model to transcribe offline.';
+
+  @override
+  String get openSourceLicenses => 'Open-source licenses';
 }

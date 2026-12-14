@@ -14,6 +14,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/widgets/common.dart';
 import '../../subscriptions/data/entitlement_repository.dart';
+import '../../transcription/data/transcription_providers.dart';
+import '../../transcription/domain/transcription_models.dart';
+import '../../transcription/presentation/model_download.dart';
 import '../data/capture_processor.dart';
 import '../domain/extraction_models.dart';
 
@@ -32,11 +35,25 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
   ProcessingUpdate? _terminal;
   final _transcript = TextEditingController();
 
+  /// Set once the on-device path is taken; switches the stage labels to
+  /// loading model → transcribing → organizing → ready.
+  bool _onDevice = false;
+
+  /// Shown above the manual text field when the user chose to type.
+  String? _manualReason;
+
   @override
   void initState() {
     super.initState();
+    _onDevice =
+        ref.read(sttPrefsProvider).engine == TranscriptionEngine.offline;
     _listen(ref.read(captureProcessorProvider).process(widget.captureId));
   }
+
+  void _typeInstead(String reason) => setState(() {
+    _manualReason = reason;
+    _terminal = const NeedsTranscriptUpdate();
+  });
 
   void _listen(Stream<ProcessingUpdate> s) {
     _sub?.cancel();
@@ -50,8 +67,16 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
       switch (u) {
         case StageUpdate(:final stage, :final progress):
           setState(() {
+            if (stage == ProcStage.loadingModel) _onDevice = true;
             _stage = stage;
             _progress = progress;
+          });
+        case TranscriptReadyUpdate(:final transcript):
+          Haptics.light();
+          _transcript.text = transcript.text;
+          setState(() {
+            _onDevice = true;
+            _terminal = u;
           });
         case ReadyUpdate(:final source):
           Haptics.success();
@@ -79,13 +104,27 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final stages = [
-      (ProcStage.preparing, l.procPreparing),
-      (ProcStage.transcribing, l.procTranscribing),
-      (ProcStage.understanding, l.procUnderstanding),
-      (ProcStage.organizing, l.procOrganizing),
-      (ProcStage.ready, l.procReady),
-    ];
+    // Each row lists the pipeline stages it represents.
+    final stages = _onDevice
+        ? [
+            (
+              const {ProcStage.preparing, ProcStage.loadingModel},
+              l.procLoadingModel,
+            ),
+            (const {ProcStage.transcribing}, l.procTranscribingAudio),
+            (
+              const {ProcStage.understanding, ProcStage.organizing},
+              l.procOrganizingThoughts,
+            ),
+            (const {ProcStage.ready}, l.procReady),
+          ]
+        : [
+            (const {ProcStage.preparing}, l.procPreparing),
+            (const {ProcStage.transcribing}, l.procTranscribing),
+            (const {ProcStage.understanding}, l.procUnderstanding),
+            (const {ProcStage.organizing}, l.procOrganizing),
+            (const {ProcStage.ready}, l.procReady),
+          ];
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -107,14 +146,18 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
     );
   }
 
-  Widget _stagesView(List<(ProcStage, String)> stages) {
+  Widget _stagesView(List<(Set<ProcStage>, String)> stages) {
     final t = Theme.of(context).textTheme;
+    bool active(Set<ProcStage> r) => r.contains(_stage);
+    bool done(Set<ProcStage> r) =>
+        _stage == ProcStage.ready || r.every((x) => x.index < _stage.index);
+    bool pending(Set<ProcStage> r) => r.every((x) => x.index > _stage.index);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         for (final s in stages)
           Semantics(
-            liveRegion: s.$1 == _stage,
+            liveRegion: active(s.$1),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(
@@ -122,13 +165,12 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
                   SizedBox(
                     width: 28,
                     height: 28,
-                    child:
-                        s.$1.index < _stage.index || _stage == ProcStage.ready
+                    child: done(s.$1)
                         ? const Icon(
                             Icons.check_circle_rounded,
                             color: AppColors.accent,
                           )
-                        : s.$1 == _stage
+                        : active(s.$1)
                         ? CircularProgressIndicator(
                             strokeWidth: 3,
                             value: _progress,
@@ -141,13 +183,13 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
-                      s.$1 == ProcStage.transcribing &&
-                              s.$1 == _stage &&
+                      s.$1.contains(ProcStage.transcribing) &&
+                              _stage == ProcStage.transcribing &&
                               _progress != null
                           ? '${s.$2} · ${(_progress! * 100).round()}%'
                           : s.$2,
                       style: t.titleMedium?.copyWith(
-                        color: s.$1.index > _stage.index
+                        color: pending(s.$1)
                             ? Theme.of(context).colorScheme.onSurfaceVariant
                             : null,
                       ),
@@ -176,7 +218,7 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
             ),
             const SizedBox(height: Space.lg),
             Text(
-              l.procNeedsTranscript,
+              _manualReason ?? l.procNeedsTranscript,
               textAlign: TextAlign.center,
               style: t.bodyMedium,
             ),
@@ -203,6 +245,10 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
             ),
           ],
         );
+      case TranscriptReadyUpdate(:final transcript):
+        return _transcriptView(transcript);
+      case SttProblemUpdate(:final kind, :final model):
+        return _sttProblemView(kind, model);
       case QueuedUpdate():
         return EmptyState(
           icon: Icons.cloud_queue_rounded,
@@ -242,6 +288,150 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
         return const SizedBox.shrink();
     }
   }
+}
+
+extension on _ProcessingScreenState {
+  Widget _transcriptView(OfflineTranscript tr) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final processor = ref.read(captureProcessorProvider);
+    final lang = ref.read(sttPrefsProvider).language;
+    return ListView(
+      children: [
+        const Icon(
+          Icons.record_voice_over_outlined,
+          size: 44,
+          color: AppColors.primary,
+        ),
+        const SizedBox(height: Space.md),
+        Text(
+          l.transcriptReviewTitle,
+          textAlign: TextAlign.center,
+          style: t.titleLarge,
+        ),
+        const SizedBox(height: Space.sm),
+        Text(
+          l.transcriptReviewBody,
+          textAlign: TextAlign.center,
+          style: t.bodyMedium,
+        ),
+        const SizedBox(height: Space.lg),
+        TextField(
+          key: const Key('transcriptField'),
+          controller: _transcript,
+          minLines: 4,
+          maxLines: 10,
+          textDirection: _directionFor(_transcript.text),
+          decoration: InputDecoration(hintText: l.manualHint),
+        ),
+        const SizedBox(height: Space.sm),
+        Text(
+          l.transcriptMeta(
+            tr.model.id,
+            (tr.elapsed.inMilliseconds / 1000).toStringAsFixed(1),
+          ),
+          style: t.bodySmall,
+        ),
+        if (lang.isExperimental) ...[
+          const SizedBox(height: Space.sm),
+          Text(
+            l.experimentalSttNote,
+            style: t.bodySmall?.copyWith(color: AppColors.warning),
+          ),
+        ],
+        const SizedBox(height: Space.lg),
+        FilledButton.icon(
+          onPressed: () {
+            if (_transcript.text.trim().isEmpty) return;
+            _listen(
+              processor.reprocessWithTranscript(
+                widget.captureId,
+                _transcript.text,
+              ),
+            );
+          },
+          icon: const Icon(Icons.auto_awesome_rounded),
+          label: Text(l.organize),
+        ),
+        TextButton.icon(
+          onPressed: () => context.pushReplacement(Routes.record),
+          icon: const Icon(Icons.mic_rounded),
+          label: Text(l.recordAgain),
+        ),
+      ],
+    );
+  }
+
+  Widget _sttProblemView(SttFailureKind kind, WhisperModelSpec model) {
+    final l = context.l10n;
+    final processor = ref.read(captureProcessorProvider);
+    final message = switch (kind) {
+      SttFailureKind.modelMissing => l.sttModelMissing(model.sizeMb),
+      SttFailureKind.silence => l.sttSilence,
+      SttFailureKind.emptyAudio => l.sttEmptyAudio,
+      SttFailureKind.unsupportedDevice => l.sttUnsupported,
+      SttFailureKind.failed => l.sttFailed,
+    };
+    final icon = switch (kind) {
+      SttFailureKind.modelMissing => Icons.download_for_offline_outlined,
+      SttFailureKind.silence => Icons.hearing_disabled_rounded,
+      SttFailureKind.emptyAudio => Icons.mic_off_rounded,
+      SttFailureKind.unsupportedDevice => Icons.phonelink_erase_rounded,
+      SttFailureKind.failed => Icons.error_outline_rounded,
+    };
+    final busy = ref.watch(modelInstallProvider)[model]?.isBusy ?? false;
+    return ListView(
+      children: [
+        const SizedBox(height: Space.xl),
+        Icon(icon, size: 48, color: AppColors.primary),
+        const SizedBox(height: Space.lg),
+        Text(message, textAlign: TextAlign.center),
+        const SizedBox(height: Space.xl),
+        if (kind == SttFailureKind.modelMissing) ...[
+          if (busy)
+            ModelProgress(model: model)
+          else
+            FilledButton.icon(
+              onPressed: () async {
+                final ok = await confirmAndDownloadModel(context, ref, model);
+                if (ok && mounted) {
+                  _listen(processor.process(widget.captureId));
+                }
+              },
+              icon: const Icon(Icons.download_rounded),
+              label: Text(l.downloadModel),
+            ),
+        ],
+        if (kind == SttFailureKind.failed)
+          FilledButton.icon(
+            onPressed: () => _listen(processor.process(widget.captureId)),
+            icon: const Icon(Icons.refresh_rounded),
+            label: Text(l.retry),
+          ),
+        if (kind == SttFailureKind.silence || kind == SttFailureKind.emptyAudio)
+          FilledButton.icon(
+            onPressed: () => context.pushReplacement(Routes.record),
+            icon: const Icon(Icons.mic_rounded),
+            label: Text(l.recordAgain),
+          ),
+        const SizedBox(height: Space.sm),
+        OutlinedButton.icon(
+          onPressed: () => _typeInstead(l.manualFallbackNote),
+          icon: const Icon(Icons.keyboard_rounded),
+          label: Text(l.typeInstead),
+        ),
+        TextButton(
+          onPressed: () => context.push(Routes.transcriptionSettings),
+          child: Text(l.transcriptionSettings),
+        ),
+      ],
+    );
+  }
+
+  static TextDirection _directionFor(String s) =>
+      RegExp(r'^[^A-Za-z]*[\u0600-\u06FF]').hasMatch(s)
+      ? TextDirection.rtl
+      : TextDirection.ltr;
 }
 
 /// Exposed for tests: maps a source to its user-facing disclosure.

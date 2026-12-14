@@ -11,10 +11,20 @@ import '../../../core/database/app_database.dart';
 
 enum RecorderPhase { idle, recording, paused, stopped }
 
+/// Container/codec of a capture.
+enum CaptureAudioFormat {
+  /// AAC-LC in m4a: small uploads for cloud transcription.
+  aac,
+
+  /// 16 kHz mono 16-bit PCM WAV: exactly what whisper.cpp reads, so
+  /// on-device transcription needs no lossy decode step.
+  wavPcm16k,
+}
+
 /// Thin, testable abstraction over the platform recorder.
 abstract class AudioRecorderService {
   Future<bool> hasPermission({bool request = true});
-  Future<String> start();
+  Future<String> start({CaptureAudioFormat format = CaptureAudioFormat.aac});
   Future<void> pause();
   Future<void> resume();
   Future<String?> stop();
@@ -41,6 +51,18 @@ class PlatformAudioRecorderService implements AudioRecorderService {
 
   /// AAC-LC mono 16 kHz @ 32 kbps ≈ 240 KB/min: small uploads, good speech
   /// quality, and natively supported by Whisper-class transcription APIs.
+  /// 16 kHz mono PCM16 WAV ≈ 1.9 MB/min, deleted after transcription
+  /// unless the user enables audio retention.
+  static const wavConfig = RecordConfig(
+    encoder: AudioEncoder.wav,
+    sampleRate: 16000,
+    numChannels: 1,
+    autoGain: true,
+    noiseSuppress: true,
+    echoCancel: true,
+    audioInterruption: AudioInterruptionMode.pause,
+  );
+
   static const config = RecordConfig(
     encoder: AudioEncoder.aacLc,
     bitRate: 32000,
@@ -57,12 +79,15 @@ class PlatformAudioRecorderService implements AudioRecorderService {
       _recorder.hasPermission(request: request);
 
   @override
-  Future<String> start() async {
+  Future<String> start({
+    CaptureAudioFormat format = CaptureAudioFormat.aac,
+  }) async {
     final dir = await getApplicationSupportDirectory();
     final audioDir = Directory(p.join(dir.path, 'captures'));
     if (!await audioDir.exists()) await audioDir.create(recursive: true);
-    _path = p.join(audioDir.path, '${newId()}.m4a');
-    await _recorder.start(config, path: _path!);
+    final wav = format == CaptureAudioFormat.wavPcm16k;
+    _path = p.join(audioDir.path, '${newId()}.${wav ? 'wav' : 'm4a'}');
+    await _recorder.start(wav ? wavConfig : config, path: _path!);
     return _path!;
   }
 

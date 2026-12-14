@@ -11,6 +11,9 @@ abstract final class CaptureStatus {
   static const queued = 'queued';
   static const needsTranscript = 'needs_transcript';
   static const processing = 'processing';
+
+  /// Transcribed on-device; waiting for the user to check the transcript.
+  static const transcribed = 'transcribed';
   static const review = 'review';
   static const done = 'done';
   static const failed = 'failed';

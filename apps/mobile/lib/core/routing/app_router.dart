@@ -18,6 +18,7 @@ import '../../features/reminders/presentation/reminders_screen.dart';
 import '../../features/search/presentation/search_screen.dart';
 import '../../features/settings/presentation/more_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/transcription/presentation/transcription_settings_screen.dart';
 import '../../features/shopping/presentation/shopping_screens.dart';
 import '../../features/statistics/presentation/statistics_screen.dart';
 import '../../features/subscriptions/presentation/paywall_screen.dart';
@@ -43,6 +44,7 @@ abstract final class Routes {
   static const stats = '/stats';
   static const paywall = '/paywall';
   static const settings = '/settings';
+  static const transcriptionSettings = '/settings/transcription';
 
   static String process(String id) => '/process/$id';
   static String review(String id) => '/review/$id';
@@ -172,6 +174,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       r(Routes.stats, (_) => const StatisticsScreen()),
       r(Routes.paywall, (_) => const PaywallScreen(), modal: true),
       r(Routes.settings, (_) => const SettingsScreen()),
+      r(
+        Routes.transcriptionSettings,
+        (_) => const TranscriptionSettingsScreen(),
+      ),
     ],
   );
 });

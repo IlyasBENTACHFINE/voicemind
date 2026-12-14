@@ -17,7 +17,9 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.voicemind.app"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // whisper_ggml compiles whisper.cpp with NDK 29; Gradle requires the app
+    // to use the highest NDK any plugin asks for.
+    ndkVersion = "29.0.13113456"
 
     compileOptions {
         // Required by flutter_local_notifications (java.time on older APIs).

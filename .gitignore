@@ -35,3 +35,9 @@ supabase/.temp
 
 # Python
 __pycache__/
+
+# On-device speech models and host builds (never commit model binaries)
+apps/mobile/.whisper-models/
+apps/mobile/.whisper-host/
+*.ggml
+ggml-*.bin

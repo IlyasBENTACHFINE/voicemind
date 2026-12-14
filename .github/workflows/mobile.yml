@@ -40,6 +40,35 @@ jobs:
           path: apps/mobile/build/eval_report.json
           if-no-files-found: ignore
 
+  offline-stt-native:
+    # Real whisper.cpp (the plugin's own sources, built for the runner) and
+    # real Whisper models: transcription + airplane-mode acceptance test.
+    needs: test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
+      - name: Cache Whisper models (verified by SHA-256 on every run)
+        uses: actions/cache@v4
+        with:
+          path: apps/mobile/.whisper-models
+          key: whisper-ggml-tiny-base-v1
+      - run: ../../scripts/fetch_whisper_models.sh
+      - run: CMAKE_GENERATOR=Ninja ../../scripts/build_whisper_host.sh
+      - name: Native transcription tests
+        run: |
+          LD_LIBRARY_PATH="$PWD/.whisper-host" \
+          VOICEMIND_WHISPER_MODELS="$PWD/.whisper-models" \
+          flutter test test/native --reporter expanded
+
   android-build:
     # Debug build only: release signing keys never live in CI by default.
     needs: test

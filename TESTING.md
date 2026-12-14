@@ -7,14 +7,16 @@ All results below were produced by actually running the commands in the developm
 |---|---|---|
 | Flutter static analysis | `cd apps/mobile && flutter analyze` | ✅ No issues |
 | Flutter formatting | `dart format --set-exit-if-changed lib test` | ✅ 0 changes |
-| Flutter tests | `flutter test` | ✅ 56 passed |
+| Flutter tests | `flutter test` | ✅ 114 passed, 9 skipped (native tests need the env below) |
+| On-device Whisper (real whisper.cpp + real models) | `LD_LIBRARY_PATH=… VOICEMIND_WHISPER_MODELS=… flutter test test/native` | ✅ 8 passed (+ keyword-recall report when `VOICEMIND_STT_EVAL_DIR` is set) |
 | Database (migrations, RLS, quotas, billing) | `./scripts/test_db.sh` | ✅ 2 suites, 51 assertions |
 | Edge Functions | `cd supabase/functions && deno test --allow-env tests/` | ✅ 23 passed; `deno lint`, `deno fmt --check`, `deno check` clean |
 | Website | `cd apps/website && npm test && npm run typecheck && npm run build` | ✅ 5 passed; typecheck clean; 22 static pages built |
 | Website visual smoke | Playwright screenshots of `/en` (light, desktop) and `/ar` (dark, mobile, RTL) | ✅ no console errors |
 | Scripts | `python3 scripts/financial_simulation.py`, `python3 scripts/build_eval_dataset.py` | ✅ run, self-checks pass |
 
-**Not executed** (not possible in this container): Android/iOS builds, runs on simulators or devices, real
+**Not executed** (not possible in this container): Android/iOS builds (no Xcode, no Android SDK; the on-device
+Whisper native build for iOS/Android is therefore untested), runs on simulators or devices, real
 Supabase/AI/RevenueCat/Firebase integrations, GitHub Actions workflows (written, not run), screen-reader audits.
 
 ## Flutter test layout (`apps/mobile/test`)
@@ -32,6 +34,49 @@ Supabase/AI/RevenueCat/Firebase integrations, GitHub Actions workflows (written,
   completion with subtasks, soft delete + dirty, reminder scheduling/snooze.
 - `widget/app_smoke_test.dart`: onboarding on fresh install, dashboard in demo mode, tasks tab, French and Arabic (RTL).
 - `eval/extraction_eval_test.dart`: multilingual evaluation (below).
+- `unit/pcm_audio_test.dart`: WAV decoding (8/16/24-bit, float, stereo, unfinished header), 44.1 kHz → 16 kHz
+  resampling (frequency preserved), silence/noise detection, trimming, canonical whisper.cpp format.
+- `unit/model_store_test.dart` (local HTTP server): download + progress, interruption → resume with `Range`,
+  server ignoring Range, corrupted download rejected, cancel keeps partial, tampered file caught by verify,
+  wrong size, delete/storage, import, network error, ENOSPC → insufficient storage, production catalog values.
+- `unit/offline_transcription_test.dart` (fake engine): conversion before inference, Darija/auto language
+  mapping, missing model, empty/unreadable audio, silence gated before inference, non-speech-only output,
+  unsupported platform / library load failure, engine errors, one inference at a time + idle release, thread
+  count, transcript cleanup, "by"→"buy" repair and its non-triggers.
+- `unit/speech_style_parsing_test.dart`: real Whisper outputs ("5 p.m.", "by milk") through cleanup + parser.
+- `data/pipeline_test.dart` → *on-device transcription*: airplane mode end to end with no cloud call; offline
+  user with a backend; cloud preferred but offline → on-device fallback; cloud path unchanged when online;
+  missing model keeps audio; silence → manual typing; engine failure; audio retention.
+- `widget/transcription_ui_test.dart`: settings defaults in a demo build, auto-detect off → languages, Darija
+  experimental note, model switch, download consent dialog, Arabic RTL, editable transcript → organize with the
+  edited text, missing-model and silence screens.
+- `native/offline_whisper_native_test.dart` (tag `native`): **real whisper.cpp, real models**. Skipped unless
+  configured (below).
+
+## Offline speech-to-text (real engine)
+```bash
+./scripts/build_whisper_host.sh          # builds the plugin's whisper.cpp for this machine → apps/mobile/.whisper-host
+./scripts/fetch_whisper_models.sh        # ggml-tiny.bin + ggml-base.bin, SHA-256 verified → apps/mobile/.whisper-models
+cd apps/mobile
+LD_LIBRARY_PATH=$PWD/.whisper-host VOICEMIND_WHISPER_MODELS=$PWD/.whisper-models flutter test test/native
+# optional accuracy report: VOICEMIND_STT_EVAL_DIR=/folder/with/<id>.wav+<id>.kw → build/stt_eval_report.json
+```
+Verified on Linux x86_64 only. On macOS, build the dylib the same way and pass `WHISPER_GGML_LIB=<path>`
+instead of `LD_LIBRARY_PATH` (not run here). Results from 2026-12-14 (4 vCPU, 3 threads):
+
+| Test | Model | Audio | Time | Transcript |
+|---|---|---|---|---|
+| **Acceptance** (airplane mode, network blocked) | tiny | 5.0 s EN | 1.07 s | "remind me to call Sarah tomorrow at 5 p.m. by Milk, Exyn Bread." → reminder *Call Sarah* 2026-12-15 17:00 + shopping list |
+| English | base | 5.0 s | 1.3 s | "Remind me to call Sarah tomorrow at 5 p.m. by milk, eggs and bread." |
+| French, fixed language | tiny | 4.2 s | 0.55 s | "De ma dizure rendez-vous chez le dentiste. Achaitez du pain et du lès." |
+| French, auto-detected (p = 0.74) | base | 4.2 s | 2.2 s | "Demain à 10h, rendez-vous chez le dentiste. Heter du pain et du laisse." |
+| Spanish | tiny | 4.3 s | 0.52 s | "…con el equipo, comprarle cheipan." |
+| Arabic (eSpeak robotic voice) | base | 8.1 s | 1.9 s | Arabic script returned; words mostly wrong (robotic voice) |
+| Silence (3 s) | tiny | | 0 s | rejected before inference |
+
+Fixtures are synthetic voices with clear licenses (`test/fixtures/speech/README.md`). Keyword recall on 10
+additional neural-TTS sentences is in docs/architecture/offline-transcription.md. It is not an accuracy benchmark,
+and there's no Darija or mixed-language speech yet.
 
 ## Multilingual extraction evaluation
 Dataset: `supabase/tests/eval/extraction_cases.json` (120 cases: EN 44, FR 26, AR 15, Darija 15, ES 10, mixed 10),
@@ -79,3 +124,9 @@ A deliberately broken assertion makes the runner exit non-zero (verified).
 - Note: the bundled `timezone` database places Africa/Casablanca at UTC+0 in December 2026, while current IANA
   rules say UTC+1. Tests derive expectations from the same database; the app uses the device-provided IANA name
   and the package data. Keep the `timezone` package updated.
+- Real Whisper output broke the parser: "5 p.m." was split into sentences at its dots ("Call Sarah p"). The parser
+  now normalizes a.m./p.m. (found by the airplane-mode acceptance test against the real engine).
+- Whisper writes "buy milk" as "by milk" (homophone), so the shopping list was missed. Speech transcripts now
+  repair a clause-initial "by" that introduces a list (never "by Friday", "by 5", "by the way").
+- Passing a closure that captured the service to `Isolate.run` failed ("object is unsendable"). The conversion
+  now runs from a top-level function.

@@ -976,4 +976,208 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get eventNeedsDate => 'أضف تاريخًا لهذا الحدث قبل الحفظ.';
+
+  @override
+  String get procLoadingModel => 'جارٍ تحميل نموذج الكلام';
+
+  @override
+  String get procTranscribingAudio => 'جارٍ تحويل الصوت إلى نص';
+
+  @override
+  String get procOrganizingThoughts => 'جارٍ تنظيم أفكارك';
+
+  @override
+  String get transcriptReviewTitle => 'راجع النص';
+
+  @override
+  String get transcriptReviewBody =>
+      'تم التحويل على هذا الجهاز ولم يُرفع أي شيء. صحّح الأخطاء ثم نظّم.';
+
+  @override
+  String transcriptMeta(String model, String seconds) {
+    return 'Whisper $model · $seconds ث';
+  }
+
+  @override
+  String get recordAgain => 'سجّل مرة أخرى';
+
+  @override
+  String get typeInstead => 'اكتبه بدلاً من ذلك';
+
+  @override
+  String sttModelMissing(int size) {
+    return 'نموذج الكلام دون اتصال غير مثبّت بعد. نزّله مرة واحدة ($size م.ب) للتحويل على هذا الجهاز، أو اكتب ما قلته.';
+  }
+
+  @override
+  String get sttSilence =>
+      'لم نسمع أي كلام في هذا التسجيل. حاول مجدداً بالقرب من الميكروفون، أو اكتب ما قلته.';
+
+  @override
+  String get sttEmptyAudio =>
+      'هذا التسجيل فارغ أو غير قابل للقراءة. سجّل مرة أخرى أو اكتب ما قلته.';
+
+  @override
+  String get sttUnsupported =>
+      'التحويل على الجهاز غير مدعوم على هذا الجهاز. اكتب ما قلته بدلاً من ذلك.';
+
+  @override
+  String get sttFailed =>
+      'فشل التحويل على الجهاز. تم الاحتفاظ بتسجيلك — أعد المحاولة أو اكتب ما قلته.';
+
+  @override
+  String get downloadModel => 'تنزيل النموذج';
+
+  @override
+  String get download => 'تنزيل';
+
+  @override
+  String get modelDownloadTitle => 'تنزيل نموذج الكلام؟';
+
+  @override
+  String modelDownloadBody(String model, int size) {
+    return 'سيقوم VoiceMind بتنزيل نموذج Whisper $model متعدد اللغات ($size م.ب) من Hugging Face حيث ينشره مشروع whisper.cpp. يُخزَّن على هذا الجهاز فقط ويتيح التحويل دون إنترنت. لا تُرفع تسجيلاتك أبداً عند التحويل على الجهاز. يُنصح باستخدام Wi-Fi.';
+  }
+
+  @override
+  String get transcriptionSettings => 'تحويل الصوت إلى نص';
+
+  @override
+  String get transcriptionSettingsSubtitle =>
+      'على الجهاز أو السحابة، اللغة، نماذج الكلام';
+
+  @override
+  String get engineOffline => 'على هذا الجهاز (دون اتصال)';
+
+  @override
+  String get engineOfflineBody =>
+      'خاص: لا يغادر الصوت هاتفك أبداً. يعمل في وضع الطيران بعد تنزيل نموذج.';
+
+  @override
+  String get engineCloud => 'السحابة';
+
+  @override
+  String get engineCloudBody =>
+      'يُرسل الصوت إلى خادم VoiceMind للتحويل. يتطلب حساباً واتصالاً.';
+
+  @override
+  String get engineCloudUnavailable =>
+      'غير متاح في هذا الإصدار (لا يوجد خادم مُعدّ).';
+
+  @override
+  String get autoDetectLanguage => 'الكشف التلقائي عن اللغة';
+
+  @override
+  String get autoDetectLanguageBody => 'يكتشف Whisper لغة كل تسجيل.';
+
+  @override
+  String get spokenLanguage => 'اللغة المنطوقة';
+
+  @override
+  String get langDarija => 'الدارجة المغربية (تجريبي)';
+
+  @override
+  String get langMixed => 'لغات مختلطة (تجريبي)';
+
+  @override
+  String get experimentalSttNote =>
+      'تجريبي: لا يملك Whisper نموذجاً مخصصاً للدارجة ويصعب عليه خلط اللغات. راجع النص دائماً.';
+
+  @override
+  String get speechModel => 'نموذج الكلام';
+
+  @override
+  String get modelTiny => 'Tiny · الأسرع';
+
+  @override
+  String get modelBase => 'Base · أدق';
+
+  @override
+  String modelSizeInfo(int size, int ram) {
+    return 'تنزيل $size م.ب · حوالي $ram م.ب من الذاكرة أثناء التحويل';
+  }
+
+  @override
+  String get modelStorage => 'تخزين النماذج';
+
+  @override
+  String storageUsed(int size) {
+    return '$size م.ب مستخدمة على هذا الجهاز';
+  }
+
+  @override
+  String get modelInstalled => 'مثبّت';
+
+  @override
+  String get modelNotInstalled => 'غير مُنزّل';
+
+  @override
+  String modelPartial(int percent) {
+    return 'متوقف عند $percent٪';
+  }
+
+  @override
+  String modelDownloading(int percent) {
+    return 'جارٍ التنزيل… $percent٪';
+  }
+
+  @override
+  String get modelVerifying => 'جارٍ التحقق من السلامة…';
+
+  @override
+  String get modelInUse => 'قيد الاستخدام';
+
+  @override
+  String get useModel => 'استخدام';
+
+  @override
+  String get resume => 'استئناف';
+
+  @override
+  String get verifyModel => 'تحقق';
+
+  @override
+  String get redownloadModel => 'إعادة التنزيل';
+
+  @override
+  String get modelVerified => 'تم التحقق من النموذج.';
+
+  @override
+  String get modelCorrupt =>
+      'كان ملف النموذج تالفاً وتمت إزالته. نزّله مرة أخرى.';
+
+  @override
+  String get modelErrNetwork => 'انقطع التنزيل. تحقق من اتصالك واضغط استئناف.';
+
+  @override
+  String get modelErrStorage =>
+      'لا توجد مساحة تخزين كافية. أفرغ بعض المساحة وحاول مجدداً.';
+
+  @override
+  String get modelErrIntegrity =>
+      'فشل التنزيل في فحص السلامة وتم تجاهله. حاول مجدداً.';
+
+  @override
+  String get modelErrUnknown => 'فشل التنزيل. حاول مجدداً.';
+
+  @override
+  String deleteModelConfirm(String model) {
+    return 'حذف نموذج Whisper $model؟ يمكنك تنزيله مرة أخرى لاحقاً.';
+  }
+
+  @override
+  String get manualFallbackNote => 'يمكنك دائماً الكتابة بدلاً من التحدث.';
+
+  @override
+  String get sttDeviceUnsupported =>
+      'لا يمكن لهذا الجهاز تشغيل التحويل على الجهاز.';
+
+  @override
+  String get statusTranscribed => 'النص جاهز';
+
+  @override
+  String get selectModelFirst => 'نزّل نموذج كلام للتحويل دون اتصال.';
+
+  @override
+  String get openSourceLicenses => 'تراخيص المصادر المفتوحة';
 }

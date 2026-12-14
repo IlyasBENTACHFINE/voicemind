@@ -18,6 +18,8 @@ import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/voice_widgets.dart';
 import '../../subscriptions/data/entitlement_repository.dart';
 import '../data/audio_recorder_service.dart';
+import '../../transcription/data/transcription_providers.dart';
+import '../../transcription/domain/transcription_models.dart';
 import '../data/capture_repository.dart';
 
 enum RecView {
@@ -77,7 +79,12 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       setState(() => _view = RecView.limitReached);
       return;
     }
-    if (config.hasBackend && !ref.read(settingsProvider).cloudNoticeAccepted) {
+    final stt = ref.read(sttPrefsProvider);
+    final onDevice = stt.engine == TranscriptionEngine.offline;
+    // The cloud notice is only relevant when audio will be uploaded.
+    if (config.hasBackend &&
+        !onDevice &&
+        !ref.read(settingsProvider).cloudNoticeAccepted) {
       final ok = await _showCloudNotice();
       if (!ok) {
         if (mounted) context.pop();
@@ -89,7 +96,11 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       return;
     }
     try {
-      _path = await _rec.start();
+      _path = await _rec.start(
+        format: onDevice
+            ? CaptureAudioFormat.wavPcm16k
+            : CaptureAudioFormat.aac,
+      );
     } catch (_) {
       if (mounted) setState(() => _view = RecView.permissionDenied);
       return;

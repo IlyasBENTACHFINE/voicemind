@@ -61,6 +61,11 @@ sequenceDiagram
   U->>A: edit / approve
   A->>A: commit (transaction) → tasks, events, reminders, notes, lists; schedule notifications
 ```
+- **On-device transcription** (default in builds without a backend, or when the user chooses it): the recording
+  is a 16 kHz PCM WAV, transcribed by whisper.cpp in a background isolate, then shown as an editable transcript
+  before the offline parser (or cloud extraction, if chosen and online) runs. No audio leaves the device.
+  If the user prefers cloud but is offline and a model is installed, the app falls back to on-device instead
+  of queueing. Full design: [docs/architecture/offline-transcription.md](docs/architecture/offline-transcription.md).
 - **Temporal interpretation** uses the recording timestamp and the user's IANA timezone, never "now" at processing time.
   The offline parser does calendar-field arithmetic in `TZDateTime` (DST-safe). The server gives the model an explicit
   date table to avoid weekday arithmetic errors.

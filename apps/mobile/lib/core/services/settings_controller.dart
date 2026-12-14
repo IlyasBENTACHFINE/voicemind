@@ -16,6 +16,9 @@ class AppSettings {
     this.cloudNoticeAccepted = false,
     this.lastSyncAt,
     this.demoProOverride = false,
+    this.sttEngine,
+    this.sttModel = 'tiny',
+    this.sttLanguage = 'auto',
   });
 
   final ThemeMode themeMode;
@@ -32,6 +35,15 @@ class AppSettings {
   /// Never honored when a backend is configured (server is authoritative).
   final bool demoProOverride;
 
+  /// Speech-to-text engine name (`offline` | `cloud`); null = build default.
+  final String? sttEngine;
+
+  /// Whisper model id for on-device transcription (`tiny` | `base`).
+  final String sttModel;
+
+  /// SpeechLanguage name; `auto` = automatic language detection.
+  final String sttLanguage;
+
   Locale? get locale => localeCode == null ? null : Locale(localeCode!);
 
   AppSettings copyWith({
@@ -45,6 +57,9 @@ class AppSettings {
     bool? cloudNoticeAccepted,
     DateTime? Function()? lastSyncAt,
     bool? demoProOverride,
+    String? Function()? sttEngine,
+    String? sttModel,
+    String? sttLanguage,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     localeCode: localeCode != null ? localeCode() : this.localeCode,
@@ -56,6 +71,9 @@ class AppSettings {
     cloudNoticeAccepted: cloudNoticeAccepted ?? this.cloudNoticeAccepted,
     lastSyncAt: lastSyncAt != null ? lastSyncAt() : this.lastSyncAt,
     demoProOverride: demoProOverride ?? this.demoProOverride,
+    sttEngine: sttEngine != null ? sttEngine() : this.sttEngine,
+    sttModel: sttModel ?? this.sttModel,
+    sttLanguage: sttLanguage ?? this.sttLanguage,
   );
 }
 
@@ -87,6 +105,9 @@ class SettingsController extends Notifier<AppSettings> {
           ? null
           : DateTime.fromMillisecondsSinceEpoch(sync),
       demoProOverride: p.getBool('demoProOverride') ?? false,
+      sttEngine: p.getString('sttEngine'),
+      sttModel: p.getString('sttModel') ?? 'tiny',
+      sttLanguage: p.getString('sttLanguage') ?? 'auto',
     );
   }
 
@@ -140,6 +161,21 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setDemoProOverride(bool v) async {
     await _p.setBool('demoProOverride', v);
     state = state.copyWith(demoProOverride: v);
+  }
+
+  Future<void> setSttEngine(String engine) async {
+    await _p.setString('sttEngine', engine);
+    state = state.copyWith(sttEngine: () => engine);
+  }
+
+  Future<void> setSttModel(String model) async {
+    await _p.setString('sttModel', model);
+    state = state.copyWith(sttModel: model);
+  }
+
+  Future<void> setSttLanguage(String language) async {
+    await _p.setString('sttLanguage', language);
+    state = state.copyWith(sttLanguage: language);
   }
 
   Future<void> resetAll() async {

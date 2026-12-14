@@ -28,13 +28,14 @@ String captureStatusLabel(AppLocalizations l, String s) => switch (s) {
   CaptureStatus.needsTranscript => l.statusNeedsTranscript,
   CaptureStatus.processing || CaptureStatus.recorded => l.statusProcessing,
   CaptureStatus.review => l.statusReview,
+  CaptureStatus.transcribed => l.statusTranscribed,
   CaptureStatus.done => l.statusDone,
   _ => l.statusFailed,
 };
 
 Color captureStatusColor(String s) => switch (s) {
   CaptureStatus.done => AppColors.accent,
-  CaptureStatus.review => AppColors.primary,
+  CaptureStatus.review || CaptureStatus.transcribed => AppColors.primary,
   CaptureStatus.failed => AppColors.danger,
   _ => AppColors.warning,
 };

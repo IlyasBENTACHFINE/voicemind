@@ -15,6 +15,7 @@ import 'core/theme/app_theme.dart';
 import 'features/authentication/data/auth_repository.dart';
 import 'features/subscriptions/data/billing_service.dart';
 import 'features/subscriptions/data/entitlement_repository.dart';
+import 'features/transcription/data/transcription_providers.dart';
 
 /// Keeps the billing identity in step with the signed-in account, including
 /// a session restored at launch. Guests stay anonymous (cloud features need an
@@ -30,6 +31,16 @@ final billingIdentitySyncProvider = Provider<void>((ref) {
   Future.microtask(() => ref.invalidate(entitlementsProvider));
 });
 
+/// Frees the resident Whisper model (≈ 270–390 MB) when the app leaves the
+/// foreground, so VoiceMind does not hold that memory in the background.
+final sttLifecycleProvider = Provider<void>((ref) {
+  final listener = AppLifecycleListener(
+    onHide: () =>
+        unawaited(ref.read(offlineTranscriptionProvider).releaseModel()),
+  );
+  ref.onDispose(listener.dispose);
+});
+
 class VoiceMindApp extends ConsumerWidget {
   const VoiceMindApp({super.key});
 
@@ -38,6 +49,7 @@ class VoiceMindApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsProvider);
     ref.watch(billingIdentitySyncProvider);
+    ref.watch(sttLifecycleProvider);
     return MaterialApp.router(
       onGenerateTitle: (c) => c.l10n.appName,
       debugShowCheckedModeBanner: false,

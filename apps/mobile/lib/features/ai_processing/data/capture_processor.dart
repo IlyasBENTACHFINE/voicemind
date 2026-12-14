@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/constants/plan_limits.dart';
+import '../../../core/database/app_database.dart';
 import '../../../core/errors/failures.dart';
 import '../../../core/providers.dart';
 import '../../../core/security/log_redactor.dart';
@@ -13,10 +14,20 @@ import '../../../core/services/settings_controller.dart';
 import '../../recording/data/capture_repository.dart';
 import '../domain/extraction_models.dart';
 import '../domain/extraction_validator.dart';
+import '../../transcription/data/offline_transcription_service.dart';
+import '../../transcription/data/transcription_providers.dart';
+import '../../transcription/domain/transcription_models.dart';
 import 'cloud_ai_client.dart';
 import 'local_rule_parser.dart';
 
-enum ProcStage { preparing, transcribing, understanding, organizing, ready }
+enum ProcStage {
+  preparing,
+  loadingModel,
+  transcribing,
+  understanding,
+  organizing,
+  ready,
+}
 
 sealed class ProcessingUpdate {
   const ProcessingUpdate();
@@ -41,6 +52,22 @@ class QueuedUpdate extends ProcessingUpdate {
   const QueuedUpdate();
 }
 
+/// On-device transcription finished: the UI shows the editable transcript
+/// and continues with [CaptureProcessor.reprocessWithTranscript].
+class TranscriptReadyUpdate extends ProcessingUpdate {
+  const TranscriptReadyUpdate(this.transcript);
+  final OfflineTranscript transcript;
+}
+
+/// On-device transcription could not run or heard nothing. The capture is
+/// kept; the UI offers the matching fix (download model, record again,
+/// type the text).
+class SttProblemUpdate extends ProcessingUpdate {
+  const SttProblemUpdate(this.kind, this.model);
+  final SttFailureKind kind;
+  final WhisperModelSpec model;
+}
+
 class FailedUpdate extends ProcessingUpdate {
   const FailedUpdate(this.failure);
   final AppFailure failure;
@@ -50,6 +77,8 @@ final captureProcessorProvider = Provider<CaptureProcessor>(
   (ref) => CaptureProcessor(
     captures: ref.watch(captureRepositoryProvider),
     cloud: ref.watch(cloudAiClientProvider),
+    offline: ref.watch(offlineTranscriptionProvider),
+    sttPrefs: () => ref.read(sttPrefsProvider),
     isOnline: () => ref.read(isOnlineProvider),
     retainAudio: () => ref.read(settingsProvider).audioRetention,
     now: ref.watch(nowInZoneProvider),
@@ -67,13 +96,26 @@ class CaptureProcessor {
     required this.captures,
     required this.cloud,
     required this.isOnline,
+    this.offline,
+    SttPrefs Function()? sttPrefs,
     required this.retainAudio,
     required this.now,
     required this.locale,
-  });
+  }) : sttPrefs =
+           sttPrefs ??
+           (() => SttPrefs(
+             engine: cloud.isAvailable
+                 ? TranscriptionEngine.cloud
+                 : TranscriptionEngine.offline,
+             model: WhisperModelSpec.tiny,
+             language: SpeechLanguage.auto,
+             cloudAvailable: cloud.isAvailable,
+           ));
 
   final CaptureRepository captures;
   final CloudAiClient cloud;
+  final OfflineTranscriptionService? offline;
+  final SttPrefs Function() sttPrefs;
   final bool Function() isOnline;
   final bool Function() retainAudio;
   final tz.TZDateTime Function() now;
@@ -102,6 +144,19 @@ class CaptureProcessor {
             FailureKind.invalidResponse,
             'nothing to process',
           );
+        }
+        final prefs = sttPrefs();
+        final cloudWanted =
+            prefs.engine == TranscriptionEngine.cloud && cloud.isAvailable;
+        // On-device when chosen, and as an automatic fallback when cloud
+        // was chosen but there is no connection and a model is installed.
+        final useOnDevice =
+            offline != null &&
+            (!cloudWanted ||
+                !isOnline() && await offline!.store.isInstalled(prefs.model));
+        if (useOnDevice) {
+          yield* _transcribeOnDevice(c, prefs);
+          return;
         }
         if (!cloud.isAvailable) {
           await captures.setStatus(captureId, CaptureStatus.needsTranscript);
@@ -164,7 +219,11 @@ class CaptureProcessor {
       // ---- 2. Extraction -------------------------------------------------
       ExtractionResult result;
       ExtractionSource source;
-      final useCloud = cloud.isAvailable && !forceLocal;
+      // On-device transcription users never wait for the network: without
+      // a connection the transcript is organized by the offline parser.
+      final onDeviceUser = sttPrefs().engine == TranscriptionEngine.offline;
+      final useCloud =
+          cloud.isAvailable && !forceLocal && !(onDeviceUser && !isOnline());
       if (useCloud && !isOnline()) {
         await captures.setStatus(captureId, CaptureStatus.queued);
         yield const QueuedUpdate();
@@ -228,6 +287,57 @@ class CaptureProcessor {
         error: 'unknown',
       );
       yield FailedUpdate(AppFailure(FailureKind.unknown, e.toString()));
+    }
+  }
+
+  Stream<ProcessingUpdate> _transcribeOnDevice(
+    CaptureRow c,
+    SttPrefs prefs,
+  ) async* {
+    final stt = offline!;
+    final events = StreamController<StageUpdate>();
+    final future = stt.transcribe(
+      audioPath: c.audioPath!,
+      model: prefs.model,
+      language: prefs.language,
+      onPhase: (phase, progress) {
+        if (events.isClosed) return;
+        events.add(
+          StageUpdate(
+            phase == SttPhase.loadingModel
+                ? ProcStage.loadingModel
+                : ProcStage.transcribing,
+            progress: progress,
+          ),
+        );
+      },
+    );
+    unawaited(
+      future
+          .then<void>((_) {}, onError: (Object _) {})
+          .whenComplete(events.close),
+    );
+    yield* events.stream;
+    try {
+      final t = await future;
+      await captures.setTranscript(c.id, t.text, language: t.language);
+      await captures.setStatus(c.id, CaptureStatus.transcribed);
+      if (!retainAudio()) await captures.deleteAudio(c.id);
+      LogRedactor.log(
+        'on-device stt: ${t.model.id} ${t.elapsed.inMilliseconds} ms '
+        'for ${t.audioMs} ms audio',
+      );
+      yield TranscriptReadyUpdate(t);
+    } on SttFailure catch (f) {
+      LogRedactor.log('on-device stt failed: ${f.kind.name}');
+      await captures.setStatus(
+        c.id,
+        f.kind == SttFailureKind.failed
+            ? CaptureStatus.failed
+            : CaptureStatus.needsTranscript,
+        error: 'stt_${f.kind.name}',
+      );
+      yield SttProblemUpdate(f.kind, prefs.model);
     }
   }
 

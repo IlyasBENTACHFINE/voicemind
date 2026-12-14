@@ -12,6 +12,7 @@ Updated after each milestone. Only verified facts here: "tested" means a command
 | 5 | Edge Functions + client/server alignment (billing identity, 409, secure session) | ✅ | 23 Deno tests, lint/check clean |
 | 6 | Website, legal drafts, brand assets | ✅ | website tests + `next build` + screenshots |
 | 7 | Financial simulation, marketing kit, CI, docs | ✅ | scripts run; CI files written (not run on GitHub) |
+| 8 | Offline speech-to-text (whisper.cpp via `whisper_ggml` 2.14.1; tiny/base multilingual; model manager; settings; EN/FR/AR UI) | ✅ code + host tests / ⏳ devices | 114 Flutter tests; 9 native tests against real whisper.cpp + real models incl. airplane-mode acceptance; **not built for iOS/Android here** |
 
 ## What works end to end today (verified here)
 - Demo mode app flow, at the code and test level: type text → on-device parser → review → approve → tasks, events,
@@ -24,8 +25,15 @@ Updated after each milestone. Only verified facts here: "tested" means a command
   injection containment, retention, webhook auth.
 - Website production build in three locales.
 
+- **Offline voice (milestone 8)**, against the real whisper.cpp library and the real tiny/base models on Linux:
+  WAV → 16 kHz PCM conversion → local Whisper → editable transcript → offline parser → items ready for review.
+  Zero network access (enforced in the test). Model download, resume, integrity check, deletion and errors run
+  against a local HTTP server.
+
 ## Not verified here (needs the founder's machine or accounts)
 - Android/iOS builds, simulators, real devices (microphone, notifications, audio interruptions, OAuth redirects).
+- **On-device Whisper on iOS/Android**: the native build (iOS 15.6 target, NDK 29), the `voicemind/files` Swift
+  channel, latency, memory, thermals and battery on phones; real Hugging Face downloads on mobile networks.
 - Live Supabase, AI provider, RevenueCat, Firebase, App Store/Play integrations.
 - GitHub Actions runs.
 
@@ -34,7 +42,10 @@ Updated after each milestone. Only verified facts here: "tested" means a command
    Speech recognition quality for Darija depends on the STT model and is **unverified**. Marketed as beta.
 2. **Cloud LLM accuracy unmeasured**: the eval runner for `extract-items` isn't written yet.
 3. **Offline parser gaps**: multi-day recurrences, comma-only task lists, imperative tasks that mention events.
-4. **Demo voice** requires a typed transcript (no on-device speech recognition).
+4. **On-device speech**: Darija and mixed-language transcription are experimental and **unmeasured on real
+   speech**. Accuracy was measured only on synthetic voices (TESTING.md). The tiny model mishears more (e.g.
+   "eggs and bread" → "Exyn Bread"). FFmpegKit (LGPL-3.0) ships as a transitive dependency and needs legal
+   sign-off (docs/architecture/offline-transcription.md → Licenses).
 5. **Calendar**: ICS export only; no native calendar write.
 6. **Server tables unused by the client**: `user_preferences`, `devices`, `categories`, `tags`, `item_tags`
    (preferences, categories and tags are local only).

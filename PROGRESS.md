@@ -1,0 +1,52 @@
+# Progress
+
+Updated after each milestone. Only verified facts here: "tested" means a command was actually run (see TESTING.md).
+
+## Milestones
+| # | Milestone | Status | Evidence |
+|---|---|---|---|
+| 1 | Flutter foundation: theme, routing, Drift, l10n EN/FR/AR, demo mode | ✅ | `flutter analyze` clean |
+| 2 | MVP screens + voice/text pipeline + offline parser + review + local persistence | ✅ | 56 Flutter tests, widget tests incl. RTL |
+| 3 | Tests + 120-case multilingual eval dataset; 2 real bugs fixed | ✅ | eval 112/120 (optimistic, see TESTING.md) |
+| 4 | Supabase schema, RLS, quotas, billing, DB tests | ✅ | `scripts/test_db.sh`: 51 assertions pass |
+| 5 | Edge Functions + client/server alignment (billing identity, 409, secure session) | ✅ | 23 Deno tests, lint/check clean |
+| 6 | Website, legal drafts, brand assets | ✅ | website tests + `next build` + screenshots |
+| 7 | Financial simulation, marketing kit, CI, docs | ✅ | scripts run; CI files written (not run on GitHub) |
+
+## What works end to end today (verified here)
+- Demo mode app flow, at the code and test level: type text → on-device parser → review → approve → tasks, events,
+  reminders (scheduled through the notification service), notes, shopping lists. Plus search, stats, export,
+  localization and theme.
+- Capture pipeline logic against a fake cloud client: transcription, extraction, audio deletion, retention,
+  offline queue, quota, retries, invalid output.
+- Database security model on PostgreSQL 16 with a Supabase shim.
+- Edge Function handlers with fake backend/provider: auth, validation, quotas, idempotent replay, JSON repair,
+  injection containment, retention, webhook auth.
+- Website production build in three locales.
+
+## Not verified here (needs the founder's machine or accounts)
+- Android/iOS builds, simulators, real devices (microphone, notifications, audio interruptions, OAuth redirects).
+- Live Supabase, AI provider, RevenueCat, Firebase, App Store/Play integrations.
+- GitHub Actions runs.
+
+## Known limitations
+1. **Darija**: rule parser covers common words in Arabic and Latin script; evaluated only on 15 typed phrases.
+   Speech recognition quality for Darija depends on the STT model and is **unverified**. Marketed as beta.
+2. **Cloud LLM accuracy unmeasured**: the eval runner for `extract-items` isn't written yet.
+3. **Offline parser gaps**: multi-day recurrences, comma-only task lists, imperative tasks that mention events.
+4. **Demo voice** requires a typed transcript (no on-device speech recognition).
+5. **Calendar**: ICS export only; no native calendar write.
+6. **Server tables unused by the client**: `user_preferences`, `devices`, `categories`, `tags`, `item_tags`
+   (preferences, categories and tags are local only).
+7. **Sync**: Pro-only; conflicts resolved per row (last writer wins), no field-level merge; no realtime push.
+8. **PDF export**: the bundled PDF font may not render Arabic glyphs correctly (needs an embedded Arabic font).
+9. **Android reminders** use inexact alarms (may fire a few minutes late; no exact-alarm permission requested).
+10. **Ops**: no purge job for soft-deleted rows or old transcripts; budget alerts aren't delivered anywhere; no
+    certificate pinning; no rating prompt; native launch screens use the platform default background.
+11. **Timezone data**: the bundled `timezone` package places Africa/Casablanca at UTC+0 in Dec 2026 (IANA: +01);
+    keep the package updated.
+12. **Pricing** ($5.99 / $39.99, 7-day trial) and the financial model are unvalidated hypotheses.
+
+## Production readiness
+Not production-ready. It's a complete, tested pre-release codebase. Before launch: device QA, live integrations,
+legal review, store setup and the items in NEXT_STEPS.md.

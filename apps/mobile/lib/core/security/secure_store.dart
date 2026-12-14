@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Keychain / Android Keystore-backed storage for small secrets
-/// (session tokens are persisted by supabase_flutter through this adapter).
+/// (the Supabase session is persisted through [SecureSessionStorage]).
 abstract class SecureStore {
   Future<String?> read(String key);
   Future<void> write(String key, String value);

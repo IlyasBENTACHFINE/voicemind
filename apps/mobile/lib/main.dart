@@ -14,6 +14,8 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/providers.dart';
 import 'core/security/log_redactor.dart';
+import 'core/security/secure_session_storage.dart';
+import 'core/security/secure_store.dart';
 import 'core/services/analytics_service.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/settings_controller.dart';
@@ -36,6 +38,9 @@ Future<void> main() async {
     await sb.Supabase.initialize(
       url: config.supabaseUrl,
       publishableKey: config.supabaseAnonKey,
+      authOptions: const sb.FlutterAuthClientOptions(
+        localStorage: SecureSessionStorage(PlatformSecureStore()),
+      ),
     );
   }
 

@@ -1,54 +1,45 @@
-# VoiceMind — Implementation Roadmap
+# VoiceMind — Roadmap
 
-Status legend: ✅ done · 🟡 partial / needs external setup · ⬜ not started
+Legend: ✅ implemented and tested here · 🟡 implemented, needs external setup or real-device verification · ⬜ not started.
+Verified status and test results: [PROGRESS.md](PROGRESS.md), [TESTING.md](TESTING.md).
 
-## Phase 1 — Foundation
-- ✅ Monorepo layout (`apps/mobile`, `apps/website`, `supabase`, `docs`, `scripts`, `.github`)
-- ✅ Flutter 3.50 stable scaffold (Android + iOS), `material_ui` package (Flutter ≥3.47 split)
-- ✅ Design system (colors, spacing, typography, light/dark/system themes, reduced motion)
-- ✅ Navigation (GoRouter, shell with bottom navigation, adaptive rail on tablets)
-- ✅ Local database (Drift / SQLite) with soft deletion + sync flags
-- ✅ Localization (English, French, Arabic with RTL)
-- ✅ Demo mode (runs with zero external services; clearly labelled)
+## Phase 1 — Foundation ✅
+- ✅ Monorepo (`apps/mobile`, `apps/website`, `supabase`, `docs`, `scripts`, `.github`)
+- ✅ Flutter 3.50 app (Android + iOS projects, bundle/application ID `com.voicemind.app`)
+- ✅ Design system (palette, spacing, light/dark/system, reduced motion), adaptive navigation
+- ✅ Drift database (soft delete, sync flags), EN/FR/AR localization with RTL, demo mode
 
-## Phase 2 — Functional MVP
-- ✅ Onboarding (3 screens, skippable)
-- ✅ Dashboard (greeting, date, today/overdue/upcoming, progress, recent captures, quick actions, mic)
-- ✅ Audio recording (start/pause/resume/stop/cancel, waveform, permission, interruption, max duration)
-- ✅ Manual text input
-- ✅ Transcription adapter (cloud via Edge Function; offline queue)
-- ✅ Structured extraction: cloud LLM (server) + on-device rule-based parser (offline/demo, labelled)
-- ✅ Review screen (edit, dates, times, category, priority, remove, approve selected/all, correct & reprocess)
-- ✅ Tasks (CRUD, complete/reopen, filter, sort, search, priorities, subtasks, recurrence)
-- ✅ Notes (Markdown, categories, tags, favorites, archive, search)
-- ✅ Local reminders (date/time, recurrence, snooze, permission management)
+## Phase 2 — Functional MVP ✅ (🟡 real-device audio QA)
+- ✅ Onboarding, dashboard, manual input, review/edit/approve, tasks, notes, reminders, shopping, history, search, stats
+- 🟡 Audio recording (permission, pause/resume, interruptions, limits): code complete, not run on a device here
+- ✅ On-device rule parser (EN/FR/AR/Darija/ES), labelled "not AI"; 120-case eval (93% on its own dataset)
 
-## Phase 3 — Backend
-- ✅ Supabase migrations (21+ tables, RLS, triggers, functions)
-- ✅ Authentication (email, reset, Google/Apple OAuth, guest + migration)
-- ✅ Edge Functions (process-capture, revenuecat-webhook, sync-subscription, delete-account, export-data, waitlist)
-- ✅ AI provider abstraction (OpenAI-compatible transcription + chat JSON-schema extraction)
-- ✅ Usage tracking & cost estimation
-- ✅ Cloud synchronization (push dirty rows, LWW guard trigger, pull by cursor)
-- 🟡 Requires a real Supabase project + AI key to run end-to-end
+## Phase 3 — Backend ✅ (🟡 needs a Supabase project)
+- ✅ Migrations: 22 public tables + private config, RLS, triggers, quotas, billing events (tested on Postgres 16)
+- ✅ Edge Functions: transcribe-audio, extract-items, sync-subscription, delete-account, export-data, waitlist,
+  revenuecat-webhook; OpenAI-compatible provider abstraction; usage/cost tracking (unit tested with fakes)
+- ✅ Client sync (push dirty / pull by cursor, LWW on server); secure session storage
+- 🟡 Auth with email/Google/Apple: code complete; providers must be configured; not run against a live project
+- ⬜ Cloud extraction eval run against a real model
 
-## Phase 4 — Premium features
-- ✅ Calendar (day/week/month, events CRUD, ICS export) — 🟡 native calendar write is a next step
-- ✅ Shopping lists · ✅ Global search · ✅ Statistics · ✅ PDF export · ✅ Recurring tasks
+## Phase 4 — Premium features ✅ / ⬜
+- ✅ Calendar views + ICS export · ✅ PDF export · ✅ Recurring tasks · ✅ Statistics (advanced Pro-gated)
+- ⬜ Native device-calendar integration (write to iOS/Android calendars)
+- ⬜ Server sync of preferences, devices, categories and tags (tables exist; client keeps them local)
 
-## Phase 5 — Monetization
-- ✅ RevenueCat adapter (offerings, purchase, restore, trial eligibility, management URL)
-- ✅ Paywall with store-localized prices only (no hardcoded prices shown as real)
-- ✅ Server-side entitlements, verified webhooks, idempotent events, quotas, kill switch
-- 🟡 Requires App Store Connect / Play Console products + RevenueCat project
+## Phase 5 — Monetization ✅ (🟡 needs store products + RevenueCat)
+- ✅ RevenueCat purchase/restore/management, store-localized prices, identity linked to the Supabase user
+- ✅ Server entitlements, verified idempotent webhook, quotas, kill switch, budget ceiling
+- ✅ Ads abstraction prepared, inactive
+- 🟡 Sandbox purchase tests on devices
 
-## Phase 6 — Commercial launch
-- ✅ Brand identity (SVG logo, icons, guidelines) · ✅ Landing page (Next.js, waitlist mode)
-- ✅ Legal drafts (marked DRAFT) · ✅ Marketing kit · ✅ Financial simulation
+## Phase 6 — Commercial launch assets ✅
+- ✅ Logo/icons/guidelines · ✅ Website (EN/FR/AR, waitlist mode) · ✅ Legal drafts (DRAFT) · ✅ Marketing kit
+- ✅ Financial simulation (assumptions labelled)
+- ⬜ Trademark/domain/store-name verification (founder)
 
-## Phase 7 — Production readiness
-- ✅ Automated tests (Flutter, Deno, SQL/RLS, website build) · ✅ CI workflows
-- 🟡 Release builds need Android SDK / Xcode on the founder's Mac (not available in this container)
-- ⬜ Real-device QA, accessibility audit with screen readers, Darija recordings evaluation
-
-See `PROGRESS.md` for what was actually executed and verified, and `NEXT_STEPS.md` for the founder's checklist.
+## Phase 7 — Production readiness 🟡
+- ✅ Automated tests (Flutter, SQL, Deno, website) · ✅ CI workflows written (🟡 not yet run on GitHub)
+- 🟡 Release builds and signing on the founder's Mac
+- ⬜ Real-device QA, accessibility audit with screen readers, recorded-speech Darija evaluation
+- ⬜ Retention purge jobs, budget-alert delivery, certificate pinning decision, store rating prompt

@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:voicemind/core/constants/plan_limits.dart';
 import 'package:voicemind/core/security/log_redactor.dart';
+import 'package:voicemind/core/services/ads_service.dart';
+import 'package:voicemind/core/security/secure_session_storage.dart';
+import 'package:voicemind/core/security/secure_store.dart';
 import 'package:voicemind/core/services/analytics_service.dart';
 import 'package:voicemind/core/utils/dates.dart';
 import 'package:voicemind/features/subscriptions/data/entitlement_repository.dart';
@@ -83,5 +86,28 @@ void main() {
       expect(l.isPro, isTrue);
       expect(l.cloudSync, isTrue);
     });
+  });
+
+  group('secure session storage', () {
+    test(
+      'persists, reads and removes the session via the secure store',
+      () async {
+        final store = MemorySecureStore();
+        final s = SecureSessionStorage(store);
+        expect(await s.hasAccessToken(), isFalse);
+        await s.persistSession('{"access_token":"x"}');
+        expect(await s.hasAccessToken(), isTrue);
+        expect(await s.accessToken(), '{"access_token":"x"}');
+        await s.removePersistedSession();
+        expect(await store.read(SecureSessionStorage.key), isNull);
+      },
+    );
+  });
+
+  test('ads are prepared but never active', () {
+    const ads = NoAdsService();
+    expect(ads.isActive, isFalse);
+    expect(ads.canShowAds(isPro: false), isFalse);
+    expect(ads.canShowAds(isPro: true), isFalse);
   });
 }

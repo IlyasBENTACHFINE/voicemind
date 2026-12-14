@@ -1,0 +1,131 @@
+{
+  "meta": {
+    "title": "VoiceMind — Speak your mind. Organize your life.",
+    "description": "Turn what you say into tasks, events, reminders, notes and shopping lists. Review everything before it's saved. English, French, Arabic, Spanish and Moroccan Darija (beta)."
+  },
+  "nav": {
+    "features": "Features",
+    "how": "How it works",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "waitlist": "Join the waitlist"
+  },
+  "hero": {
+    "badge": "Coming soon to iPhone and Android",
+    "title": "Speak your mind.",
+    "titleAccent": "Organize your life.",
+    "subtitle": "Say what's on your mind, in your own words and languages. VoiceMind turns it into tasks, events, reminders, notes and shopping lists, and you approve every item before it's saved.",
+    "cta": "Join the waitlist",
+    "secondary": "See an example"
+  },
+  "demo": {
+    "title": "One sentence in, organized items out",
+    "subtitle": "Pick an example to see the kind of result you review in the app.",
+    "label": "Illustrative example: real output can differ. Every item is reviewed before saving.",
+    "you": "You say",
+    "review": "You review"
+  },
+  "how": {
+    "title": "How it works",
+    "s1": "Speak or type",
+    "s1d": "Tap the mic and talk naturally, or type when you can't speak.",
+    "s2": "AI organizes",
+    "s2d": "Speech is transcribed and split into items with dates resolved in your timezone.",
+    "s3": "You approve",
+    "s3d": "Edit, remove or approve each item. Nothing is saved without you."
+  },
+  "features": {
+    "title": "Built for real life",
+    "f1": "Tasks with priorities, subtasks and repeats",
+    "f2": "Calendar with day, week and month views",
+    "f3": "Reminders with local notifications and snooze",
+    "f4": "Markdown notes, ideas, tags and favorites",
+    "f5": "Shopping lists that merge everything you need to buy",
+    "f6": "Voice history and global search",
+    "f7": "Works offline: captures are queued until you're back online",
+    "f8": "Light and dark mode, English, French and Arabic interface"
+  },
+  "languages": {
+    "title": "Your languages, even mixed",
+    "body": "Speak English, French, Arabic or Spanish, or switch between them in one sentence. Moroccan Darija support is in beta and still being evaluated, so accuracy can vary.",
+    "example": "“Demain 3andi réunion m3a Ahmed à 10 heures, et vendredi khasni nkhalles la facture.”"
+  },
+  "privacy": {
+    "title": "Private by design",
+    "p1": "Use it without an account: your data stays on your device.",
+    "p2": "We explain cloud processing before your first upload.",
+    "p3": "Raw audio is deleted right after transcription unless you choose to keep it.",
+    "p4": "Your transcripts and notes are never sent to analytics or advertisers."
+  },
+  "pricing": {
+    "title": "Simple pricing",
+    "note": "Planned pricing, subject to change. The final price in your local currency is shown by the App Store or Google Play before you buy.",
+    "free": "Free",
+    "freePrice": "$0",
+    "freeItems": [
+      "10 AI recordings per month",
+      "Up to 60 seconds per recording",
+      "Unlimited manual tasks, notes and lists",
+      "Offline basic parser for typed text"
+    ],
+    "pro": "Pro",
+    "proPrice": "$5.99/month or $39.99/year",
+    "proTrial": "7-day free trial planned",
+    "proItems": [
+      "300 AI recordings per month",
+      "Up to 5 minutes per recording",
+      "Cloud sync across devices",
+      "PDF export and advanced statistics",
+      "No ads, ever"
+    ]
+  },
+  "faq": {
+    "title": "Questions",
+    "items": [
+      {
+        "q": "When is VoiceMind available?",
+        "a": "VoiceMind is in development. Join the waitlist and we'll email you once when it launches."
+      },
+      {
+        "q": "Does it work offline?",
+        "a": "Yes for everything except AI transcription. Recordings made offline are queued and processed when you reconnect. Typed text can be organized on-device with a basic rule-based parser, which is not AI."
+      },
+      {
+        "q": "Is my voice used to train AI?",
+        "a": "We do not use your content to train models. Our AI providers process it to return results; details are in the AI processing disclosure."
+      },
+      {
+        "q": "Does it really understand Darija?",
+        "a": "Support for Moroccan Darija, including Latin-script words like “3andi” and “khasni”, is in beta. We test it continuously but don't claim full accuracy yet."
+      },
+      {
+        "q": "Can I delete my data?",
+        "a": "Yes. You can export or permanently delete your account and data from the app's settings at any time."
+      }
+    ]
+  },
+  "waitlist": {
+    "title": "Be the first to try VoiceMind",
+    "subtitle": "One email at launch. No spam.",
+    "placeholder": "you@example.com",
+    "consent": "I agree to receive a launch email. I can unsubscribe anytime.",
+    "submit": "Join the waitlist",
+    "success": "You're on the list. Thank you!",
+    "error": "Something went wrong. Please try again.",
+    "invalid": "Please enter a valid email and accept the consent box.",
+    "closed": "The waitlist opens soon. Questions? Write to us:"
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "ai": "AI disclosure",
+    "deletion": "Delete your account",
+    "contact": "Contact",
+    "draft": "Legal pages are drafts pending legal review.",
+    "brand": "VoiceMind is a working name."
+  },
+  "legal": {
+    "englishOnly": "This document is currently available in English only.",
+    "back": "Back to home"
+  }
+}

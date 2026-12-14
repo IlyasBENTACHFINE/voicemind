@@ -1,0 +1,131 @@
+{
+  "meta": {
+    "title": "VoiceMind — Dites-le. Organisez votre vie.",
+    "description": "Transformez vos paroles en tâches, événements, rappels, notes et listes de courses. Vous validez tout avant l’enregistrement. Anglais, français, arabe, espagnol et darija marocaine (bêta)."
+  },
+  "nav": {
+    "features": "Fonctionnalités",
+    "how": "Fonctionnement",
+    "pricing": "Tarifs",
+    "faq": "FAQ",
+    "waitlist": "Liste d’attente"
+  },
+  "hero": {
+    "badge": "Bientôt sur iPhone et Android",
+    "title": "Dites-le.",
+    "titleAccent": "Organisez votre vie.",
+    "subtitle": "Dites ce que vous avez en tête, avec vos mots et vos langues. VoiceMind le transforme en tâches, événements, rappels, notes et listes de courses, et vous validez chaque élément avant qu’il soit enregistré.",
+    "cta": "Rejoindre la liste d’attente",
+    "secondary": "Voir un exemple"
+  },
+  "demo": {
+    "title": "Une phrase, des éléments organisés",
+    "subtitle": "Choisissez un exemple pour voir le type de résultat que vous validez dans l’app.",
+    "label": "Exemple illustratif : le résultat réel peut différer. Chaque élément est validé avant l’enregistrement.",
+    "you": "Vous dites",
+    "review": "Vous validez"
+  },
+  "how": {
+    "title": "Comment ça marche",
+    "s1": "Parlez ou écrivez",
+    "s1d": "Touchez le micro et parlez naturellement, ou écrivez quand vous ne pouvez pas parler.",
+    "s2": "L’IA organise",
+    "s2d": "La parole est transcrite et découpée en éléments, avec des dates calculées dans votre fuseau horaire.",
+    "s3": "Vous validez",
+    "s3d": "Modifiez, supprimez ou validez chaque élément. Rien n’est enregistré sans vous."
+  },
+  "features": {
+    "title": "Pensé pour la vraie vie",
+    "f1": "Tâches avec priorités, sous-tâches et répétitions",
+    "f2": "Calendrier jour, semaine et mois",
+    "f3": "Rappels avec notifications locales et report",
+    "f4": "Notes Markdown, idées, étiquettes et favoris",
+    "f5": "Listes de courses qui regroupent tout ce qu’il faut acheter",
+    "f6": "Historique vocal et recherche globale",
+    "f7": "Fonctionne hors ligne : les captures attendent le retour du réseau",
+    "f8": "Mode clair et sombre, interface en anglais, français et arabe"
+  },
+  "languages": {
+    "title": "Vos langues, même mélangées",
+    "body": "Parlez anglais, français, arabe ou espagnol, ou passez de l’une à l’autre dans la même phrase. La darija marocaine est en bêta et encore en évaluation : la précision peut varier.",
+    "example": "« Demain 3andi réunion m3a Ahmed à 10 heures, et vendredi khasni nkhalles la facture. »"
+  },
+  "privacy": {
+    "title": "Confidentialité dès la conception",
+    "p1": "Utilisable sans compte : vos données restent sur votre appareil.",
+    "p2": "Le traitement dans le cloud vous est expliqué avant le premier envoi.",
+    "p3": "L’audio brut est supprimé juste après la transcription, sauf si vous choisissez de le garder.",
+    "p4": "Vos transcriptions et notes ne sont jamais envoyées à des outils d’analyse ou des annonceurs."
+  },
+  "pricing": {
+    "title": "Des tarifs simples",
+    "note": "Tarifs prévus, susceptibles de changer. Le prix final dans votre devise est affiché par l’App Store ou Google Play avant l’achat.",
+    "free": "Gratuit",
+    "freePrice": "0 $",
+    "freeItems": [
+      "10 enregistrements IA par mois",
+      "Jusqu’à 60 secondes par enregistrement",
+      "Tâches, notes et listes manuelles illimitées",
+      "Analyseur de base hors ligne pour le texte"
+    ],
+    "pro": "Pro",
+    "proPrice": "5,99 $/mois ou 39,99 $/an",
+    "proTrial": "Essai gratuit de 7 jours prévu",
+    "proItems": [
+      "300 enregistrements IA par mois",
+      "Jusqu’à 5 minutes par enregistrement",
+      "Synchronisation entre appareils",
+      "Export PDF et statistiques avancées",
+      "Jamais de publicité"
+    ]
+  },
+  "faq": {
+    "title": "Questions",
+    "items": [
+      {
+        "q": "Quand VoiceMind sera-t-il disponible ?",
+        "a": "VoiceMind est en développement. Rejoignez la liste d’attente : nous vous écrirons une fois au lancement."
+      },
+      {
+        "q": "Ça marche hors ligne ?",
+        "a": "Oui, sauf la transcription par IA. Les enregistrements faits hors ligne sont mis en file et traités au retour du réseau. Le texte saisi peut être organisé sur l’appareil par un analyseur à règles de base, qui n’est pas de l’IA."
+      },
+      {
+        "q": "Ma voix sert-elle à entraîner l’IA ?",
+        "a": "Nous n’utilisons pas votre contenu pour entraîner des modèles. Nos fournisseurs d’IA le traitent pour renvoyer les résultats ; voir la note sur le traitement par IA."
+      },
+      {
+        "q": "Comprend-il vraiment la darija ?",
+        "a": "La darija marocaine, y compris les mots en alphabet latin comme « 3andi » et « khasni », est en bêta. Nous la testons en continu sans prétendre à une précision complète."
+      },
+      {
+        "q": "Puis-je supprimer mes données ?",
+        "a": "Oui. Vous pouvez exporter ou supprimer définitivement votre compte et vos données depuis les réglages de l’app."
+      }
+    ]
+  },
+  "waitlist": {
+    "title": "Soyez parmi les premiers",
+    "subtitle": "Un seul e-mail au lancement. Pas de spam.",
+    "placeholder": "vous@exemple.com",
+    "consent": "J’accepte de recevoir un e-mail de lancement. Je peux me désinscrire à tout moment.",
+    "submit": "Rejoindre la liste",
+    "success": "Vous êtes inscrit. Merci !",
+    "error": "Une erreur est survenue. Réessayez.",
+    "invalid": "Saisissez un e-mail valide et cochez la case de consentement.",
+    "closed": "La liste d’attente ouvre bientôt. Une question ? Écrivez-nous :"
+  },
+  "footer": {
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "ai": "Traitement par IA",
+    "deletion": "Supprimer votre compte",
+    "contact": "Contact",
+    "draft": "Les pages juridiques sont des brouillons en attente de relecture juridique.",
+    "brand": "VoiceMind est un nom provisoire."
+  },
+  "legal": {
+    "englishOnly": "Ce document est pour l’instant disponible en anglais uniquement.",
+    "back": "Retour à l’accueil"
+  }
+}

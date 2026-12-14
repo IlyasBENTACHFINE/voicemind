@@ -1,0 +1,12 @@
+{
+  "APP_ENV": "development",
+  "SUPABASE_URL": "",
+  "SUPABASE_PUBLISHABLE_KEY": "",
+  "REVENUECAT_APPLE_KEY": "",
+  "REVENUECAT_GOOGLE_KEY": "",
+  "REVENUECAT_ENTITLEMENT": "pro",
+  "FIREBASE_ENABLED": "false",
+  "PRIVACY_URL": "",
+  "TERMS_URL": "",
+  "SUPPORT_EMAIL": ""
+}

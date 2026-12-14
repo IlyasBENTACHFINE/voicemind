@@ -1768,7 +1768,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountConfirm.
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes your account, recordings and all data on our servers and on this device. This can\'t be undone.'**
+  /// **'This permanently deletes your account, recordings and all data on our servers and on this device. This can\'t be undone.\n\nDeleting your account does not cancel an App Store or Google Play subscription. Cancel it in your store account settings first.'**
   String get deleteAccountConfirm;
 
   /// No description provided for @deleteLocalData.

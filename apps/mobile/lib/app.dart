@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -8,7 +10,25 @@ import 'package:material_ui/material_ui.dart';
 import 'core/localization/l10n.dart';
 import 'core/routing/app_router.dart';
 import 'core/services/settings_controller.dart';
+import 'core/security/log_redactor.dart';
 import 'core/theme/app_theme.dart';
+import 'features/authentication/data/auth_repository.dart';
+import 'features/subscriptions/data/billing_service.dart';
+import 'features/subscriptions/data/entitlement_repository.dart';
+
+/// Keeps the billing identity in step with the signed-in account, including
+/// a session restored at launch. Guests stay anonymous (cloud features need an
+/// account). Pending identities are applied once billing is configured.
+final billingIdentitySyncProvider = Provider<void>((ref) {
+  final user = ref.watch(currentUserProvider);
+  final id = user == null || user.isAnonymous ? null : user.id;
+  unawaited(
+    ref.read(billingServiceProvider).identify(id).catchError((Object e) {
+      LogRedactor.log('billing identify failed: $e');
+    }),
+  );
+  Future.microtask(() => ref.invalidate(entitlementsProvider));
+});
 
 class VoiceMindApp extends ConsumerWidget {
   const VoiceMindApp({super.key});
@@ -17,6 +37,7 @@ class VoiceMindApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsProvider);
+    ref.watch(billingIdentitySyncProvider);
     return MaterialApp.router(
       onGenerateTitle: (c) => c.l10n.appName,
       debugShowCheckedModeBanner: false,

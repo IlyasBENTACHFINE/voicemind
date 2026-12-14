@@ -278,7 +278,7 @@
   "exportJson": "Exporter toutes les données (JSON)",
   "exportPdf": "Exporter tâches et notes (PDF)",
   "deleteAccount": "Supprimer le compte",
-  "deleteAccountConfirm": "Cela supprime définitivement votre compte, vos enregistrements et toutes vos données sur nos serveurs et cet appareil. Action irréversible.",
+  "deleteAccountConfirm": "Cela supprime définitivement votre compte, vos enregistrements et toutes vos données sur nos serveurs et cet appareil. Action irréversible.\n\nLa suppression du compte n’annule pas un abonnement App Store ou Google Play. Annulez-le d’abord dans les réglages de votre compte store.",
   "deleteLocalData": "Supprimer toutes les données de cet appareil",
   "deleteLocalConfirm": "Cela supprime définitivement toutes les données VoiceMind de cet appareil.",
   "privacyPrefs": "Confidentialité",

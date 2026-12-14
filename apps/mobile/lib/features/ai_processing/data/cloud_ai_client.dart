@@ -205,6 +205,7 @@ class DioCloudAiClient implements CloudAiClient {
     return switch (status) {
       401 || 403 => AppFailure(FailureKind.unauthorized, code ?? ''),
       402 => AppFailure(FailureKind.quotaExceeded, code ?? ''),
+      409 => AppFailure(FailureKind.server, code ?? ''), // in progress: retry
       413 => AppFailure(FailureKind.recordingTooLong, code ?? ''),
       429 => AppFailure(
         code == 'rate_limited' ? FailureKind.server : FailureKind.quotaExceeded,

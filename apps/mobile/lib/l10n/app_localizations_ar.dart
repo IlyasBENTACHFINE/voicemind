@@ -901,7 +901,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountConfirm =>
-      'سيؤدي هذا إلى حذف حسابك وتسجيلاتك وكل بياناتك نهائيًا من خوادمنا ومن هذا الجهاز. لا يمكن التراجع.';
+      'سيؤدي هذا إلى حذف حسابك وتسجيلاتك وكل بياناتك نهائيًا من خوادمنا ومن هذا الجهاز. لا يمكن التراجع.\n\nحذف الحساب لا يلغي اشتراك App Store أو Google Play. ألغِ الاشتراك أولًا من إعدادات حساب المتجر.';
 
   @override
   String get deleteLocalData => 'حذف كل البيانات من هذا الجهاز';

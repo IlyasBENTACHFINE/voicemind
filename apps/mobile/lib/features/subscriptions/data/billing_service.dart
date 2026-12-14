@@ -87,10 +87,16 @@ class RevenueCatBillingService implements BillingService {
     final c = PurchasesConfiguration(key)..appUserID = appUserId;
     await Purchases.configure(c);
     _configured = true;
+    if (_pendingUser case final id?) await identify(id);
   }
 
+  String? _pendingUser;
+
+  /// Links purchases to the Supabase user id so the server webhook can
+  /// attribute them. Calls before [init] are applied once configured.
   @override
   Future<void> identify(String? appUserId) async {
+    _pendingUser = appUserId;
     if (!_configured) return;
     if (appUserId == null) {
       if (!(await Purchases.isAnonymous)) await Purchases.logOut();

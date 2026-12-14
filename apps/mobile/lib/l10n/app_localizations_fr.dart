@@ -906,7 +906,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteAccountConfirm =>
-      'Cela supprime définitivement votre compte, vos enregistrements et toutes vos données sur nos serveurs et cet appareil. Action irréversible.';
+      'Cela supprime définitivement votre compte, vos enregistrements et toutes vos données sur nos serveurs et cet appareil. Action irréversible.\n\nLa suppression du compte n’annule pas un abonnement App Store ou Google Play. Annulez-le d’abord dans les réglages de votre compte store.';
 
   @override
   String get deleteLocalData => 'Supprimer toutes les données de cet appareil';

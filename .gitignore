@@ -1,0 +1,37 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*.p8
+**/*.p12
+**/*.mobileprovision
+**/google-services.json
+**/GoogleService-Info.plist
+apps/mobile/config/*.json
+!apps/mobile/config/example.json
+supabase/.env
+supabase/functions/.env
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Node / Next
+node_modules/
+.next/
+out/
+apps/website/.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+
+# Python
+__pycache__/
